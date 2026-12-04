@@ -1,8 +1,9 @@
 # helpers.py ----------------------------------------------------------------------------------------------
 
 # --- libraries • authored ---
-from identity import *
-from config   import *
+# from identity import *
+# from config   import *
+# from id_convention.py import parse_action
 
 # --- libraries • standard ---
 import io
@@ -14,13 +15,13 @@ import inspect
 import zipfile
 import subprocess
 import warnings
-from typing        import NamedTuple
-from rich.console  import Console
-from pathlib       import Path
+from typing       import NamedTuple
+from rich.console import Console
+from pathlib      import Path
 
 # --- libraries • third-party ---
-import pandas as pd
-import numpy  as np
+import pandas            as pd
+import numpy             as np
 import matplotlib.pyplot as plt
 
 # --- libraries • display ---
@@ -60,16 +61,61 @@ def build_see_also(name, current, function_title):
     anchor, note = versions[latest]
     return f'<p class="legend"><strong>See also · <a href="#{anchor}">{function_title} v{latest}</a></strong>, {note}.</p>'
 
+
 # overall .................................................................................................
 
+def build_report_text(spec, df=None, act_res=None, artifact=None, intro=None, insights=None, **style_kw):
+    """
+    Render a track-themed HTML report block in one of three modes:
+    - Raw    :       `df` provided -> styles the raw DataFrame.
+    - Action :  `act_res` provided -> styles `act_res.table` and appends action footers.
+    - Rules  : `artifact` provided -> embeds a pre-rendered HTML block directly.
+    """
+    
+    assert any(x is not None for x in (df, act_res, artifact)), (
+        'build_report_text requires at least one of: df, act_res, or artifact')
+
+    act_kw   =     getattr(act_res, 'table_kw', None) or {}
+    formats  = {**(getattr(act_res, 'formats' , None) or {}), **act_kw.get('formats', {}), **style_kw.pop('formats', {})}
+    style_kw = {**act_kw, **style_kw, **({'formats': formats} if formats else {})}
+    
+    name, note  = parse_action(spec.action)
+    action_html = escape(name) + (f' <span class="pill">{escape(note)}</span>' if note else '')
+
+    section_label = spec.section_label or action_html or 'Raw Data'
+    target_df     = act_res.table if act_res is not None else df
+
+    formats = {**(getattr(act_res, 'formats', None) or {}), **style_kw.pop('formats', {})}
+    if formats:
+        style_kw['formats'] = formats
+
+    label     = f'`{spec.table_label or slugify(section_label)}`' if target_df is not None else ''
+    styled_df = style_table(target_df, spec.track, **style_kw)    if target_df is not None else ''
+
+    closing = ()
+    if act_res is not None:
+        closing = (act_res.legend, act_res.see_also, act_res.report,
+                   act_res.report_help, act_res.distributions or '')
+
+    return '\n\n'.join([
+        f'<div class="t-{spec.track.lower()}">',
+        f'\n### {section_label}',
+        intro or '', label, styled_df, artifact or '', *closing, insights or '',
+        '</div>',
+    ])
+
+
 def style_table(
-    df, track, caption=None, min_width=None, max_height=None, sticky_first_col=False, bold_first_col=False, 
+    df, track, caption=None, min_width='44rem', max_height='360px', sticky_first_col=True, bold_first_col=False, 
     index=False, hide_cols=None, right_cols=(), nowrap_cols=(), formats=None, cell_styles=None, row_styles=None, 
-    max_rows=0):
+    max_rows=None):
     """
     Track-themed DataFrame -> HTML. 
     Always fits: wraps text, scales the font, scrolls as a last resort.
     """
+
+    if max_rows is None:
+        max_rows = DEV.max_rows
 
     total = len(df)
     if max_rows and total > max_rows:
@@ -147,37 +193,12 @@ def style_table(
         styles += [{'selector': f'tbody td:nth-child({n})',
                     'props': [('white-space', 'nowrap'), ('overflow-wrap', 'normal')]}]
 
-    html = styler.set_table_styles(styles).to_html()
     box  = f'max-height:{max_height}; ' if max_height else ''
-
     html = re.sub(r'\n\s*\n', '\n', styler.set_table_styles(styles).to_html())
     
-    return (f'<div style="container-type:inline-size; overflow:auto; max-width:100%; {box}border:1px solid {t['outer']}; '
-            f'border-radius:8px; box-shadow:{t['shadow']}; background:{t['body_bg']};">{html}</div>')
-
-
-def render_raw_data(df, spec):
-    return '\n\n'.join([
-        f'<div class="t-{spec.track.lower()}">',
-        '\n### Raw Data',
-        f'`{spec.table_label}`',
-        style_raw_table(df, spec.track),
-        '<br>',
-        '</div>',
-    ])
-
-
-def style_raw_table(df, track, sticky_first_col=True, **kw):
-    return style_table(
-        df, 
-        track,
-        min_width='44rem', 
-        max_height='360px',
-        sticky_first_col=True,
-        index=False,
-        max_rows=DEV.max_rows,
-        **kw
-    )
+    outer, shadow, bg = t['outer'], t['shadow'], t['body_bg']
+    return (f'<div style="container-type:inline-size; overflow:auto; max-width:100%; {box}'
+            f'border:1px solid {outer}; border-radius:8px; box-shadow:{shadow}; background:{bg};">{html}</div>')
 
 
 def fig_to_img_html(fig, alt, dpi=None, transparent=True, width=None):
@@ -270,8 +291,8 @@ def is_date(df_col):
     return False
 
 
-def to_dt(df_col):
-    return pd.to_datetime(df_col)
+def to_dt(s: pd.Series) -> pd.Series:
+    return pd.to_datetime(s, format='mixed')
 
 
 def to_iso_dt(dt):
@@ -329,15 +350,16 @@ def get_iso_date(df, date_col_name):
     Replace mixed date values with ISO format.
     Raises ValueError if any unparsed values or nulls are detected.
     """
+    out = df.copy()
     new_col_name = date_col_name + '_iso'
     
     parsed_dates = pd.to_datetime(
-        df[date_col_name], 
+        out[date_col_name], 
         format='mixed', 
         errors='coerce'
     )
 
-    unparsed_sample = df.loc[parsed_dates.isna(), date_col_name].unique()[:5]
+    unparsed_sample = out.loc[parsed_dates.isna(), date_col_name].unique()[:5]
     
     nat_count = parsed_dates.isna().sum()
     if nat_count > 0:
@@ -346,22 +368,35 @@ def get_iso_date(df, date_col_name):
             f"in column '{date_col_name}'. First 5: {unparsed_sample}"
         )
     
-    df[new_col_name] = parsed_dates.dt.strftime('%Y-%m-%d')
-    df = df.drop(columns=date_col_name)
+    out[new_col_name] = parsed_dates.dt.strftime('%Y-%m-%d')
+    out = out.drop(columns=date_col_name)
     
-    return df
+    return out
 
 
 def load_input(path_in_files: dict, spec: CellSpec, suffix: str = '', **kwargs) -> pd.DataFrame:
     """Resolve file_id from spec and dispatch to the matching pandas reader."""
-    fid = spec.file_id(suffix)
-    assert fid in path_in_files, f'File ID not found in PATH_IN_FILES: {fid!r}'
     
+    assert isinstance(path_in_files, dict), f'Expected PATH_IN_FILES dict, got {type(path_in_files).__name__}'
+
+    fid     = spec.file_id(suffix)
+    base    = spec.file_id()
+    matches = sorted(k for k in path_in_files if k == base or k.startswith(f'{base}_'))
+
+    assert fid in path_in_files, (
+        f'File ID not found in PATH_IN_FILES: {fid!r}. \n'
+        f'Available for {base!r}: {matches or list(path_in_files)}'
+    )
+
     path = Path(path_in_files[fid])
     ext  = path.suffix.lower()
     assert ext in LOADERS, f'Unsupported file extension {ext!r} for {path.name}'
-    
-    return LOADERS[ext](path, **kwargs)    
+
+    return LOADERS[ext](path, **kwargs)
+
+
+def fmt_signed_usd(val: float) -> str:
+    return f'{"+" if val > 0 else "-" if val < 0 else ''}${abs(val):,.2f}'
 
 
 # code cells ..............................................................................................
@@ -371,12 +406,13 @@ class CellMeta(NamedTuple):
     task_title: str
     path_out:   Path | None
 
+
 def get_cell_meta(path_out_reports, spec: CellSpec, show_title=False):
     """Get cell metadata from the registry: task_id, task_title, path_out. Fails loudly on unregistered input."""
     assert spec.action == NO_ACTION or spec.action in ACTIONS[spec.task_key], (
         f'{spec.action!r} is not registered for {spec.program} {spec.kind} {spec.module}.{spec.task}'
     )
-    tid   = make_task_id(spec.track, spec.kind, spec.module, spec.task)
+    tid   = make_task_id(spec.track, spec.program, spec.kind, spec.module, spec.task)
     title = f'<h3>{KINDS[spec.kind]} {spec.module}.{spec.task}: {TASK_TITLES[spec.task_key]}</h3>' if show_title else ''
     return CellMeta(tid, title, path_out_reports.get(tid))
 
@@ -393,17 +429,16 @@ def finish_cell(spec: CellSpec, meta: CellMeta, report_text, dev_render_md=None)
         display_txt_as_md(meta.path_out)
     return
 
-# f''
 
 def render_cell(spec: CellSpec, meta: CellMeta, report_text):
     anchors = f"<a id='{meta.task_id}'></a>" if spec.is_first_action_in_task else ''
     if spec.action != NO_ACTION:
         anchors += f"<a id='{make_snippet_id(meta.task_id, spec.action)}'></a>"
     eyebrow_suffix = f' · {KINDS[spec.kind]} {spec.module}.{spec.task}' if not meta.task_title else ''
-    title_html = f'{meta.task_title}'
+    title_html  = f'{meta.task_title}'
     display_markdown(CODE_HEADER.format(
         anchors=anchors, track=spec.track.lower(), TRACK=spec.track.upper(), eyebrow_suffix=eyebrow_suffix,
-        action=spec.action, task_title=title_html, report=report_text), raw=True)
+        task_title=title_html, report=report_text), raw=True)
 
 
 # Data Profiling ..............................................................................
@@ -414,8 +449,10 @@ class ProfileResult(NamedTuple):
     report        : str    = ''
     report_help   : str    = ''
     see_also      : str    = ''
-    styled        : object = None
-    distributions : object = None
+    formats       : dict   | None = None
+    styled        : object | None = None
+    distributions : object | None = None
+    table_kw      : dict   | None = None
 
     def sections(self, show_help=False):
         parts = [self.styled, self.legend, self.see_also, self.report,
@@ -435,10 +472,10 @@ def get_data_profile_v1(df):
     null_pct     = [f"{(1 - cnt / total_rows):.1%}" if total_rows > 0 else '0.0%' for cnt in non_null_cnt]
     data_type    = [str(df[col].dtype) for col in df]
 
-    p_mean   = [f"{df[col].mean():.1f}"   if (is_num(df[col]) and not is_bool(df[col])) else '---' for col in df]
-    p_median = [f"{df[col].median():.1f}" if (is_num(df[col]) and not is_bool(df[col])) else '---' for col in df]
-    p_min    = [f"{df[col].min():.1f}"    if (is_num(df[col]) and not is_bool(df[col])) else '---' for col in df]
-    p_max    = [f"{df[col].max():.1f}"    if (is_num(df[col]) and not is_bool(df[col])) else '---' for col in df]
+    p_mean   = [f'{df[col].mean():.1f}'   if (is_num(df[col]) and not is_bool(df[col])) else '---' for col in df]
+    p_median = [f'{df[col].median():.1f}' if (is_num(df[col]) and not is_bool(df[col])) else '---' for col in df]
+    p_min    = [f'{df[col].min():.1f}'    if (is_num(df[col]) and not is_bool(df[col])) else '---' for col in df]
+    p_max    = [f'{df[col].max():.1f}'    if (is_num(df[col]) and not is_bool(df[col])) else '---' for col in df]
     
     profile_data = (
         pd.DataFrame(
@@ -618,14 +655,15 @@ def get_data_profile_v2(df):
 def get_data_profile_v3(df, track):
 
     warnings.filterwarnings('ignore', message='.*Parsing dates.*', category=UserWarning)
-    
+
     def _fmt_value(x, kind):
         if kind == 'date':
             return x.date().isoformat()
         x = float(x)
         if kind == 'int':
-            return int(x) if x.is_integer() else round(x, 1)
-        return round(x, 2)
+            return f'{int(x):,}' if x.is_integer() else f'{x:,.1f}'
+        return f'{x:,.2f}'
+
 
     p = {
         'column_name'    : [],
@@ -682,10 +720,10 @@ def get_data_profile_v3(df, track):
                     n_lo, n_hi = int((series < lo).sum()), int((series > hi).sum())
                     n_out = n_lo + n_hi
                     out = ', '.join(s for s in (
-                        f'<{_fmt_value(lo, kind)}: {n_lo}' if n_lo else '',
-                        f'>{_fmt_value(hi, kind)}: {n_hi}' if n_hi else '') if s) or 'none'
+                        f'<{_fmt_value(lo, kind)}: {n_lo:,}' if n_lo else '',
+                        f'>{_fmt_value(hi, kind)}: {n_hi:,}' if n_hi else '') if s) or 'none'
                     parts.insert(0, ('out', out))
-                    parts.insert(0, ('rcv', f'{0.75 * iqr / med:.0%}' if med else 'n/a'))
+                    parts.insert(0, ('rcv', f'{0.75 * iqr / med:,.0%}' if med else 'n/a'))
 
                 txt = ( '-'.join(f'[{n}]' for n, _ in parts) + '⸺['
                      + ', '.join(f'[{v}]' for _, v in parts) + ']')
@@ -704,14 +742,14 @@ def get_data_profile_v3(df, track):
                 
             else:
                 txt += 'error'
-
-        if date_fmt_warn_cols:
-            date_assessment = (f"**Date format** warnings found, further inspection recommended (columns: {date_fmt_warn_cols}).")
-        else:
-            date_assessment = '**Date format** was confirmed consistent for the entire dataset.'
                     
         p['core_profile'].append(txt)
         p['outlier_cnt'] .append(n_out)
+
+    if date_fmt_warn_cols:
+        date_assessment = (f'**Date format** warnings found, further inspection recommended (columns: {date_fmt_warn_cols}).')
+    else:
+        date_assessment = '**Date format** was confirmed consistent for the entire dataset.'
     
     profile_data = (
         pd.DataFrame(p)
@@ -763,6 +801,8 @@ def get_data_profile_v3(df, track):
         distributions = profile_distributions,
         styled        = profile_styled,
         see_also      = profile_see_also,
+        formats       = PROFILE_FMT,
+        table_kw      = PROFILE_TABLE_KW,
     )
 
 
@@ -867,19 +907,28 @@ def get_distributions_html(df, track, show_box_plot=False, max_per_row=6):
                                    markeredgecolor=t['body_fg'], markersize=4))
         ax.set_yticks([])
 
-    def make_img(col, draw):
-        fig, ax = plt.subplots(figsize=(3, 2.4))
-        fig.subplots_adjust(left=0.2, right=0.96, bottom=0.2, top=0.82)
-        draw(ax, df[col].dropna())
-        ax.set_title(col, fontsize=18, color=t['body_fg'])
-        ax.tick_params(colors=t['body_fg'], labelsize=14)
-        for s in ('top', 'right'):
-            ax.spines[s].set_visible(False)
-        for s in ('left', 'bottom'):
-            ax.spines[s].set_color(t['line'])
+    title_color = t['muted_fg']
+
+    def make_img(col):
+        data = df[col].dropna()
+        rows = 2 if show_box_plot else 1
+        fig, axes = plt.subplots(rows, 1, figsize=(3, 2.4 if rows == 1 else 3.2), sharex=True,
+                                 gridspec_kw={'height_ratios': [3, 1][:rows], 'hspace': 0.08})
+        axes = np.atleast_1d(axes)
+        draw_hist(axes[0], data)
+        if show_box_plot:
+            draw_box(axes[1], data)
+        axes[0].set_title(col, fontsize=18, color=title_color)
+        for ax in axes:
+            ax.tick_params(colors=title_color, labelsize=14)
+            ax.spines[['top', 'right']].set_visible(False)
+            for s in ('left', 'bottom'):
+                ax.spines[s].set_color(t['line'])
+            ax.patch.set_alpha(0)
+        fig.subplots_adjust(left=0.2, right=0.96, bottom=0.14, top=0.86)
         fig.patch.set_alpha(0)
-        ax.patch.set_alpha(0)
         return fig_to_img_html(fig, col)
+
 
     def make_rows(items):
         n_rows = math.ceil(len(items) / max_per_row)
@@ -894,9 +943,8 @@ def get_distributions_html(df, track, show_box_plot=False, max_per_row=6):
 
     if not cols:
         return ''
-    html = make_rows([make_img(c, draw_hist) for c in cols])
-    if show_box_plot:
-        html += make_rows([make_img(c, draw_box) for c in cols])
+    items = [make_img(c) for c in cols]
+    html  = make_rows(items)
     return html
 
 
@@ -916,40 +964,96 @@ def get_missing_summary(df, target_col, group_col, top_n=LOW_CARDIN_THRESH):
     return get_clean_dict(summary.to_dict())
 
 
-def extract_outlier_thresholds(df, col):
-    """Extract low/high thresholds from the Data Profiling Core profile"""
+def extract_outlier_thresholds(profile: ProfileResult | pd.DataFrame, col: str) -> tuple[float | None, float | None]:
+    """Parse lower and upper Tukey fence thresholds from a column's Core Profile."""
     
-    core_profile = df.table.set_index('Column', drop=True).loc[col, 'Core profile']
-    low_match  = re.search(r'<\s*([0-9.]+)\s*:', core_profile)
-    high_match = re.search(r'>\s*([0-9.]+)\s*:', core_profile)
+    out_val = get_core_profile_stat(profile, col, 'out')
+
+    if out_val is None:
+        return None, None
+
+    assert isinstance(out_val, str), f'Unexpected non-string outlier value for {col!r}: {out_val!r}'
+
+    lo_match = re.search(r'<(-?[\d,]+(?:\.\d+)?)', out_val)
+    hi_match = re.search  (r'>([\d,]+(?:\.\d+)?)', out_val)
+
+    lo = float(lo_match.group(1).replace(',', '')) if lo_match else None
+    hi = float(hi_match.group(1).replace(',', '')) if hi_match else None
+    assert lo is not None or hi is not None, f'Could not parse thresholds from {out_val!r}'
     
-    outlier_thresh_low  = float( low_match.group(1)) if  low_match else None
-    outlier_thresh_high = float(high_match.group(1)) if high_match else None
-
-    return outlier_thresh_low, outlier_thresh_high
+    return lo, hi
 
 
-def style_profile_table(table, track, sticky_first_col=True, **kw):
-    return style_table(
-        table,
-        track,
-        min_width='44rem',
-        max_height='360px',
-        sticky_first_col=True,
-        right_cols=PROFILE_RIGHT_COLS,
-        nowrap_cols=('Core profile',),
-        formats=PROFILE_FMT,
-        max_rows=DEV.max_rows,
-        **kw,
-    )
+def get_core_profile_stat(
+    profile: ProfileResult | pd.DataFrame,
+    column: str,
+    *elements: str,
+) -> float | str | None | tuple[float | str | None, ...]:
+    """Retrieve one or more parsed Core profile metrics for `column`."""
+    assert elements, 'Provide at least one element name'
+    tbl = profile.table if hasattr(profile, 'table') else profile
+    row = tbl.loc[tbl['Column'] == column, 'Core profile']
+    assert not row.empty, f'Column {column!r} not found. Available: {tbl["Column"].tolist()}'
+    stats = parse_core_profile(row.iloc[0])
+
+    def _resolve(el: str) -> float | str | None:
+        key = el if el in stats else STAT_ALIASES.get(el, el)
+        assert key in stats, f'Element {el!r} not in {column!r} profile. Available: {list(stats)}'
+        return stats[key]
+
+    values = tuple(_resolve(el) for el in elements)
+    return values[0] if len(values) == 1 else values
+
+
+def parse_core_profile(core_str: str) -> dict[str, float | str | None]:
+    """Parse '[k1]-[k2]⸺[[v1], [v2]]' into a flat dict with typed numeric values."""
+    assert '⸺' in core_str, f'Invalid Core profile format: {core_str!r}'
+    schema_part, values_part = core_str.split('⸺', 1)
+
+    keys = re.findall(r'\[([^\]]+)\]', schema_part)
+    inner = values_part.strip()[1:-1]
+    raw_blocks = re.findall(r'\[([^\]]*)\]', inner)
+    assert len(keys) == len(raw_blocks), f'Schema/value count mismatch in {core_str!r}'
+
+    def _coerce(tok: str) -> float | str | None:
+        tok = tok.strip()
+        if not tok or tok.lower() == 'none':
+            return None
+        try:
+            return float(tok.replace(',', ''))
+        except ValueError:
+            return tok
+
+    parsed: dict[str, float | str | None] = {}
+    for k, val_str in zip(keys, raw_blocks):
+        if k.startswith('q') and '-' in k:
+            q_labels = [f'q{p}' for p in k[1:].split('-')]
+            q_vals = [_coerce(v) for v in re.split(r',\s+', val_str.strip())]
+            assert len(q_labels) == len(q_vals), f'Quantile mismatch for {k!r}: {val_str!r}'
+            parsed.update(zip(q_labels, q_vals))
+        else:
+            parsed[k] = _coerce(val_str)
+    return parsed
+
+
+def style_profile_table(table, track, **kw):
+    defaults = {
+        'right_cols' : PROFILE_RIGHT_COLS,
+        'nowrap_cols': ('Core profile',),
+        'formats'    : PROFILE_FMT,
+    }
+    return style_table(table, track, **{**defaults, **kw})
+
 
 # Data Quality Tests ..........................................................................
 
 class TestsResult(NamedTuple):
-    table    : object
-    legend   : str = ''
-    report   : str = ''
-    see_also : str = ''
+    table         : object
+    legend        : str  = ''
+    report        : str  = ''
+    report_help   : str  = ''
+    see_also      : str  = ''
+    distributions : None = None   # pure alignment to other actions name tuples
     
 
 # --- rules ---
@@ -1123,14 +1227,13 @@ class ReconcileResult(NamedTuple):
 
 
 def build_reconciliation_report(result, track):
-    status = '✅ **Reconciled**' if result.reconciled else '❌ **Not reconciled**'
-    parts  = [status] + [f'* {n}' for n in result.notes]
+    status = '<br>✅ **Reconciled**' if result.reconciled else '<br>❌ **Not reconciled**'
+    notes  = '\n'.join(f'* {n}' for n in result.notes)
+    parts  = [status, notes]
     if result.mismatches is not None:
-        parts += [
-            style_table(result.mismatches.reset_index(), track,
-                        min_width='30rem', max_height='360px', sticky_first_col=True),
-        ]
-    return '\n\n'.join(parts)
+        parts.append(style_table(result.mismatches, track,
+                                 min_width='30rem', max_height='360px'))
+    return '\n\n'.join(p for p in parts if p)
     
 
 def reconcile_tables(source_df, target_df):
@@ -1217,14 +1320,14 @@ def reconcile_tables(source_df, target_df):
         mismatch_df = mismatch_df.head(200)
         notes.append(f'Differences found (showing 200 of {total}):')
     else:
-        notes.append('Differences found:')
+        notes.append('Differences found:<br><br>')
     
     return ReconcileResult(reconciled, notes, mismatch_df)
 
 
 # Missing Data ................................................................................
 
-def render_missing_rates(target, rates, overall, observations, track, min_effect=0.10):
+def build_missing_rates(target, rates, overall, observations, track, min_effect=0.10):
     """
     Render results from get_missing_rates:
     • target       : str   : Target column, focus of missingness
@@ -1282,12 +1385,16 @@ def render_missing_rates(target, rates, overall, observations, track, min_effect
 
         ax.barh(r['group'], r[rate_col_name], color=colors)
         ax.axvline(overall, color=t['body_fg'], ls='--', lw=1)
-        ax.set_ylabel(col, rotation=0, ha='right')
+        ax.set_ylabel(col, color=t['muted_fg'], rotation=0, ha='right')
+        ax.tick_params(colors=t['muted_fg'], labelsize=9)
 
-    plt.xlabel(f'% {target} missing (dashed = overall {overall:.0%})')
+        for spine in ax.spines.values():
+            spine.set_edgecolor(t['muted_fg'])
+
+    plt.xlabel(f'% {target} missing (dashed = overall {overall:.0%})', color=t['muted_fg'])
     full_missingness_chart = fig_to_img_html(fig, alt)
 
-    display_markdown(f"""
+    missing_rates = f"""
 Overall missing `{target}`: **{overall:.1%}**<br><br>
 **Core findings: Missing `{target}` rates above the overall value were found for the following groups:**  
 {missingness_summary_table}
@@ -1296,7 +1403,8 @@ Overall missing `{target}`: **{overall:.1%}**<br><br>
 **Details: Full missing `{target}` group ranking by column:**
 {full_missingness_table}<br>
 {full_missingness_chart}
-""", raw=True)
+"""
+    return missing_rates
 
 
 def make_lift_style(track, min_effect=0.25):
@@ -1331,8 +1439,8 @@ def get_missing_rates_chart(rates, overall, target, track, min_effect=0.10, top=
     ax.barh(d['column'] + ' · ' + d['group'], d['lift'] * 100,
             color=[t['warn'] if v >= min_effect else (t['ok'] if v <= -min_effect else '#aaa') for v in d['lift']])
     ax.axvline(0, color=t['body_fg'], lw=1)
-    ax.set_xlabel(f'% vs overall missing {target} ({overall:.1%}) · Top {top} lift magnitude', color=t['body_fg'], fontsize=10)
-    ax.tick_params(colors=t['body_fg'], labelsize=9)
+    ax.set_xlabel(f'% vs overall missing {target} ({overall:.1%}) · Top {top} lift magnitude', color=t['muted_fg'], fontsize=10)
+    ax.tick_params(colors=t['muted_fg'], labelsize=9)
     for s in ('top', 'right'):
         ax.spines[s].set_visible(False)
     for s in ('left', 'bottom'):
@@ -1453,7 +1561,7 @@ def build_full_imputation_audit(df_before, df_after, df_mode, target, n_buckets=
 
 
 def get_missing_col_distribution_by_other_cols_group(df, target, n_buckets=5, max_cats=5):
-    """Observed distribution of `target` per group across every other column."""
+    """ distribution of `target` per group across every other column."""
     from pandas.api.types import is_datetime64_any_dtype as is_dt
     from pandas.api.types import is_numeric_dtype        as is_num
     from pandas.api.types import is_integer_dtype        as is_int
@@ -1529,7 +1637,7 @@ def get_missing_col_distribution_by_other_cols_group(df, target, n_buckets=5, ma
     return out, overall
 
 
-def render_imputation_before_after(
+def build_imputation_before_after(
     df_before, df_after, target, track, group_col=None, n_buckets=5, max_cats=5
 ):
     """
@@ -1560,7 +1668,7 @@ def render_imputation_before_after(
     palette = [t['head_fg'], t['ok'], t['warn'], '#8da0cb', '#e78ac3', '#a6d854']
 
     n_rows = len(before_df)
-    fg     = t['body_fg']
+    fg     = t['muted_fg']
     fig, axes = plt.subplots(1, 2, figsize=(7, 0.42 * n_rows + 1.2), sharey=True, sharex=True)
 
     panels = [
@@ -1588,6 +1696,7 @@ def render_imputation_before_after(
         for s in ('left', 'bottom'):
             ax.spines[s].set_color(t['line'])
         ax.patch.set_alpha(0)
+        ax.tick_params(color=t['line'])
 
     axes[0].invert_yaxis()
     handles, labels = axes[0].get_legend_handles_labels()
@@ -1725,3 +1834,29 @@ def build_kpi_strip(items):
     """Row of KPI tiles. items: list of (label, value, note)."""
     tiles = ''.join(f'<div class="kpi"><small>{l}</small><b>{v}</b><span>{n}</span></div>' for l, v, n in items)
     return f'<div class="kpis">{tiles}</div>'
+
+
+# Address Parsing ............................................................................
+
+def parse_us_address(df: pd.DataFrame, col: str = 'Full_Address') -> pd.DataFrame:
+    """Extract structured address fields and return sorted display columns."""
+    
+    assert col in df.columns, f'Missing expected address column: {col!r}'
+
+    ADDRESS_PARTS = ['city', 'zip_code', 'street', 'number']
+
+    addr   = df[col].astype('string').str.strip()
+    head   = addr.str.split(',').str[0].str.strip()
+    tail   = addr.str.rsplit(',', n=2)
+
+    parsed = df.assign(
+        number   = head.str.extract(r'^(\S+)', expand=False),
+        street   = head.str.replace(r'^\S+\s*', '', regex=True),
+        city     = tail.str[-2].str.strip(),
+        zip_code = tail.str[-1].str.strip(),
+    )
+    return (
+        parsed[[col, *ADDRESS_PARTS]]
+        .sort_values(by=ADDRESS_PARTS)
+        .reset_index(drop=True)
+    )
