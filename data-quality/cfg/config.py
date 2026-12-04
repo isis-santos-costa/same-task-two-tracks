@@ -2,6 +2,7 @@
 
 # --- libraries: authored ---
 from identity import TRACKS
+from id_convention import get_prog_acr
 
 # --- libraries: standard ---
 import warnings
@@ -28,6 +29,7 @@ DEV = DevFlags()
 
 LOW_CARDIN_THRESH = 10
 CORE_DISTRIBUTION = [0, 0.25, 0.5, 0.75, 1]
+STAT_ALIASES      = {'median': 'q50', 'min': 'q0', 'max': 'q100'}
 
 reports = {}
 
@@ -36,7 +38,7 @@ OUTPUT_EXT    = 'png'
 
 PROFILE_LEGEND = {
     'RCV': 'robust coefficient of variation <a href="#ref-3">[1]</a>',
-    'Null': 'null percentage', 'nNulls': 'non-null count', 'num': 'numerical',
+    'nNulls': 'non-null count', 'Null': 'null percentage', 'num': 'numerical',
     'cat': 'categorical', 'dtype': 'data type'
 }
 
@@ -70,13 +72,19 @@ VERSION_NOTES = {   # function -> {version: (snippet id of the cell that showcas
 
 # toc & comparison ........................................................................................
 
+@dataclass(frozen=True)
+class ProgramSpec:
+    code  : str
+    title : str
+    url   : str
+
 DQ = 'Data Quality'
-C_LINK  = 'https://www.coursera.org/specializations/data-quality-analyst-validation-debugging-and-monitoring'
+CR_LINK  = 'https://www.coursera.org/specializations/data-quality-analyst-validation-debugging-and-monitoring'
 DK_LINK = 'https://datakitchen.io/certifications/data-observability-and-data-quality-testing/'
 
-PROGRAMS = {   # key used in the Tracks comparison registry -> (full name, link)
-    'Coursera'    : (f'{DQ} Specialization · Coursera', C_LINK),
-    'DataKitchen' : (f'Data Observability and {DQ} Testing Certification · DataKitchen', DK_LINK),
+PROGRAMS: dict[str, ProgramSpec] = {   # key used in the Tracks comparison registry -> (full name, link)
+    'Coursera'   : ProgramSpec('cr', f'{DQ} Specialization · Coursera'                                 , CR_LINK),
+    'DataKitchen': ProgramSpec('dk', f'Data Observability and {DQ} Testing Certification · DataKitchen', DK_LINK),
 }
 
 _MODULES_TREE = {
@@ -102,7 +110,7 @@ class Act(str, Enum):
     DEDUPE            = 'Uniqueness'
 
 ACTION_TYPES = tuple(a.value for a in Act)
-NO_ACTION    = 'Just display'
+NO_ACTION    = None
 
 _TASK_TREE = {
     ('Coursera', 1): {
@@ -143,9 +151,6 @@ TASKS = [
     for task, title, _     in tasks
 ]
 
-def get_prog_acr(program):
-    return 'cr' if program == 'Coursera' else 'dk'
-
 TASK_IDS = [f'{get_prog_acr(p)}_{k[0]}_{m}_{t}' for p, k, m, t, _ in TASKS]
 
 ACTIONS = {
@@ -162,6 +167,8 @@ TASK_TITLES = {(p, k, m, t): title for p, k, m, t, title in TASKS}
 INPUT_FILES = {  # id: filename (ids follow the task ids: program, kind, module, task)
     'cr_t_1_1'        : 'customer_data.csv',
     'cr_t_1_1_rules'  : 'dq_rules.txt',
+    'cr_t_1_2'        : 'customer_data.csv',
+    'cr_t_1_2_rules'  : 'dq_rules.txt',
     'cr_j_1_1_city'   : 'city_data.xlsx',
     'cr_j_1_1_retail' : 'retail_data.xlsx',
     'cr_j_1_1_inv'    : 'product_inventory.csv',
@@ -177,25 +184,26 @@ INPUT_FILES = {  # id: filename (ids follow the task ids: program, kind, module,
 OUTPUT_FILES = {
     'cr_t_1_1' : 'dq_audit_report.md',
     'cr_t_1_2' : 'dq_validation_findings.md',
-    'cr_j_2_1' : 'actual_vs_profit_data.csv',
+    'cr_s_2_1' : 'actual_vs_profit_data.csv',
 }
 
 # --- cell spec ---
 
 @dataclass(frozen=True)
 class CellSpec:
-    track       : str
-    program     : str
-    kind        : str
-    module      : int
-    task        : int
-    action      : str = NO_ACTION
-    table_label : str = 'raw_data'
+    track         : str
+    program       : str
+    kind          : str
+    module        : int
+    task          : int
+    action        : str = NO_ACTION
+    section_label : str | None = None
+    table_label   : str | None = None
 
     def __post_init__(self):
         assert  self.track.lower()         in TRACKS  ,   f'Not in TRACKS registry:  {self.track}'
         assert  self.program               in PROGRAMS, f'Not in PROGRAMS registry:  {self.program}'
-        assert  self.kind                  in KINDS   ,     f'Not in KIDS registry:  {self.kind}'
+        assert  self.kind                  in KINDS   ,    f'Not in KINDS registry:  {self.kind}'
         assert (self.program, self.module) in MODULES ,  f'Not in MODULES registry: {(self.program, self.module)}'
         assert  self.task_key              in ACTIONS ,  f'Not in ACTIONS registry:  {self.task_key}'
         assert  self.action in ACTION_TYPES or self.action == NO_ACTION, f'Unknown action: {self.action}'
@@ -227,6 +235,8 @@ assert len(KINDS) == len({k[0] for k in KINDS}), 'KINDS keys must have unique fi
 assert len(TASK_IDS) == len(set(TASK_IDS)), f'Duplicate TASK_IDS found: {[k for k, v in Counter(TASK_IDS).items() if v > 1]}'
 
 # --- integrity assertions: referential ---
+
+assert len({p.code for p in PROGRAMS.values()}) == len(PROGRAMS), 'Duplicate program codes in PROGRAMS'
 
 missing_programs = {prog for prog, _ in MODULES} - PROGRAMS.keys()
 assert not missing_programs, f'Programs in MODULES not in the PROGRAMS registry: {missing_programs}'
@@ -268,7 +278,7 @@ assert not bad_kinds, f'Unregistered KINDS used in TASKS: {bad_kinds}'
 CODE_HEADER = """
 {anchors}
 <div class="bn t-{track}">
-<div class="bn-eb">Track {TRACK}{eyebrow_suffix}</div>
+<div class='bn-eb'>Track {TRACK}{eyebrow_suffix}</div>
 {task_title}
 
 {report}
@@ -283,6 +293,12 @@ PROFILE_RIGHT_COLS = ('Null', 'nNulls') if DEV.record_version else ('Core profil
 
 PROFILE_CLASS_ORDER    = ['num', 'cat']
 PROFILE_SUBCLASS_ORDER = ['integer', 'float', 'date', 'low-cardinality', 'high-cardinality']
+
+PROFILE_TABLE_KW = {
+    'right_cols'  : PROFILE_RIGHT_COLS,
+    'nowrap_cols' : ('Core profile',),
+    'formats'     : PROFILE_FMT,
+}
 
 PROFILE_ANALYSIS_TEMPLATE = """
 <br>
