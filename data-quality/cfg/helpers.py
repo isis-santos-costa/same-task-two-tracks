@@ -1,9 +1,9 @@
 # helpers.py ----------------------------------------------------------------------------------------------
 
 # --- libraries • authored ---
-# from identity import *
-# from config   import *
-# from id_convention.py import parse_action
+from identity import *
+from config   import *
+from id_convention.py import parse_action
 
 # --- libraries • standard ---
 import io
@@ -1509,6 +1509,125 @@ def get_missing_rates(df, target, n_buckets=5):
 
 
 # Data Imputation (⚠ use with caution) .......................................................
+
+def get_imputation_report(
+    df: pd.DataFrame,
+    spec: CellSpec,
+    target_col: str,
+    min_group_gap: float = 0.05,
+    min_effect: float = 0.03,
+) -> str:
+
+    # --- data imputation (⚠ use with caution) ---
+    
+    dist_df, _ = get_missing_col_distribution_by_other_cols_group(df, target_col)
+    
+    group_col, max_group_shift = select_conditioner_col(dist_df, MIN_GROUP_GAP)
+    
+    imputed_dfs = {}
+    imputed_dfs['prop'] = impute_by_group_dist(df, target_col, dist_df, group_col=group_col)
+    imputed_dfs['mode'] = impute_by_mode      (df, target_col)
+    
+    raw_dist, prop_dist, mode_dist = [
+        get_ratio_dist(d, target_col) for d in (df, *imputed_dfs.values())]
+    
+    raw_miss_cnt, remaining_miss_cnt = (get_missing_cnt(d, target_col) for d in (df, imputed_dfs['prop']))
+    
+    imputation_summary_table = build_imputation_summary_table(
+        target_col, raw_dist, prop_dist, mode_dist, spec.track, min_effect=MIN_EFFECT)
+    
+    imputation_proportional, imputation_naive_mode = [build_imputation_before_after(
+        df, df_imputed, target_col, spec.track, group_col=group_col) for df_imputed in imputed_dfs.values()]
+    
+    audit_df, cat_cols = build_full_imputation_audit(df, imputed_dfs['prop'], imputed_dfs['mode'], target_col)
+    cats               = raw_dist.index
+    
+    audit_table = build_imputation_audit_table(audit_df, cat_cols, target_col, spec.track, MIN_EFFECT)
+    dist_table  = build_imputation_dist_table ( dist_df,     cats, target_col, spec.track, MIN_EFFECT)
+    
+    # --- imputation analysis ---
+    
+    prop_drift = calc_max_drift(prop_dist, raw_dist)
+    mode_drift = calc_max_drift(mode_dist, raw_dist)
+    
+    kpis = build_kpi_strip([
+        ('Remaining missing',                           f'{remaining_miss_cnt:,}', f'from {raw_miss_cnt:,}'),
+        ('Max overall drift · proportional imputation', f'{prop_drift:.2%}',       'vs observed'),
+        ('Max overall drift · mode imputation',         f'{mode_drift:.2%}',       'vs observed'),
+    ])
+    
+    imputation_report = IMPUTATION_REPORT.format(
+        group_col                = group_col,
+        max_group_shift          = 100 * max_group_shift,
+        kpis                     = kpis,
+        imputation_summary_table = imputation_summary_table,
+        imputation_proportional  = imputation_proportional,
+        imputation_naive_mode    = imputation_naive_mode,
+        audit_table              = audit_table,
+        SMOOTH_HR                = SMOOTH_HR,
+        dist_table               = dist_table,
+    )
+
+    return imputation_report
+
+
+def build_imputation_audit_table(df, cat_cols, target_col, track, min_effect) -> str:
+    fmt = {'n (before)': '{:,.0f}', 'n (after)': '{:,.0f}', 'imputation_drift': '{:.2%}', 'naive_imputation_drift': '{:.2%}'}
+    for c in cat_cols:
+        fmt[f'{c} (before)'] = '{:.1%}'
+        fmt[f'{c} (after)']  = '{:.1%}'
+    caption = f'Full cross-column imputation distribution audit · {target_col}'
+    cell_styles={'naive_imputation_drift': make_lift_style(track, min_effect)}
+    return style_table(
+        df          = df,
+        track       = track,
+        caption     = caption,
+        formats     = fmt,
+        cell_styles = cell_styles,
+        max_height  = '420px',
+        )
+    
+def build_imputation_dist_table(df, cats, target_col, track, min_effect) -> str:
+    fmt = {'n': '{:,}', **{c: '{:.1%}' for c in cats}}
+    caption = f'Pre-imputation distributions · {target_col}'
+    row_styles=[make_lift_row_style(track, min_effect, col='max_group_gap')]
+    right_cols=['dominant_gap']
+    hide_cols=['max_group_gap']
+    return style_table(
+        df          = df,
+        track       = track,
+        caption     = caption,
+        formats     = fmt,
+        row_styles  = row_styles,
+        max_height  = '420px',
+        right_cols  = right_cols,
+        hide_cols   = hide_cols,
+        )
+
+
+def impute_by_mode(df: pd.DataFrame, target_col: str) -> pd.DataFrame:
+    mode_val = df[target_col].mode().iloc[0]
+    return df.assign(**{target_col: df[target_col].fillna(mode_val)})
+
+
+def get_ratio_dist(df: pd.DataFrame, col: str) -> pd.Series:
+    return df[col].value_counts(normalize=True)
+
+
+def get_missing_cnt(df: pd.DataFrame, col: str) -> int:
+    return df[col].isna().sum()
+
+def select_conditioner_col(df, min_gap) -> tuple[str | None, float]:
+    groups_df       = df[df['column'] != 'OVERALL']
+    top_row         = groups_df.iloc[0]
+    group_col       = top_row['column'] if top_row['max_group_gap'] >= min_gap else None
+    max_group_shift = top_row['max_group_gap']
+    return group_col, max_group_shift
+
+
+def calc_max_drift(imputed_dist, raw_dist) -> float:
+    return float((imputed_dist.reindex(raw_dist.index, fill_value=0) - raw_dist).abs().max())
+
 
 def build_full_imputation_audit(df_before, df_after, df_mode, target, n_buckets=5, max_cats=5):
     """
