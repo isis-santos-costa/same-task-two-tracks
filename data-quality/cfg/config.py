@@ -144,22 +144,11 @@ MODULES = {
     for num, title in modules.items()
 }
 
-<<<<<<< Updated upstream
 TASKS = [
     (prog, kind, mod, task, title)
     for (prog, mod), kinds in _TASK_TREE.items()
     for kind, tasks        in kinds.items()
     for task, title, _     in tasks
-=======
-TASKS = [   # (program, kind, module, task, title): the single source of truth, ordered by program, module
-    ('Coursera', 'task'            , 1, 1, 'Profile a dataset and surface quality risks'),
-    ('Coursera', 'task'            , 1, 2, 'Run validation checks and flag errors'),
-    ('Coursera', 'task'            , 1, 3, 'Reconcile data across systems'),
-    ('Coursera', 'job_task'        , 1, 1, 'Profile a dataset and surface quality risks'),
-    ('Coursera', 'job_task'        , 1, 2, 'Run validation checks and flag errors'),
-    ('Coursera', 'job_task'        , 1, 3, 'Reconcile data across systems'),
-    ('Coursera', 'skill_assessment', 2, 1, 'Profile a dataset and surface quality risks'),
->>>>>>> Stashed changes
 ]
 
 TASK_IDS = [f'{get_prog_acr(p)}_{k[0]}_{m}_{t}' for p, k, m, t, _ in TASKS]
@@ -269,25 +258,10 @@ assert missing_output_id == [], f'Not in TASK_IDS registry: {missing_output_id}'
 WIDTHS = dict(task=12, action=10, a=39, b=39)   # preferred share, %
 assert sum(WIDTHS.values()) == 100
 
-<<<<<<< Updated upstream
 COMPARISON = [
     (prog, kind, mod, task, action)
     for prog, kind, mod, task, _ in TASKS
     for action in ACTIONS[(prog, kind, mod, task)]
-=======
-COMPARISON = [   # (program, kind, module, task, action): keep each task's rows together
-    ('Coursera', 'task'            , 1, 1, 'Data Profiling'),
-    ('Coursera', 'task'            , 1, 1, 'Data Quality Tests'),
-    ('Coursera', 'task'            , 1, 2, 'Data Profiling'),
-    ('Coursera', 'task'            , 1, 2, 'Data Quality Tests'),
-    ('Coursera', 'task'            , 1, 3, 'Data Reconciliation'),
-    ('Coursera', 'job_task'        , 1, 1, 'Data Profiling'),
-    ('Coursera', 'job_task'        , 1, 2, 'Data Profiling'),
-    ('Coursera', 'job_task'        , 1, 2, 'Data Quality Tests'),
-    ('Coursera', 'job_task'        , 1, 3, 'Data Reconciliation'),
-    ('Coursera', 'skill_assessment', 2, 1, 'Data Profiling'),
-    ('Coursera', 'lab'             , 2, 1, 'Missing Data'),
->>>>>>> Stashed changes
 ]
 
 # --- integrity assertions: referential ---
@@ -521,3 +495,44 @@ DQ_TESTS_CLASSES = {'NULL', 'UNIQUE', 'RANGE', 'DOMAIN', 'FORMAT'}
 for _rules in (RULES_CONFIG, RULES_CONFIG_SERVICE_TICKETS):
     _bad = {r['class'] for r in _rules} - DQ_TESTS_CLASSES
     assert not _bad, f'Unregistered rule classes: {_bad}'
+
+
+# Data imputation .........................................................................................
+
+IMPUTATION_REPORT = """
+<div class='qa'>
+<b>Question for you</b><span><span class='qa-icon'>👉</span> &nbsp;
+What are your thoughts on data imputation?</span></div><br>
+
+<div class='qa'><b>My take</b><span>This was part of the course syllabus. 
+I'd mostly avoid it, exclude it from analyses, and use it only to meet legacy non-null enforcement, 
+flagged with <code>is_&lt;column&gt;_imputed</code>.</span></div><br>
+
+<div class='sh'>Proportional <em>vs.</em> mode method</div>
+
+<div class='note'>
+Proportional to <code>{group_col}</code> · largest group gap before imputation ({max_group_shift:.1f} pp)
+</div>
+
+{kpis}
+
+{imputation_summary_table}
+
+<div class='sh'>Proportional method · before <em>vs.</em> after</div>
+
+{imputation_proportional}
+
+<div class='sh'>Naive method (mode) · before <em>vs.</em> after</div>
+
+{imputation_naive_mode}
+
+{audit_table}
+
+<br>{SMOOTH_HR}
+
+<div class='sh'>Proportional method breakdown · Conditioner selection</div>
+<div class='note'><strong>Dominant gap</strong>:
+largest category shift (in pp) between a group and the overall value</div>
+
+{dist_table}
+"""
