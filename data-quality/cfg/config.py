@@ -144,11 +144,22 @@ MODULES = {
     for num, title in modules.items()
 }
 
+<<<<<<< Updated upstream
 TASKS = [
     (prog, kind, mod, task, title)
     for (prog, mod), kinds in _TASK_TREE.items()
     for kind, tasks        in kinds.items()
     for task, title, _     in tasks
+=======
+TASKS = [   # (program, kind, module, task, title): the single source of truth, ordered by program, module
+    ('Coursera', 'task'            , 1, 1, 'Profile a dataset and surface quality risks'),
+    ('Coursera', 'task'            , 1, 2, 'Run validation checks and flag errors'),
+    ('Coursera', 'task'            , 1, 3, 'Reconcile data across systems'),
+    ('Coursera', 'job_task'        , 1, 1, 'Profile a dataset and surface quality risks'),
+    ('Coursera', 'job_task'        , 1, 2, 'Run validation checks and flag errors'),
+    ('Coursera', 'job_task'        , 1, 3, 'Reconcile data across systems'),
+    ('Coursera', 'skill_assessment', 2, 1, 'Profile a dataset and surface quality risks'),
+>>>>>>> Stashed changes
 ]
 
 TASK_IDS = [f'{get_prog_acr(p)}_{k[0]}_{m}_{t}' for p, k, m, t, _ in TASKS]
@@ -258,10 +269,25 @@ assert missing_output_id == [], f'Not in TASK_IDS registry: {missing_output_id}'
 WIDTHS = dict(task=12, action=10, a=39, b=39)   # preferred share, %
 assert sum(WIDTHS.values()) == 100
 
+<<<<<<< Updated upstream
 COMPARISON = [
     (prog, kind, mod, task, action)
     for prog, kind, mod, task, _ in TASKS
     for action in ACTIONS[(prog, kind, mod, task)]
+=======
+COMPARISON = [   # (program, kind, module, task, action): keep each task's rows together
+    ('Coursera', 'task'            , 1, 1, 'Data Profiling'),
+    ('Coursera', 'task'            , 1, 1, 'Data Quality Tests'),
+    ('Coursera', 'task'            , 1, 2, 'Data Profiling'),
+    ('Coursera', 'task'            , 1, 2, 'Data Quality Tests'),
+    ('Coursera', 'task'            , 1, 3, 'Data Reconciliation'),
+    ('Coursera', 'job_task'        , 1, 1, 'Data Profiling'),
+    ('Coursera', 'job_task'        , 1, 2, 'Data Profiling'),
+    ('Coursera', 'job_task'        , 1, 2, 'Data Quality Tests'),
+    ('Coursera', 'job_task'        , 1, 3, 'Data Reconciliation'),
+    ('Coursera', 'skill_assessment', 2, 1, 'Data Profiling'),
+    ('Coursera', 'lab'             , 2, 1, 'Missing Data'),
+>>>>>>> Stashed changes
 ]
 
 # --- integrity assertions: referential ---
