@@ -66,6 +66,22 @@ def build_see_also(name, current, function_title):
 
 # overall .................................................................................................
 
+def check_snippets(snippet_dir, strict):
+    expected = {
+        make_snippet_id(make_task_id(trk, PROGRAMS[prog].code, kind, mod, task), action)
+        for prog, kind, mod, task, action in COMPARISON for trk in RECORDED_TRACKS
+    }
+    on_disk = {p.stem for p in Path(snippet_dir).glob('*.py')}
+    missing = '\n'.join(sorted(expected - on_disk))
+    orphans = '\n'.join(sorted(f for f in on_disk - expected if f[0] in RECORDED_TRACKS))
+    msg = []
+    if missing: msg.append(f'Registered, non-recorded snippets: \n{missing}')
+    if orphans: msg.append(f'Recorded, not in registry (stale?): \n{orphans}')
+    if msg:
+        if strict: raise AssertionError('\n'.join(msg))
+        print('WARNING\n\n' + '\n\n'.join(msg))
+
+
 def build_report_text(spec, df=None, act_res=None, artifact=None, intro=None, insights=None, **style_kw):
     """
     Render a track-themed HTML report block in one of three modes:
