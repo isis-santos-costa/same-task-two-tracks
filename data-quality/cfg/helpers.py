@@ -18,6 +18,7 @@ import warnings
 from typing       import NamedTuple
 from rich.console import Console
 from pathlib      import Path
+from html         import escape
 
 # --- libraries • third-party ---
 import pandas            as pd
