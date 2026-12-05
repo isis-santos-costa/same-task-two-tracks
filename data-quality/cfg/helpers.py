@@ -3,7 +3,7 @@
 # --- libraries • authored ---
 from identity import *
 from config   import *
-from id_convention.py import parse_action
+from id_convention import parse_action
 
 # --- libraries • standard ---
 import io
