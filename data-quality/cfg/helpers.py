@@ -1533,7 +1533,7 @@ def get_imputation_report(
     
     dist_df, _ = get_missing_col_distribution_by_other_cols_group(df, target_col)
     
-    group_col, max_group_shift = select_conditioner_col(dist_df, MIN_GROUP_GAP)
+    group_col, max_group_shift = select_conditioner_col(dist_df, min_group_gap)
     
     imputed_dfs = {}
     imputed_dfs['prop'] = impute_by_group_dist(df, target_col, dist_df, group_col=group_col)
@@ -1545,7 +1545,7 @@ def get_imputation_report(
     raw_miss_cnt, remaining_miss_cnt = (get_missing_cnt(d, target_col) for d in (df, imputed_dfs['prop']))
     
     imputation_summary_table = build_imputation_summary_table(
-        target_col, raw_dist, prop_dist, mode_dist, spec.track, min_effect=MIN_EFFECT)
+        target_col, raw_dist, prop_dist, mode_dist, spec.track, min_effect)
     
     imputation_proportional, imputation_naive_mode = [build_imputation_before_after(
         df, df_imputed, target_col, spec.track, group_col=group_col) for df_imputed in imputed_dfs.values()]
@@ -1553,8 +1553,8 @@ def get_imputation_report(
     audit_df, cat_cols = build_full_imputation_audit(df, imputed_dfs['prop'], imputed_dfs['mode'], target_col)
     cats               = raw_dist.index
     
-    audit_table = build_imputation_audit_table(audit_df, cat_cols, target_col, spec.track, MIN_EFFECT)
-    dist_table  = build_imputation_dist_table ( dist_df,     cats, target_col, spec.track, MIN_EFFECT)
+    audit_table = build_imputation_audit_table(audit_df, cat_cols, target_col, spec.track, min_effect)
+    dist_table  = build_imputation_dist_table ( dist_df,     cats, target_col, spec.track, min_effect)
     
     # --- imputation analysis ---
     
