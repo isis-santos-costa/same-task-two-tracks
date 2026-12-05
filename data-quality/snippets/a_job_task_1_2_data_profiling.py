@@ -13,32 +13,21 @@
 
 # config --------------------------------------------------------------------------------------------------
 
-action = 'Data Profiling'
-is_first_action = True
-show_title = False
-
-track, kind, module, task = 'A', 'job_task', 1, 2
-task_id, task_title, path_out = get_cell_meta(track, kind, module, task, PATH_OUT_REPORTS, show_title)
+spec = CellSpec('A', 'Coursera', 'job_task', 1, 2, action='Data Profiling', table_label='customer_data_profile')
+meta = get_cell_meta(PATH_OUT_REPORTS, spec)
 
 
-# profile • raw -------------------------------------------------------------------------------------------
+# load ----------------------------------------------------------------------------------------------------
 
-profile_raw = use('get_data_profile', 3)(raw_data, track)
+df = load_input(PATH_IN_FILES, spec)
+
+
+# main ----------------------------------------------------------------------------------------------------
+
+profile = use('get_data_profile', 2)(df)
 
 
 # report --------------------------------------------------------------------------------------------------
 
-# build ...................................................................................................
-
-profile_raw_sections = ["### Profile · Raw" , "`profile_raw`"] + profile_raw.sections(show_help=False)
-
-sections = ([
-      f'<div class="t-{track.lower()}">'
-] 
-+ profile_raw_sections
-)
-
-report_text = "\n\n".join(sections)
-
-# display, save, and (if flag in ON) read from file .........................................................
-finish_cell(task_id, task_title, action, report_text, track, is_first_action, path_out, DEV.render_md)
+report_text = build_report_text(spec, act_res=profile)
+finish_cell(spec, meta, report_text)

@@ -1,1723 +1,11 @@
 <p></p>
 <div class="bn t-a">
-<div class="bn-eb">Track A</div>
-<h3>Skill Assessment 2.1: Profile a dataset and surface quality risks</h3>
+<div class='bn-eb'>Track A · Skill Assessment 2.1</div>
 <div class="t-a">
-<p><code>raw_data</code></p>
-<div style="container-type:inline-size; overflow:auto; max-width:100%; max-height:360px; border:1px solid #CBD5E1; border-radius:8px; box-shadow:0 1px 3px rgba(15,23,42,.10); background:#F8FAFC;"><style type="text/css">
-#T_f108d  {
-  border-collapse: separate;
-  border-spacing: 0;
-  width: 100%;
-  table-layout: auto;
-  font-family: system-ui,-apple-system,'Segoe UI',sans-serif;
-  font-size: clamp(10px, 2.4cqw, 13px);
-  min-width: 44rem;
-}
-#T_f108d caption {
-  caption-side: top;
-  text-align: left;
-  padding: 0 0 .6em;
-  color: #475569;
-  font-weight: 600;
-}
-#T_f108d thead th {
-  background-color: #EEF2F7;
-  color: #475569;
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  font-size: .85em;
-  font-weight: 600;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  text-align: left;
-  padding: .8em .9em;
-  border-bottom: 2px solid #64748B;
-  overflow-wrap: break-word;
-  white-space: normal;
-}
-#T_f108d tbody td {
-  background-color: #F8FAFC;
-  color: #1E293B;
-  padding: .6em .9em;
-  border-bottom: 1px solid #E2E8F0;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: break-word;
-  white-space: normal;
-}
-#T_f108d tbody th {
-  background-color: #F8FAFC;
-  color: #1E293B;
-  padding: .6em .9em;
-  border-bottom: 1px solid #E2E8F0;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: break-word;
-  white-space: normal;
-}
-#T_f108d tbody tr:nth-child(even) td {
-  background-color: #F1F5F9;
-}
-#T_f108d tbody tr:nth-child(even) th {
-  background-color: #F1F5F9;
-}
-#T_f108d tbody tr:hover td {
-  background-color: #E2E8F0;
-}
-#T_f108d tbody tr:hover th {
-  background-color: #E2E8F0;
-}
-#T_f108d tbody td:first-child {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  max-width: 11rem;
-  box-shadow: 1px 0 0 #E2E8F0;
-}
-#T_f108d thead th:first-child {
-  left: 0;
-  z-index: 4;
-}
-#T_f108d thead th:nth-child(5) {
-  text-align: right;
-}
-#T_f108d tbody td:nth-child(5) {
-  text-align: right;
-}
-#T_f108d thead th:nth-child(1) {
-  text-align: right;
-}
-#T_f108d tbody td:nth-child(1) {
-  text-align: right;
-}
-#T_f108d thead th:nth-child(6) {
-  text-align: right;
-}
-#T_f108d tbody td:nth-child(6) {
-  text-align: right;
-}
-</style>
-<table id="T_f108d">
-  <caption>Random sample of 200 of 757 rows</caption>
-  <thead>
-    <tr>
-      <th id="T_f108d_level0_col0" class="col_heading level0 col0" >row_id</th>
-      <th id="T_f108d_level0_col1" class="col_heading level0 col1" >state</th>
-      <th id="T_f108d_level0_col2" class="col_heading level0 col2" >date</th>
-      <th id="T_f108d_level0_col3" class="col_heading level0 col3" >product</th>
-      <th id="T_f108d_level0_col4" class="col_heading level0 col4" >profit</th>
-      <th id="T_f108d_level0_col5" class="col_heading level0 col5" >target_profit</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td id="T_f108d_row0_col0" class="data row0 col0" >3</td>
-      <td id="T_f108d_row0_col1" class="data row0 col1" >Iowa</td>
-      <td id="T_f108d_row0_col2" class="data row0 col2" >06/10/2023</td>
-      <td id="T_f108d_row0_col3" class="data row0 col3" >rowing machine</td>
-      <td id="T_f108d_row0_col4" class="data row0 col4" >1098.000000</td>
-      <td id="T_f108d_row0_col5" class="data row0 col5" >841.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row1_col0" class="data row1 col0" >7</td>
-      <td id="T_f108d_row1_col1" class="data row1 col1" >Wisconsin</td>
-      <td id="T_f108d_row1_col2" class="data row1 col2" >10/01/2020</td>
-      <td id="T_f108d_row1_col3" class="data row1 col3" >rowing machine</td>
-      <td id="T_f108d_row1_col4" class="data row1 col4" >1429.000000</td>
-      <td id="T_f108d_row1_col5" class="data row1 col5" >1189.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row2_col0" class="data row2 col0" >8</td>
-      <td id="T_f108d_row2_col1" class="data row2 col1" >Colorado</td>
-      <td id="T_f108d_row2_col2" class="data row2 col2" >19/03/2021</td>
-      <td id="T_f108d_row2_col3" class="data row2 col3" >exercise bike</td>
-      <td id="T_f108d_row2_col4" class="data row2 col4" >1065.000000</td>
-      <td id="T_f108d_row2_col5" class="data row2 col5" >1303.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row3_col0" class="data row3 col0" >11</td>
-      <td id="T_f108d_row3_col1" class="data row3 col1" >Texas</td>
-      <td id="T_f108d_row3_col2" class="data row3 col2" >15/07/2020</td>
-      <td id="T_f108d_row3_col3" class="data row3 col3" >elliptical</td>
-      <td id="T_f108d_row3_col4" class="data row3 col4" >959.000000</td>
-      <td id="T_f108d_row3_col5" class="data row3 col5" >1412.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row4_col0" class="data row4 col0" >24</td>
-      <td id="T_f108d_row4_col1" class="data row4 col1" >Oregon</td>
-      <td id="T_f108d_row4_col2" class="data row4 col2" >24/04/2023</td>
-      <td id="T_f108d_row4_col3" class="data row4 col3" >treadmill</td>
-      <td id="T_f108d_row4_col4" class="data row4 col4" >973.000000</td>
-      <td id="T_f108d_row4_col5" class="data row4 col5" >1171.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row5_col0" class="data row5 col0" >25</td>
-      <td id="T_f108d_row5_col1" class="data row5 col1" >Washington</td>
-      <td id="T_f108d_row5_col2" class="data row5 col2" >28/03/2019</td>
-      <td id="T_f108d_row5_col3" class="data row5 col3" >treadmill</td>
-      <td id="T_f108d_row5_col4" class="data row5 col4" >1493.000000</td>
-      <td id="T_f108d_row5_col5" class="data row5 col5" >741.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row6_col0" class="data row6 col0" >29</td>
-      <td id="T_f108d_row6_col1" class="data row6 col1" >West Virginia</td>
-      <td id="T_f108d_row6_col2" class="data row6 col2" >20/01/2024</td>
-      <td id="T_f108d_row6_col3" class="data row6 col3" >rowing machine</td>
-      <td id="T_f108d_row6_col4" class="data row6 col4" >1435.000000</td>
-      <td id="T_f108d_row6_col5" class="data row6 col5" >790.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row7_col0" class="data row7 col0" >31</td>
-      <td id="T_f108d_row7_col1" class="data row7 col1" >California</td>
-      <td id="T_f108d_row7_col2" class="data row7 col2" >02/01/2024</td>
-      <td id="T_f108d_row7_col3" class="data row7 col3" >treadmill</td>
-      <td id="T_f108d_row7_col4" class="data row7 col4" >545.000000</td>
-      <td id="T_f108d_row7_col5" class="data row7 col5" >1070.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row8_col0" class="data row8 col0" >32</td>
-      <td id="T_f108d_row8_col1" class="data row8 col1" >Nevada</td>
-      <td id="T_f108d_row8_col2" class="data row8 col2" >19/10/2021</td>
-      <td id="T_f108d_row8_col3" class="data row8 col3" >squat rack</td>
-      <td id="T_f108d_row8_col4" class="data row8 col4" >568.000000</td>
-      <td id="T_f108d_row8_col5" class="data row8 col5" >1149.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row9_col0" class="data row9 col0" >34</td>
-      <td id="T_f108d_row9_col1" class="data row9 col1" >Hawaii</td>
-      <td id="T_f108d_row9_col2" class="data row9 col2" >22/12/2023</td>
-      <td id="T_f108d_row9_col3" class="data row9 col3" >airbike</td>
-      <td id="T_f108d_row9_col4" class="data row9 col4" >1072.000000</td>
-      <td id="T_f108d_row9_col5" class="data row9 col5" >676.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row10_col0" class="data row10 col0" >40</td>
-      <td id="T_f108d_row10_col1" class="data row10 col1" >Pennsylvania</td>
-      <td id="T_f108d_row10_col2" class="data row10 col2" >15/05/2023</td>
-      <td id="T_f108d_row10_col3" class="data row10 col3" >stepper</td>
-      <td id="T_f108d_row10_col4" class="data row10 col4" >658.000000</td>
-      <td id="T_f108d_row10_col5" class="data row10 col5" >587.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row11_col0" class="data row11 col0" >42</td>
-      <td id="T_f108d_row11_col1" class="data row11 col1" >Texas</td>
-      <td id="T_f108d_row11_col2" class="data row11 col2" >05/01/2021</td>
-      <td id="T_f108d_row11_col3" class="data row11 col3" >rowing machine</td>
-      <td id="T_f108d_row11_col4" class="data row11 col4" >1103.000000</td>
-      <td id="T_f108d_row11_col5" class="data row11 col5" >1327.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row12_col0" class="data row12 col0" >45</td>
-      <td id="T_f108d_row12_col1" class="data row12 col1" >New Jersey</td>
-      <td id="T_f108d_row12_col2" class="data row12 col2" >31/07/2023</td>
-      <td id="T_f108d_row12_col3" class="data row12 col3" >airbike</td>
-      <td id="T_f108d_row12_col4" class="data row12 col4" >1055.000000</td>
-      <td id="T_f108d_row12_col5" class="data row12 col5" >1444.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row13_col0" class="data row13 col0" >50</td>
-      <td id="T_f108d_row13_col1" class="data row13 col1" >Connecticut</td>
-      <td id="T_f108d_row13_col2" class="data row13 col2" >18/12/2019</td>
-      <td id="T_f108d_row13_col3" class="data row13 col3" >rowing machine</td>
-      <td id="T_f108d_row13_col4" class="data row13 col4" >506.000000</td>
-      <td id="T_f108d_row13_col5" class="data row13 col5" >1293.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row14_col0" class="data row14 col0" >55</td>
-      <td id="T_f108d_row14_col1" class="data row14 col1" >Virginia</td>
-      <td id="T_f108d_row14_col2" class="data row14 col2" >02/06/2023</td>
-      <td id="T_f108d_row14_col3" class="data row14 col3" >treadmill</td>
-      <td id="T_f108d_row14_col4" class="data row14 col4" >678.000000</td>
-      <td id="T_f108d_row14_col5" class="data row14 col5" >1378.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row15_col0" class="data row15 col0" >56</td>
-      <td id="T_f108d_row15_col1" class="data row15 col1" >California</td>
-      <td id="T_f108d_row15_col2" class="data row15 col2" >23/03/2019</td>
-      <td id="T_f108d_row15_col3" class="data row15 col3" >airbike</td>
-      <td id="T_f108d_row15_col4" class="data row15 col4" >1347.000000</td>
-      <td id="T_f108d_row15_col5" class="data row15 col5" >701.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row16_col0" class="data row16 col0" >57</td>
-      <td id="T_f108d_row16_col1" class="data row16 col1" >North Carolina</td>
-      <td id="T_f108d_row16_col2" class="data row16 col2" >13/08/2023</td>
-      <td id="T_f108d_row16_col3" class="data row16 col3" >airbike</td>
-      <td id="T_f108d_row16_col4" class="data row16 col4" >1244.000000</td>
-      <td id="T_f108d_row16_col5" class="data row16 col5" >947.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row17_col0" class="data row17 col0" >61</td>
-      <td id="T_f108d_row17_col1" class="data row17 col1" >Texas</td>
-      <td id="T_f108d_row17_col2" class="data row17 col2" >20/03/2021</td>
-      <td id="T_f108d_row17_col3" class="data row17 col3" >exercise bike</td>
-      <td id="T_f108d_row17_col4" class="data row17 col4" >1061.000000</td>
-      <td id="T_f108d_row17_col5" class="data row17 col5" >1341.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row18_col0" class="data row18 col0" >64</td>
-      <td id="T_f108d_row18_col1" class="data row18 col1" >North Carolina</td>
-      <td id="T_f108d_row18_col2" class="data row18 col2" >18/04/2021</td>
-      <td id="T_f108d_row18_col3" class="data row18 col3" >airbike</td>
-      <td id="T_f108d_row18_col4" class="data row18 col4" >1331.000000</td>
-      <td id="T_f108d_row18_col5" class="data row18 col5" >569.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row19_col0" class="data row19 col0" >66</td>
-      <td id="T_f108d_row19_col1" class="data row19 col1" >Indiana</td>
-      <td id="T_f108d_row19_col2" class="data row19 col2" >28/06/2023</td>
-      <td id="T_f108d_row19_col3" class="data row19 col3" >airbike</td>
-      <td id="T_f108d_row19_col4" class="data row19 col4" >728.000000</td>
-      <td id="T_f108d_row19_col5" class="data row19 col5" >576.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row20_col0" class="data row20 col0" >67</td>
-      <td id="T_f108d_row20_col1" class="data row20 col1" >California</td>
-      <td id="T_f108d_row20_col2" class="data row20 col2" >02/11/2022</td>
-      <td id="T_f108d_row20_col3" class="data row20 col3" >rowing machine</td>
-      <td id="T_f108d_row20_col4" class="data row20 col4" >1092.000000</td>
-      <td id="T_f108d_row20_col5" class="data row20 col5" >1214.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row21_col0" class="data row21 col0" >70</td>
-      <td id="T_f108d_row21_col1" class="data row21 col1" >Illinois</td>
-      <td id="T_f108d_row21_col2" class="data row21 col2" >04/10/2020</td>
-      <td id="T_f108d_row21_col3" class="data row21 col3" >stepper</td>
-      <td id="T_f108d_row21_col4" class="data row21 col4" >935.000000</td>
-      <td id="T_f108d_row21_col5" class="data row21 col5" >1061.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row22_col0" class="data row22 col0" >71</td>
-      <td id="T_f108d_row22_col1" class="data row22 col1" >South Carolina</td>
-      <td id="T_f108d_row22_col2" class="data row22 col2" >11/10/2022</td>
-      <td id="T_f108d_row22_col3" class="data row22 col3" >stepper</td>
-      <td id="T_f108d_row22_col4" class="data row22 col4" >782.000000</td>
-      <td id="T_f108d_row22_col5" class="data row22 col5" >520.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row23_col0" class="data row23 col0" >73</td>
-      <td id="T_f108d_row23_col1" class="data row23 col1" >Indiana</td>
-      <td id="T_f108d_row23_col2" class="data row23 col2" >04/04/2024</td>
-      <td id="T_f108d_row23_col3" class="data row23 col3" >stepper</td>
-      <td id="T_f108d_row23_col4" class="data row23 col4" >773.000000</td>
-      <td id="T_f108d_row23_col5" class="data row23 col5" >687.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row24_col0" class="data row24 col0" >74</td>
-      <td id="T_f108d_row24_col1" class="data row24 col1" >South Carolina</td>
-      <td id="T_f108d_row24_col2" class="data row24 col2" >20/07/2023</td>
-      <td id="T_f108d_row24_col3" class="data row24 col3" >treadmill</td>
-      <td id="T_f108d_row24_col4" class="data row24 col4" >1018.000000</td>
-      <td id="T_f108d_row24_col5" class="data row24 col5" >544.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row25_col0" class="data row25 col0" >77</td>
-      <td id="T_f108d_row25_col1" class="data row25 col1" >New Mexico</td>
-      <td id="T_f108d_row25_col2" class="data row25 col2" >08/08/2019</td>
-      <td id="T_f108d_row25_col3" class="data row25 col3" >rowing machine</td>
-      <td id="T_f108d_row25_col4" class="data row25 col4" >979.000000</td>
-      <td id="T_f108d_row25_col5" class="data row25 col5" >856.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row26_col0" class="data row26 col0" >78</td>
-      <td id="T_f108d_row26_col1" class="data row26 col1" >Texas</td>
-      <td id="T_f108d_row26_col2" class="data row26 col2" >24/12/2019</td>
-      <td id="T_f108d_row26_col3" class="data row26 col3" >treadmill</td>
-      <td id="T_f108d_row26_col4" class="data row26 col4" >664.000000</td>
-      <td id="T_f108d_row26_col5" class="data row26 col5" >612.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row27_col0" class="data row27 col0" >79</td>
-      <td id="T_f108d_row27_col1" class="data row27 col1" >Florida</td>
-      <td id="T_f108d_row27_col2" class="data row27 col2" >23/01/2020</td>
-      <td id="T_f108d_row27_col3" class="data row27 col3" >squat rack</td>
-      <td id="T_f108d_row27_col4" class="data row27 col4" >1331.000000</td>
-      <td id="T_f108d_row27_col5" class="data row27 col5" >1206.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row28_col0" class="data row28 col0" >80</td>
-      <td id="T_f108d_row28_col1" class="data row28 col1" >Kentucky</td>
-      <td id="T_f108d_row28_col2" class="data row28 col2" >28/01/2019</td>
-      <td id="T_f108d_row28_col3" class="data row28 col3" >rowing machine</td>
-      <td id="T_f108d_row28_col4" class="data row28 col4" >887.000000</td>
-      <td id="T_f108d_row28_col5" class="data row28 col5" >1303.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row29_col0" class="data row29 col0" >82</td>
-      <td id="T_f108d_row29_col1" class="data row29 col1" >Oklahoma</td>
-      <td id="T_f108d_row29_col2" class="data row29 col2" >22/05/2019</td>
-      <td id="T_f108d_row29_col3" class="data row29 col3" >exercise bike</td>
-      <td id="T_f108d_row29_col4" class="data row29 col4" >697.000000</td>
-      <td id="T_f108d_row29_col5" class="data row29 col5" >1467.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row30_col0" class="data row30 col0" >85</td>
-      <td id="T_f108d_row30_col1" class="data row30 col1" >New York</td>
-      <td id="T_f108d_row30_col2" class="data row30 col2" >22/04/2024</td>
-      <td id="T_f108d_row30_col3" class="data row30 col3" >rowing machine</td>
-      <td id="T_f108d_row30_col4" class="data row30 col4" >912.000000</td>
-      <td id="T_f108d_row30_col5" class="data row30 col5" >597.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row31_col0" class="data row31 col0" >87</td>
-      <td id="T_f108d_row31_col1" class="data row31 col1" >North Carolina</td>
-      <td id="T_f108d_row31_col2" class="data row31 col2" >09/09/2021</td>
-      <td id="T_f108d_row31_col3" class="data row31 col3" >treadmill</td>
-      <td id="T_f108d_row31_col4" class="data row31 col4" >1065.000000</td>
-      <td id="T_f108d_row31_col5" class="data row31 col5" >1329.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row32_col0" class="data row32 col0" >91</td>
-      <td id="T_f108d_row32_col1" class="data row32 col1" >California</td>
-      <td id="T_f108d_row32_col2" class="data row32 col2" >28/07/2021</td>
-      <td id="T_f108d_row32_col3" class="data row32 col3" >rowing machine</td>
-      <td id="T_f108d_row32_col4" class="data row32 col4" >1281.000000</td>
-      <td id="T_f108d_row32_col5" class="data row32 col5" >1145.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row33_col0" class="data row33 col0" >98</td>
-      <td id="T_f108d_row33_col1" class="data row33 col1" >Pennsylvania</td>
-      <td id="T_f108d_row33_col2" class="data row33 col2" >03/10/2019</td>
-      <td id="T_f108d_row33_col3" class="data row33 col3" >stepper</td>
-      <td id="T_f108d_row33_col4" class="data row33 col4" >655.000000</td>
-      <td id="T_f108d_row33_col5" class="data row33 col5" >644.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row34_col0" class="data row34 col0" >102</td>
-      <td id="T_f108d_row34_col1" class="data row34 col1" >Pennsylvania</td>
-      <td id="T_f108d_row34_col2" class="data row34 col2" >05/11/2019</td>
-      <td id="T_f108d_row34_col3" class="data row34 col3" >squat rack</td>
-      <td id="T_f108d_row34_col4" class="data row34 col4" >1011.000000</td>
-      <td id="T_f108d_row34_col5" class="data row34 col5" >648.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row35_col0" class="data row35 col0" >109</td>
-      <td id="T_f108d_row35_col1" class="data row35 col1" >Kentucky</td>
-      <td id="T_f108d_row35_col2" class="data row35 col2" >26/05/2020</td>
-      <td id="T_f108d_row35_col3" class="data row35 col3" >stepper</td>
-      <td id="T_f108d_row35_col4" class="data row35 col4" >586.000000</td>
-      <td id="T_f108d_row35_col5" class="data row35 col5" >668.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row36_col0" class="data row36 col0" >110</td>
-      <td id="T_f108d_row36_col1" class="data row36 col1" >Kansas</td>
-      <td id="T_f108d_row36_col2" class="data row36 col2" >30/11/2019</td>
-      <td id="T_f108d_row36_col3" class="data row36 col3" >exercise bike</td>
-      <td id="T_f108d_row36_col4" class="data row36 col4" >1085.000000</td>
-      <td id="T_f108d_row36_col5" class="data row36 col5" >1156.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row37_col0" class="data row37 col0" >111</td>
-      <td id="T_f108d_row37_col1" class="data row37 col1" >California</td>
-      <td id="T_f108d_row37_col2" class="data row37 col2" >15/05/2022</td>
-      <td id="T_f108d_row37_col3" class="data row37 col3" >rowing machine</td>
-      <td id="T_f108d_row37_col4" class="data row37 col4" >834.000000</td>
-      <td id="T_f108d_row37_col5" class="data row37 col5" >1262.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row38_col0" class="data row38 col0" >119</td>
-      <td id="T_f108d_row38_col1" class="data row38 col1" >California</td>
-      <td id="T_f108d_row38_col2" class="data row38 col2" >26/03/2023</td>
-      <td id="T_f108d_row38_col3" class="data row38 col3" >stepper</td>
-      <td id="T_f108d_row38_col4" class="data row38 col4" >nan</td>
-      <td id="T_f108d_row38_col5" class="data row38 col5" >nan</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row39_col0" class="data row39 col0" >121</td>
-      <td id="T_f108d_row39_col1" class="data row39 col1" >Texas</td>
-      <td id="T_f108d_row39_col2" class="data row39 col2" >19/02/2020</td>
-      <td id="T_f108d_row39_col3" class="data row39 col3" >treadmill</td>
-      <td id="T_f108d_row39_col4" class="data row39 col4" >683.000000</td>
-      <td id="T_f108d_row39_col5" class="data row39 col5" >876.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row40_col0" class="data row40 col0" >132</td>
-      <td id="T_f108d_row40_col1" class="data row40 col1" >Minnesota</td>
-      <td id="T_f108d_row40_col2" class="data row40 col2" >10/01/2021</td>
-      <td id="T_f108d_row40_col3" class="data row40 col3" >power rack</td>
-      <td id="T_f108d_row40_col4" class="data row40 col4" >623.000000</td>
-      <td id="T_f108d_row40_col5" class="data row40 col5" >1165.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row41_col0" class="data row41 col0" >133</td>
-      <td id="T_f108d_row41_col1" class="data row41 col1" >Wisconsin</td>
-      <td id="T_f108d_row41_col2" class="data row41 col2" >07/03/2022</td>
-      <td id="T_f108d_row41_col3" class="data row41 col3" >squat rack</td>
-      <td id="T_f108d_row41_col4" class="data row41 col4" >1245.000000</td>
-      <td id="T_f108d_row41_col5" class="data row41 col5" >1058.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row42_col0" class="data row42 col0" >134</td>
-      <td id="T_f108d_row42_col1" class="data row42 col1" >California</td>
-      <td id="T_f108d_row42_col2" class="data row42 col2" >27/02/2023</td>
-      <td id="T_f108d_row42_col3" class="data row42 col3" >stepper</td>
-      <td id="T_f108d_row42_col4" class="data row42 col4" >1476.000000</td>
-      <td id="T_f108d_row42_col5" class="data row42 col5" >1336.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row43_col0" class="data row43 col0" >136</td>
-      <td id="T_f108d_row43_col1" class="data row43 col1" >Kentucky</td>
-      <td id="T_f108d_row43_col2" class="data row43 col2" >20/12/2022</td>
-      <td id="T_f108d_row43_col3" class="data row43 col3" >stepper</td>
-      <td id="T_f108d_row43_col4" class="data row43 col4" >693.000000</td>
-      <td id="T_f108d_row43_col5" class="data row43 col5" >900.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row44_col0" class="data row44 col0" >137</td>
-      <td id="T_f108d_row44_col1" class="data row44 col1" >Virginia</td>
-      <td id="T_f108d_row44_col2" class="data row44 col2" >05/08/2023</td>
-      <td id="T_f108d_row44_col3" class="data row44 col3" >stepper</td>
-      <td id="T_f108d_row44_col4" class="data row44 col4" >1484.000000</td>
-      <td id="T_f108d_row44_col5" class="data row44 col5" >1047.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row45_col0" class="data row45 col0" >146</td>
-      <td id="T_f108d_row45_col1" class="data row45 col1" >Florida</td>
-      <td id="T_f108d_row45_col2" class="data row45 col2" >06/02/2024</td>
-      <td id="T_f108d_row45_col3" class="data row45 col3" >elliptical</td>
-      <td id="T_f108d_row45_col4" class="data row45 col4" >897.000000</td>
-      <td id="T_f108d_row45_col5" class="data row45 col5" >883.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row46_col0" class="data row46 col0" >149</td>
-      <td id="T_f108d_row46_col1" class="data row46 col1" >Georgia</td>
-      <td id="T_f108d_row46_col2" class="data row46 col2" >14/01/2020</td>
-      <td id="T_f108d_row46_col3" class="data row46 col3" >squat rack</td>
-      <td id="T_f108d_row46_col4" class="data row46 col4" >564.000000</td>
-      <td id="T_f108d_row46_col5" class="data row46 col5" >595.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row47_col0" class="data row47 col0" >156</td>
-      <td id="T_f108d_row47_col1" class="data row47 col1" >Washington</td>
-      <td id="T_f108d_row47_col2" class="data row47 col2" >06/02/2022</td>
-      <td id="T_f108d_row47_col3" class="data row47 col3" >elliptical</td>
-      <td id="T_f108d_row47_col4" class="data row47 col4" >842.000000</td>
-      <td id="T_f108d_row47_col5" class="data row47 col5" >761.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row48_col0" class="data row48 col0" >159</td>
-      <td id="T_f108d_row48_col1" class="data row48 col1" >Oklahoma</td>
-      <td id="T_f108d_row48_col2" class="data row48 col2" >07/01/2019</td>
-      <td id="T_f108d_row48_col3" class="data row48 col3" >treadmill</td>
-      <td id="T_f108d_row48_col4" class="data row48 col4" >782.000000</td>
-      <td id="T_f108d_row48_col5" class="data row48 col5" >963.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row49_col0" class="data row49 col0" >165</td>
-      <td id="T_f108d_row49_col1" class="data row49 col1" >Arizona</td>
-      <td id="T_f108d_row49_col2" class="data row49 col2" >13/05/2021</td>
-      <td id="T_f108d_row49_col3" class="data row49 col3" >squat rack</td>
-      <td id="T_f108d_row49_col4" class="data row49 col4" >1173.000000</td>
-      <td id="T_f108d_row49_col5" class="data row49 col5" >606.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row50_col0" class="data row50 col0" >166</td>
-      <td id="T_f108d_row50_col1" class="data row50 col1" >Oklahoma</td>
-      <td id="T_f108d_row50_col2" class="data row50 col2" >09/01/2023</td>
-      <td id="T_f108d_row50_col3" class="data row50 col3" >treadmill</td>
-      <td id="T_f108d_row50_col4" class="data row50 col4" >1440.000000</td>
-      <td id="T_f108d_row50_col5" class="data row50 col5" >1371.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row51_col0" class="data row51 col0" >175</td>
-      <td id="T_f108d_row51_col1" class="data row51 col1" >South Dakota</td>
-      <td id="T_f108d_row51_col2" class="data row51 col2" >12/11/2020</td>
-      <td id="T_f108d_row51_col3" class="data row51 col3" >rowing machine</td>
-      <td id="T_f108d_row51_col4" class="data row51 col4" >1285.000000</td>
-      <td id="T_f108d_row51_col5" class="data row51 col5" >1037.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row52_col0" class="data row52 col0" >182</td>
-      <td id="T_f108d_row52_col1" class="data row52 col1" >Maryland</td>
-      <td id="T_f108d_row52_col2" class="data row52 col2" >05/01/2022</td>
-      <td id="T_f108d_row52_col3" class="data row52 col3" >squat rack</td>
-      <td id="T_f108d_row52_col4" class="data row52 col4" >1313.000000</td>
-      <td id="T_f108d_row52_col5" class="data row52 col5" >626.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row53_col0" class="data row53 col0" >193</td>
-      <td id="T_f108d_row53_col1" class="data row53 col1" >Massachusetts</td>
-      <td id="T_f108d_row53_col2" class="data row53 col2" >19/12/2023</td>
-      <td id="T_f108d_row53_col3" class="data row53 col3" >elliptical</td>
-      <td id="T_f108d_row53_col4" class="data row53 col4" >844.000000</td>
-      <td id="T_f108d_row53_col5" class="data row53 col5" >784.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row54_col0" class="data row54 col0" >197</td>
-      <td id="T_f108d_row54_col1" class="data row54 col1" >California</td>
-      <td id="T_f108d_row54_col2" class="data row54 col2" >17/08/2020</td>
-      <td id="T_f108d_row54_col3" class="data row54 col3" >power rack</td>
-      <td id="T_f108d_row54_col4" class="data row54 col4" >1322.000000</td>
-      <td id="T_f108d_row54_col5" class="data row54 col5" >1099.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row55_col0" class="data row55 col0" >200</td>
-      <td id="T_f108d_row55_col1" class="data row55 col1" >Texas</td>
-      <td id="T_f108d_row55_col2" class="data row55 col2" >26/07/2020</td>
-      <td id="T_f108d_row55_col3" class="data row55 col3" >rowing machine</td>
-      <td id="T_f108d_row55_col4" class="data row55 col4" >667.000000</td>
-      <td id="T_f108d_row55_col5" class="data row55 col5" >1264.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row56_col0" class="data row56 col0" >205</td>
-      <td id="T_f108d_row56_col1" class="data row56 col1" >South Dakota</td>
-      <td id="T_f108d_row56_col2" class="data row56 col2" >17/09/2020</td>
-      <td id="T_f108d_row56_col3" class="data row56 col3" >rowing machine</td>
-      <td id="T_f108d_row56_col4" class="data row56 col4" >1009.000000</td>
-      <td id="T_f108d_row56_col5" class="data row56 col5" >1166.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row57_col0" class="data row57 col0" >209</td>
-      <td id="T_f108d_row57_col1" class="data row57 col1" >Texas</td>
-      <td id="T_f108d_row57_col2" class="data row57 col2" >25/03/2021</td>
-      <td id="T_f108d_row57_col3" class="data row57 col3" >stepper</td>
-      <td id="T_f108d_row57_col4" class="data row57 col4" >1280.000000</td>
-      <td id="T_f108d_row57_col5" class="data row57 col5" >703.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row58_col0" class="data row58 col0" >211</td>
-      <td id="T_f108d_row58_col1" class="data row58 col1" >Florida</td>
-      <td id="T_f108d_row58_col2" class="data row58 col2" >06/11/2022</td>
-      <td id="T_f108d_row58_col3" class="data row58 col3" >rowing machine</td>
-      <td id="T_f108d_row58_col4" class="data row58 col4" >1100.000000</td>
-      <td id="T_f108d_row58_col5" class="data row58 col5" >1062.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row59_col0" class="data row59 col0" >212</td>
-      <td id="T_f108d_row59_col1" class="data row59 col1" >Virginia</td>
-      <td id="T_f108d_row59_col2" class="data row59 col2" >21/10/2020</td>
-      <td id="T_f108d_row59_col3" class="data row59 col3" >power rack</td>
-      <td id="T_f108d_row59_col4" class="data row59 col4" >604.000000</td>
-      <td id="T_f108d_row59_col5" class="data row59 col5" >915.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row60_col0" class="data row60 col0" >213</td>
-      <td id="T_f108d_row60_col1" class="data row60 col1" >New Jersey</td>
-      <td id="T_f108d_row60_col2" class="data row60 col2" >23/08/2021</td>
-      <td id="T_f108d_row60_col3" class="data row60 col3" >stepper</td>
-      <td id="T_f108d_row60_col4" class="data row60 col4" >950.000000</td>
-      <td id="T_f108d_row60_col5" class="data row60 col5" >1478.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row61_col0" class="data row61 col0" >214</td>
-      <td id="T_f108d_row61_col1" class="data row61 col1" >Texas</td>
-      <td id="T_f108d_row61_col2" class="data row61 col2" >15/04/2022</td>
-      <td id="T_f108d_row61_col3" class="data row61 col3" >power rack</td>
-      <td id="T_f108d_row61_col4" class="data row61 col4" >1254.000000</td>
-      <td id="T_f108d_row61_col5" class="data row61 col5" >1262.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row62_col0" class="data row62 col0" >216</td>
-      <td id="T_f108d_row62_col1" class="data row62 col1" >Texas</td>
-      <td id="T_f108d_row62_col2" class="data row62 col2" >11/03/2022</td>
-      <td id="T_f108d_row62_col3" class="data row62 col3" >stepper</td>
-      <td id="T_f108d_row62_col4" class="data row62 col4" >691.000000</td>
-      <td id="T_f108d_row62_col5" class="data row62 col5" >1145.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row63_col0" class="data row63 col0" >219</td>
-      <td id="T_f108d_row63_col1" class="data row63 col1" >Georgia</td>
-      <td id="T_f108d_row63_col2" class="data row63 col2" >19/05/2019</td>
-      <td id="T_f108d_row63_col3" class="data row63 col3" >treadmill</td>
-      <td id="T_f108d_row63_col4" class="data row63 col4" >1251.000000</td>
-      <td id="T_f108d_row63_col5" class="data row63 col5" >1195.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row64_col0" class="data row64 col0" >221</td>
-      <td id="T_f108d_row64_col1" class="data row64 col1" >Florida</td>
-      <td id="T_f108d_row64_col2" class="data row64 col2" >15/10/2020</td>
-      <td id="T_f108d_row64_col3" class="data row64 col3" >squat rack</td>
-      <td id="T_f108d_row64_col4" class="data row64 col4" >1111.000000</td>
-      <td id="T_f108d_row64_col5" class="data row64 col5" >1359.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row65_col0" class="data row65 col0" >228</td>
-      <td id="T_f108d_row65_col1" class="data row65 col1" >Kansas</td>
-      <td id="T_f108d_row65_col2" class="data row65 col2" >25/11/2023</td>
-      <td id="T_f108d_row65_col3" class="data row65 col3" >power rack</td>
-      <td id="T_f108d_row65_col4" class="data row65 col4" >1442.000000</td>
-      <td id="T_f108d_row65_col5" class="data row65 col5" >1010.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row66_col0" class="data row66 col0" >232</td>
-      <td id="T_f108d_row66_col1" class="data row66 col1" >Washington</td>
-      <td id="T_f108d_row66_col2" class="data row66 col2" >30/05/2024</td>
-      <td id="T_f108d_row66_col3" class="data row66 col3" >stepper</td>
-      <td id="T_f108d_row66_col4" class="data row66 col4" >1275.000000</td>
-      <td id="T_f108d_row66_col5" class="data row66 col5" >707.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row67_col0" class="data row67 col0" >235</td>
-      <td id="T_f108d_row67_col1" class="data row67 col1" >North Carolina</td>
-      <td id="T_f108d_row67_col2" class="data row67 col2" >31/03/2023</td>
-      <td id="T_f108d_row67_col3" class="data row67 col3" >elliptical</td>
-      <td id="T_f108d_row67_col4" class="data row67 col4" >525.000000</td>
-      <td id="T_f108d_row67_col5" class="data row67 col5" >786.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row68_col0" class="data row68 col0" >236</td>
-      <td id="T_f108d_row68_col1" class="data row68 col1" >Ohio</td>
-      <td id="T_f108d_row68_col2" class="data row68 col2" >17/02/2021</td>
-      <td id="T_f108d_row68_col3" class="data row68 col3" >rowing machine</td>
-      <td id="T_f108d_row68_col4" class="data row68 col4" >1023.000000</td>
-      <td id="T_f108d_row68_col5" class="data row68 col5" >1022.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row69_col0" class="data row69 col0" >245</td>
-      <td id="T_f108d_row69_col1" class="data row69 col1" >Colorado</td>
-      <td id="T_f108d_row69_col2" class="data row69 col2" >24/06/2020</td>
-      <td id="T_f108d_row69_col3" class="data row69 col3" >squat rack</td>
-      <td id="T_f108d_row69_col4" class="data row69 col4" >1131.000000</td>
-      <td id="T_f108d_row69_col5" class="data row69 col5" >1480.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row70_col0" class="data row70 col0" >248</td>
-      <td id="T_f108d_row70_col1" class="data row70 col1" >Illinois</td>
-      <td id="T_f108d_row70_col2" class="data row70 col2" >23/02/2020</td>
-      <td id="T_f108d_row70_col3" class="data row70 col3" >power rack</td>
-      <td id="T_f108d_row70_col4" class="data row70 col4" >984.000000</td>
-      <td id="T_f108d_row70_col5" class="data row70 col5" >1486.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row71_col0" class="data row71 col0" >251</td>
-      <td id="T_f108d_row71_col1" class="data row71 col1" >New York</td>
-      <td id="T_f108d_row71_col2" class="data row71 col2" >26/04/2022</td>
-      <td id="T_f108d_row71_col3" class="data row71 col3" >rowing machine</td>
-      <td id="T_f108d_row71_col4" class="data row71 col4" >824.000000</td>
-      <td id="T_f108d_row71_col5" class="data row71 col5" >1446.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row72_col0" class="data row72 col0" >255</td>
-      <td id="T_f108d_row72_col1" class="data row72 col1" >Kansas</td>
-      <td id="T_f108d_row72_col2" class="data row72 col2" >08/03/2022</td>
-      <td id="T_f108d_row72_col3" class="data row72 col3" >stepper</td>
-      <td id="T_f108d_row72_col4" class="data row72 col4" >1228.000000</td>
-      <td id="T_f108d_row72_col5" class="data row72 col5" >560.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row73_col0" class="data row73 col0" >261</td>
-      <td id="T_f108d_row73_col1" class="data row73 col1" >Virginia</td>
-      <td id="T_f108d_row73_col2" class="data row73 col2" >11/08/2019</td>
-      <td id="T_f108d_row73_col3" class="data row73 col3" >airbike</td>
-      <td id="T_f108d_row73_col4" class="data row73 col4" >640.000000</td>
-      <td id="T_f108d_row73_col5" class="data row73 col5" >690.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row74_col0" class="data row74 col0" >265</td>
-      <td id="T_f108d_row74_col1" class="data row74 col1" >Florida</td>
-      <td id="T_f108d_row74_col2" class="data row74 col2" >16/03/2021</td>
-      <td id="T_f108d_row74_col3" class="data row74 col3" >treadmill</td>
-      <td id="T_f108d_row74_col4" class="data row74 col4" >905.000000</td>
-      <td id="T_f108d_row74_col5" class="data row74 col5" >667.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row75_col0" class="data row75 col0" >266</td>
-      <td id="T_f108d_row75_col1" class="data row75 col1" >Virginia</td>
-      <td id="T_f108d_row75_col2" class="data row75 col2" >23/01/2023</td>
-      <td id="T_f108d_row75_col3" class="data row75 col3" >squat rack</td>
-      <td id="T_f108d_row75_col4" class="data row75 col4" >929.000000</td>
-      <td id="T_f108d_row75_col5" class="data row75 col5" >1184.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row76_col0" class="data row76 col0" >282</td>
-      <td id="T_f108d_row76_col1" class="data row76 col1" >District of Columbia</td>
-      <td id="T_f108d_row76_col2" class="data row76 col2" >26/03/2021</td>
-      <td id="T_f108d_row76_col3" class="data row76 col3" >squat rack</td>
-      <td id="T_f108d_row76_col4" class="data row76 col4" >913.000000</td>
-      <td id="T_f108d_row76_col5" class="data row76 col5" >1058.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row77_col0" class="data row77 col0" >287</td>
-      <td id="T_f108d_row77_col1" class="data row77 col1" >Florida</td>
-      <td id="T_f108d_row77_col2" class="data row77 col2" >15/04/2019</td>
-      <td id="T_f108d_row77_col3" class="data row77 col3" >power rack</td>
-      <td id="T_f108d_row77_col4" class="data row77 col4" >710.000000</td>
-      <td id="T_f108d_row77_col5" class="data row77 col5" >943.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row78_col0" class="data row78 col0" >291</td>
-      <td id="T_f108d_row78_col1" class="data row78 col1" >California</td>
-      <td id="T_f108d_row78_col2" class="data row78 col2" >03/09/2022</td>
-      <td id="T_f108d_row78_col3" class="data row78 col3" >stepper</td>
-      <td id="T_f108d_row78_col4" class="data row78 col4" >1210.000000</td>
-      <td id="T_f108d_row78_col5" class="data row78 col5" >1092.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row79_col0" class="data row79 col0" >292</td>
-      <td id="T_f108d_row79_col1" class="data row79 col1" >Georgia</td>
-      <td id="T_f108d_row79_col2" class="data row79 col2" >23/09/2021</td>
-      <td id="T_f108d_row79_col3" class="data row79 col3" >rowing machine</td>
-      <td id="T_f108d_row79_col4" class="data row79 col4" >1171.000000</td>
-      <td id="T_f108d_row79_col5" class="data row79 col5" >986.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row80_col0" class="data row80 col0" >293</td>
-      <td id="T_f108d_row80_col1" class="data row80 col1" >Virginia</td>
-      <td id="T_f108d_row80_col2" class="data row80 col2" >26/07/2020</td>
-      <td id="T_f108d_row80_col3" class="data row80 col3" >elliptical</td>
-      <td id="T_f108d_row80_col4" class="data row80 col4" >638.000000</td>
-      <td id="T_f108d_row80_col5" class="data row80 col5" >830.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row81_col0" class="data row81 col0" >297</td>
-      <td id="T_f108d_row81_col1" class="data row81 col1" >Virginia</td>
-      <td id="T_f108d_row81_col2" class="data row81 col2" >14/04/2020</td>
-      <td id="T_f108d_row81_col3" class="data row81 col3" >power rack</td>
-      <td id="T_f108d_row81_col4" class="data row81 col4" >503.000000</td>
-      <td id="T_f108d_row81_col5" class="data row81 col5" >566.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row82_col0" class="data row82 col0" >300</td>
-      <td id="T_f108d_row82_col1" class="data row82 col1" >Virginia</td>
-      <td id="T_f108d_row82_col2" class="data row82 col2" >13/05/2023</td>
-      <td id="T_f108d_row82_col3" class="data row82 col3" >squat rack</td>
-      <td id="T_f108d_row82_col4" class="data row82 col4" >670.000000</td>
-      <td id="T_f108d_row82_col5" class="data row82 col5" >1400.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row83_col0" class="data row83 col0" >307</td>
-      <td id="T_f108d_row83_col1" class="data row83 col1" >New York</td>
-      <td id="T_f108d_row83_col2" class="data row83 col2" >22/07/2019</td>
-      <td id="T_f108d_row83_col3" class="data row83 col3" >elliptical</td>
-      <td id="T_f108d_row83_col4" class="data row83 col4" >579.000000</td>
-      <td id="T_f108d_row83_col5" class="data row83 col5" >614.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row84_col0" class="data row84 col0" >312</td>
-      <td id="T_f108d_row84_col1" class="data row84 col1" >Illinois</td>
-      <td id="T_f108d_row84_col2" class="data row84 col2" >28/06/2021</td>
-      <td id="T_f108d_row84_col3" class="data row84 col3" >elliptical</td>
-      <td id="T_f108d_row84_col4" class="data row84 col4" >1400.000000</td>
-      <td id="T_f108d_row84_col5" class="data row84 col5" >917.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row85_col0" class="data row85 col0" >315</td>
-      <td id="T_f108d_row85_col1" class="data row85 col1" >New York</td>
-      <td id="T_f108d_row85_col2" class="data row85 col2" >27/10/2020</td>
-      <td id="T_f108d_row85_col3" class="data row85 col3" >exercise bike</td>
-      <td id="T_f108d_row85_col4" class="data row85 col4" >912.000000</td>
-      <td id="T_f108d_row85_col5" class="data row85 col5" >1301.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row86_col0" class="data row86 col0" >324</td>
-      <td id="T_f108d_row86_col1" class="data row86 col1" >South Carolina</td>
-      <td id="T_f108d_row86_col2" class="data row86 col2" >10/06/2019</td>
-      <td id="T_f108d_row86_col3" class="data row86 col3" >airbike</td>
-      <td id="T_f108d_row86_col4" class="data row86 col4" >1422.000000</td>
-      <td id="T_f108d_row86_col5" class="data row86 col5" >1139.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row87_col0" class="data row87 col0" >325</td>
-      <td id="T_f108d_row87_col1" class="data row87 col1" >South Carolina</td>
-      <td id="T_f108d_row87_col2" class="data row87 col2" >10/06/2019</td>
-      <td id="T_f108d_row87_col3" class="data row87 col3" >rowing machine</td>
-      <td id="T_f108d_row87_col4" class="data row87 col4" >589.000000</td>
-      <td id="T_f108d_row87_col5" class="data row87 col5" >1017.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row88_col0" class="data row88 col0" >327</td>
-      <td id="T_f108d_row88_col1" class="data row88 col1" >Texas</td>
-      <td id="T_f108d_row88_col2" class="data row88 col2" >02/12/2021</td>
-      <td id="T_f108d_row88_col3" class="data row88 col3" >squat rack</td>
-      <td id="T_f108d_row88_col4" class="data row88 col4" >586.000000</td>
-      <td id="T_f108d_row88_col5" class="data row88 col5" >1192.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row89_col0" class="data row89 col0" >328</td>
-      <td id="T_f108d_row89_col1" class="data row89 col1" >Michigan</td>
-      <td id="T_f108d_row89_col2" class="data row89 col2" >15/03/2020</td>
-      <td id="T_f108d_row89_col3" class="data row89 col3" >airbike</td>
-      <td id="T_f108d_row89_col4" class="data row89 col4" >990.000000</td>
-      <td id="T_f108d_row89_col5" class="data row89 col5" >889.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row90_col0" class="data row90 col0" >332</td>
-      <td id="T_f108d_row90_col1" class="data row90 col1" >California</td>
-      <td id="T_f108d_row90_col2" class="data row90 col2" >04/12/2019</td>
-      <td id="T_f108d_row90_col3" class="data row90 col3" >squat rack</td>
-      <td id="T_f108d_row90_col4" class="data row90 col4" >958.000000</td>
-      <td id="T_f108d_row90_col5" class="data row90 col5" >871.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row91_col0" class="data row91 col0" >333</td>
-      <td id="T_f108d_row91_col1" class="data row91 col1" >New York</td>
-      <td id="T_f108d_row91_col2" class="data row91 col2" >01/12/2021</td>
-      <td id="T_f108d_row91_col3" class="data row91 col3" >exercise bike</td>
-      <td id="T_f108d_row91_col4" class="data row91 col4" >1260.000000</td>
-      <td id="T_f108d_row91_col5" class="data row91 col5" >900.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row92_col0" class="data row92 col0" >334</td>
-      <td id="T_f108d_row92_col1" class="data row92 col1" >Missouri</td>
-      <td id="T_f108d_row92_col2" class="data row92 col2" >01/08/2022</td>
-      <td id="T_f108d_row92_col3" class="data row92 col3" >elliptical</td>
-      <td id="T_f108d_row92_col4" class="data row92 col4" >1145.000000</td>
-      <td id="T_f108d_row92_col5" class="data row92 col5" >869.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row93_col0" class="data row93 col0" >335</td>
-      <td id="T_f108d_row93_col1" class="data row93 col1" >Florida</td>
-      <td id="T_f108d_row93_col2" class="data row93 col2" >09/05/2019</td>
-      <td id="T_f108d_row93_col3" class="data row93 col3" >squat rack</td>
-      <td id="T_f108d_row93_col4" class="data row93 col4" >1201.000000</td>
-      <td id="T_f108d_row93_col5" class="data row93 col5" >1169.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row94_col0" class="data row94 col0" >336</td>
-      <td id="T_f108d_row94_col1" class="data row94 col1" >South Dakota</td>
-      <td id="T_f108d_row94_col2" class="data row94 col2" >17/02/2021</td>
-      <td id="T_f108d_row94_col3" class="data row94 col3" >power rack</td>
-      <td id="T_f108d_row94_col4" class="data row94 col4" >524.000000</td>
-      <td id="T_f108d_row94_col5" class="data row94 col5" >868.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row95_col0" class="data row95 col0" >337</td>
-      <td id="T_f108d_row95_col1" class="data row95 col1" >Colorado</td>
-      <td id="T_f108d_row95_col2" class="data row95 col2" >05/06/2021</td>
-      <td id="T_f108d_row95_col3" class="data row95 col3" >stepper</td>
-      <td id="T_f108d_row95_col4" class="data row95 col4" >1250.000000</td>
-      <td id="T_f108d_row95_col5" class="data row95 col5" >861.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row96_col0" class="data row96 col0" >339</td>
-      <td id="T_f108d_row96_col1" class="data row96 col1" >Texas</td>
-      <td id="T_f108d_row96_col2" class="data row96 col2" >30/07/2021</td>
-      <td id="T_f108d_row96_col3" class="data row96 col3" >rowing machine</td>
-      <td id="T_f108d_row96_col4" class="data row96 col4" >546.000000</td>
-      <td id="T_f108d_row96_col5" class="data row96 col5" >991.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row97_col0" class="data row97 col0" >351</td>
-      <td id="T_f108d_row97_col1" class="data row97 col1" >Missouri</td>
-      <td id="T_f108d_row97_col2" class="data row97 col2" >22/08/2019</td>
-      <td id="T_f108d_row97_col3" class="data row97 col3" >squat rack</td>
-      <td id="T_f108d_row97_col4" class="data row97 col4" >1333.000000</td>
-      <td id="T_f108d_row97_col5" class="data row97 col5" >890.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row98_col0" class="data row98 col0" >353</td>
-      <td id="T_f108d_row98_col1" class="data row98 col1" >Georgia</td>
-      <td id="T_f108d_row98_col2" class="data row98 col2" >14/02/2021</td>
-      <td id="T_f108d_row98_col3" class="data row98 col3" >rowing machine</td>
-      <td id="T_f108d_row98_col4" class="data row98 col4" >664.000000</td>
-      <td id="T_f108d_row98_col5" class="data row98 col5" >767.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row99_col0" class="data row99 col0" >356</td>
-      <td id="T_f108d_row99_col1" class="data row99 col1" >Florida</td>
-      <td id="T_f108d_row99_col2" class="data row99 col2" >19/01/2019</td>
-      <td id="T_f108d_row99_col3" class="data row99 col3" >rowing machine</td>
-      <td id="T_f108d_row99_col4" class="data row99 col4" >1169.000000</td>
-      <td id="T_f108d_row99_col5" class="data row99 col5" >944.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row100_col0" class="data row100 col0" >357</td>
-      <td id="T_f108d_row100_col1" class="data row100 col1" >West Virginia</td>
-      <td id="T_f108d_row100_col2" class="data row100 col2" >01/04/2024</td>
-      <td id="T_f108d_row100_col3" class="data row100 col3" >elliptical</td>
-      <td id="T_f108d_row100_col4" class="data row100 col4" >1398.000000</td>
-      <td id="T_f108d_row100_col5" class="data row100 col5" >954.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row101_col0" class="data row101 col0" >361</td>
-      <td id="T_f108d_row101_col1" class="data row101 col1" >New York</td>
-      <td id="T_f108d_row101_col2" class="data row101 col2" >05/05/2022</td>
-      <td id="T_f108d_row101_col3" class="data row101 col3" >power rack</td>
-      <td id="T_f108d_row101_col4" class="data row101 col4" >1230.000000</td>
-      <td id="T_f108d_row101_col5" class="data row101 col5" >1207.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row102_col0" class="data row102 col0" >362</td>
-      <td id="T_f108d_row102_col1" class="data row102 col1" >Minnesota</td>
-      <td id="T_f108d_row102_col2" class="data row102 col2" >07/10/2020</td>
-      <td id="T_f108d_row102_col3" class="data row102 col3" >airbike</td>
-      <td id="T_f108d_row102_col4" class="data row102 col4" >1235.000000</td>
-      <td id="T_f108d_row102_col5" class="data row102 col5" >1068.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row103_col0" class="data row103 col0" >363</td>
-      <td id="T_f108d_row103_col1" class="data row103 col1" >Missouri</td>
-      <td id="T_f108d_row103_col2" class="data row103 col2" >08/06/2022</td>
-      <td id="T_f108d_row103_col3" class="data row103 col3" >exercise bike</td>
-      <td id="T_f108d_row103_col4" class="data row103 col4" >1024.000000</td>
-      <td id="T_f108d_row103_col5" class="data row103 col5" >701.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row104_col0" class="data row104 col0" >368</td>
-      <td id="T_f108d_row104_col1" class="data row104 col1" >District of Columbia</td>
-      <td id="T_f108d_row104_col2" class="data row104 col2" >12/09/2021</td>
-      <td id="T_f108d_row104_col3" class="data row104 col3" >rowing machine</td>
-      <td id="T_f108d_row104_col4" class="data row104 col4" >nan</td>
-      <td id="T_f108d_row104_col5" class="data row104 col5" >1216.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row105_col0" class="data row105 col0" >369</td>
-      <td id="T_f108d_row105_col1" class="data row105 col1" >Oklahoma</td>
-      <td id="T_f108d_row105_col2" class="data row105 col2" >21/03/2024</td>
-      <td id="T_f108d_row105_col3" class="data row105 col3" >stepper</td>
-      <td id="T_f108d_row105_col4" class="data row105 col4" >1132.000000</td>
-      <td id="T_f108d_row105_col5" class="data row105 col5" >1386.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row106_col0" class="data row106 col0" >372</td>
-      <td id="T_f108d_row106_col1" class="data row106 col1" >Michigan</td>
-      <td id="T_f108d_row106_col2" class="data row106 col2" >24/12/2021</td>
-      <td id="T_f108d_row106_col3" class="data row106 col3" >treadmill</td>
-      <td id="T_f108d_row106_col4" class="data row106 col4" >826.000000</td>
-      <td id="T_f108d_row106_col5" class="data row106 col5" >801.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row107_col0" class="data row107 col0" >376</td>
-      <td id="T_f108d_row107_col1" class="data row107 col1" >Ohio</td>
-      <td id="T_f108d_row107_col2" class="data row107 col2" >13/05/2022</td>
-      <td id="T_f108d_row107_col3" class="data row107 col3" >exercise bike</td>
-      <td id="T_f108d_row107_col4" class="data row107 col4" >1309.000000</td>
-      <td id="T_f108d_row107_col5" class="data row107 col5" >866.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row108_col0" class="data row108 col0" >378</td>
-      <td id="T_f108d_row108_col1" class="data row108 col1" >Illinois</td>
-      <td id="T_f108d_row108_col2" class="data row108 col2" >21/12/2021</td>
-      <td id="T_f108d_row108_col3" class="data row108 col3" >rowing machine</td>
-      <td id="T_f108d_row108_col4" class="data row108 col4" >996.000000</td>
-      <td id="T_f108d_row108_col5" class="data row108 col5" >1189.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row109_col0" class="data row109 col0" >381</td>
-      <td id="T_f108d_row109_col1" class="data row109 col1" >Florida</td>
-      <td id="T_f108d_row109_col2" class="data row109 col2" >07/10/2021</td>
-      <td id="T_f108d_row109_col3" class="data row109 col3" >squat rack</td>
-      <td id="T_f108d_row109_col4" class="data row109 col4" >1240.000000</td>
-      <td id="T_f108d_row109_col5" class="data row109 col5" >1137.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row110_col0" class="data row110 col0" >389</td>
-      <td id="T_f108d_row110_col1" class="data row110 col1" >Washington</td>
-      <td id="T_f108d_row110_col2" class="data row110 col2" >19/03/2024</td>
-      <td id="T_f108d_row110_col3" class="data row110 col3" >elliptical</td>
-      <td id="T_f108d_row110_col4" class="data row110 col4" >904.000000</td>
-      <td id="T_f108d_row110_col5" class="data row110 col5" >1224.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row111_col0" class="data row111 col0" >394</td>
-      <td id="T_f108d_row111_col1" class="data row111 col1" >Kentucky</td>
-      <td id="T_f108d_row111_col2" class="data row111 col2" >05/08/2021</td>
-      <td id="T_f108d_row111_col3" class="data row111 col3" >airbike</td>
-      <td id="T_f108d_row111_col4" class="data row111 col4" >nan</td>
-      <td id="T_f108d_row111_col5" class="data row111 col5" >884.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row112_col0" class="data row112 col0" >396</td>
-      <td id="T_f108d_row112_col1" class="data row112 col1" >Ohio</td>
-      <td id="T_f108d_row112_col2" class="data row112 col2" >03/03/2024</td>
-      <td id="T_f108d_row112_col3" class="data row112 col3" >power rack</td>
-      <td id="T_f108d_row112_col4" class="data row112 col4" >1332.000000</td>
-      <td id="T_f108d_row112_col5" class="data row112 col5" >1163.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row113_col0" class="data row113 col0" >400</td>
-      <td id="T_f108d_row113_col1" class="data row113 col1" >Kansas</td>
-      <td id="T_f108d_row113_col2" class="data row113 col2" >24/03/2023</td>
-      <td id="T_f108d_row113_col3" class="data row113 col3" >airbike</td>
-      <td id="T_f108d_row113_col4" class="data row113 col4" >1409.000000</td>
-      <td id="T_f108d_row113_col5" class="data row113 col5" >1351.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row114_col0" class="data row114 col0" >406</td>
-      <td id="T_f108d_row114_col1" class="data row114 col1" >Michigan</td>
-      <td id="T_f108d_row114_col2" class="data row114 col2" >31/03/2020</td>
-      <td id="T_f108d_row114_col3" class="data row114 col3" >stepper</td>
-      <td id="T_f108d_row114_col4" class="data row114 col4" >891.000000</td>
-      <td id="T_f108d_row114_col5" class="data row114 col5" >1002.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row115_col0" class="data row115 col0" >409</td>
-      <td id="T_f108d_row115_col1" class="data row115 col1" >Pennsylvania</td>
-      <td id="T_f108d_row115_col2" class="data row115 col2" >31/10/2019</td>
-      <td id="T_f108d_row115_col3" class="data row115 col3" >treadmill</td>
-      <td id="T_f108d_row115_col4" class="data row115 col4" >1276.000000</td>
-      <td id="T_f108d_row115_col5" class="data row115 col5" >1108.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row116_col0" class="data row116 col0" >410</td>
-      <td id="T_f108d_row116_col1" class="data row116 col1" >Maryland</td>
-      <td id="T_f108d_row116_col2" class="data row116 col2" >25/09/2022</td>
-      <td id="T_f108d_row116_col3" class="data row116 col3" >treadmill</td>
-      <td id="T_f108d_row116_col4" class="data row116 col4" >1331.000000</td>
-      <td id="T_f108d_row116_col5" class="data row116 col5" >1407.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row117_col0" class="data row117 col0" >412</td>
-      <td id="T_f108d_row117_col1" class="data row117 col1" >Florida</td>
-      <td id="T_f108d_row117_col2" class="data row117 col2" >25/05/2023</td>
-      <td id="T_f108d_row117_col3" class="data row117 col3" >power rack</td>
-      <td id="T_f108d_row117_col4" class="data row117 col4" >1375.000000</td>
-      <td id="T_f108d_row117_col5" class="data row117 col5" >591.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row118_col0" class="data row118 col0" >413</td>
-      <td id="T_f108d_row118_col1" class="data row118 col1" >New Jersey</td>
-      <td id="T_f108d_row118_col2" class="data row118 col2" >21/04/2024</td>
-      <td id="T_f108d_row118_col3" class="data row118 col3" >airbike</td>
-      <td id="T_f108d_row118_col4" class="data row118 col4" >1492.000000</td>
-      <td id="T_f108d_row118_col5" class="data row118 col5" >623.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row119_col0" class="data row119 col0" >421</td>
-      <td id="T_f108d_row119_col1" class="data row119 col1" >Texas</td>
-      <td id="T_f108d_row119_col2" class="data row119 col2" >02/03/2021</td>
-      <td id="T_f108d_row119_col3" class="data row119 col3" >stepper</td>
-      <td id="T_f108d_row119_col4" class="data row119 col4" >724.000000</td>
-      <td id="T_f108d_row119_col5" class="data row119 col5" >1158.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row120_col0" class="data row120 col0" >427</td>
-      <td id="T_f108d_row120_col1" class="data row120 col1" >California</td>
-      <td id="T_f108d_row120_col2" class="data row120 col2" >19/11/2020</td>
-      <td id="T_f108d_row120_col3" class="data row120 col3" >rowing machine</td>
-      <td id="T_f108d_row120_col4" class="data row120 col4" >632.000000</td>
-      <td id="T_f108d_row120_col5" class="data row120 col5" >579.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row121_col0" class="data row121 col0" >430</td>
-      <td id="T_f108d_row121_col1" class="data row121 col1" >Florida</td>
-      <td id="T_f108d_row121_col2" class="data row121 col2" >02/05/2021</td>
-      <td id="T_f108d_row121_col3" class="data row121 col3" >exercise bike</td>
-      <td id="T_f108d_row121_col4" class="data row121 col4" >1327.000000</td>
-      <td id="T_f108d_row121_col5" class="data row121 col5" >1224.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row122_col0" class="data row122 col0" >431</td>
-      <td id="T_f108d_row122_col1" class="data row122 col1" >Texas</td>
-      <td id="T_f108d_row122_col2" class="data row122 col2" >30/06/2020</td>
-      <td id="T_f108d_row122_col3" class="data row122 col3" >power rack</td>
-      <td id="T_f108d_row122_col4" class="data row122 col4" >1419.000000</td>
-      <td id="T_f108d_row122_col5" class="data row122 col5" >890.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row123_col0" class="data row123 col0" >434</td>
-      <td id="T_f108d_row123_col1" class="data row123 col1" >Tennessee</td>
-      <td id="T_f108d_row123_col2" class="data row123 col2" >27/03/2023</td>
-      <td id="T_f108d_row123_col3" class="data row123 col3" >squat rack</td>
-      <td id="T_f108d_row123_col4" class="data row123 col4" >889.000000</td>
-      <td id="T_f108d_row123_col5" class="data row123 col5" >782.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row124_col0" class="data row124 col0" >435</td>
-      <td id="T_f108d_row124_col1" class="data row124 col1" >District of Columbia</td>
-      <td id="T_f108d_row124_col2" class="data row124 col2" >24/03/2022</td>
-      <td id="T_f108d_row124_col3" class="data row124 col3" >rowing machine</td>
-      <td id="T_f108d_row124_col4" class="data row124 col4" >nan</td>
-      <td id="T_f108d_row124_col5" class="data row124 col5" >1412.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row125_col0" class="data row125 col0" >441</td>
-      <td id="T_f108d_row125_col1" class="data row125 col1" >Oklahoma</td>
-      <td id="T_f108d_row125_col2" class="data row125 col2" >16/05/2024</td>
-      <td id="T_f108d_row125_col3" class="data row125 col3" >treadmill</td>
-      <td id="T_f108d_row125_col4" class="data row125 col4" >1303.000000</td>
-      <td id="T_f108d_row125_col5" class="data row125 col5" >780.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row126_col0" class="data row126 col0" >444</td>
-      <td id="T_f108d_row126_col1" class="data row126 col1" >Ohio</td>
-      <td id="T_f108d_row126_col2" class="data row126 col2" >02/04/2020</td>
-      <td id="T_f108d_row126_col3" class="data row126 col3" >airbike</td>
-      <td id="T_f108d_row126_col4" class="data row126 col4" >1322.000000</td>
-      <td id="T_f108d_row126_col5" class="data row126 col5" >1267.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row127_col0" class="data row127 col0" >447</td>
-      <td id="T_f108d_row127_col1" class="data row127 col1" >Florida</td>
-      <td id="T_f108d_row127_col2" class="data row127 col2" >01/04/2021</td>
-      <td id="T_f108d_row127_col3" class="data row127 col3" >exercise bike</td>
-      <td id="T_f108d_row127_col4" class="data row127 col4" >1470.000000</td>
-      <td id="T_f108d_row127_col5" class="data row127 col5" >1335.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row128_col0" class="data row128 col0" >449</td>
-      <td id="T_f108d_row128_col1" class="data row128 col1" >Louisiana</td>
-      <td id="T_f108d_row128_col2" class="data row128 col2" >17/07/2022</td>
-      <td id="T_f108d_row128_col3" class="data row128 col3" >airbike</td>
-      <td id="T_f108d_row128_col4" class="data row128 col4" >1232.000000</td>
-      <td id="T_f108d_row128_col5" class="data row128 col5" >589.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row129_col0" class="data row129 col0" >452</td>
-      <td id="T_f108d_row129_col1" class="data row129 col1" >Washington</td>
-      <td id="T_f108d_row129_col2" class="data row129 col2" >05/08/2020</td>
-      <td id="T_f108d_row129_col3" class="data row129 col3" >power rack</td>
-      <td id="T_f108d_row129_col4" class="data row129 col4" >1127.000000</td>
-      <td id="T_f108d_row129_col5" class="data row129 col5" >1384.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row130_col0" class="data row130 col0" >454</td>
-      <td id="T_f108d_row130_col1" class="data row130 col1" >California</td>
-      <td id="T_f108d_row130_col2" class="data row130 col2" >22/08/2022</td>
-      <td id="T_f108d_row130_col3" class="data row130 col3" >stepper</td>
-      <td id="T_f108d_row130_col4" class="data row130 col4" >990.000000</td>
-      <td id="T_f108d_row130_col5" class="data row130 col5" >1264.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row131_col0" class="data row131 col0" >463</td>
-      <td id="T_f108d_row131_col1" class="data row131 col1" >New Mexico</td>
-      <td id="T_f108d_row131_col2" class="data row131 col2" >10/10/2019</td>
-      <td id="T_f108d_row131_col3" class="data row131 col3" >exercise bike</td>
-      <td id="T_f108d_row131_col4" class="data row131 col4" >865.000000</td>
-      <td id="T_f108d_row131_col5" class="data row131 col5" >1172.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row132_col0" class="data row132 col0" >465</td>
-      <td id="T_f108d_row132_col1" class="data row132 col1" >New York</td>
-      <td id="T_f108d_row132_col2" class="data row132 col2" >25/05/2023</td>
-      <td id="T_f108d_row132_col3" class="data row132 col3" >squat rack</td>
-      <td id="T_f108d_row132_col4" class="data row132 col4" >1390.000000</td>
-      <td id="T_f108d_row132_col5" class="data row132 col5" >930.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row133_col0" class="data row133 col0" >466</td>
-      <td id="T_f108d_row133_col1" class="data row133 col1" >Connecticut</td>
-      <td id="T_f108d_row133_col2" class="data row133 col2" >29/01/2020</td>
-      <td id="T_f108d_row133_col3" class="data row133 col3" >squat rack</td>
-      <td id="T_f108d_row133_col4" class="data row133 col4" >973.000000</td>
-      <td id="T_f108d_row133_col5" class="data row133 col5" >903.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row134_col0" class="data row134 col0" >469</td>
-      <td id="T_f108d_row134_col1" class="data row134 col1" >California</td>
-      <td id="T_f108d_row134_col2" class="data row134 col2" >08/06/2021</td>
-      <td id="T_f108d_row134_col3" class="data row134 col3" >elliptical</td>
-      <td id="T_f108d_row134_col4" class="data row134 col4" >764.000000</td>
-      <td id="T_f108d_row134_col5" class="data row134 col5" >649.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row135_col0" class="data row135 col0" >479</td>
-      <td id="T_f108d_row135_col1" class="data row135 col1" >District of Columbia</td>
-      <td id="T_f108d_row135_col2" class="data row135 col2" >17/05/2022</td>
-      <td id="T_f108d_row135_col3" class="data row135 col3" >stepper</td>
-      <td id="T_f108d_row135_col4" class="data row135 col4" >711.000000</td>
-      <td id="T_f108d_row135_col5" class="data row135 col5" >871.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row136_col0" class="data row136 col0" >480</td>
-      <td id="T_f108d_row136_col1" class="data row136 col1" >North Dakota</td>
-      <td id="T_f108d_row136_col2" class="data row136 col2" >27/11/2020</td>
-      <td id="T_f108d_row136_col3" class="data row136 col3" >treadmill</td>
-      <td id="T_f108d_row136_col4" class="data row136 col4" >1207.000000</td>
-      <td id="T_f108d_row136_col5" class="data row136 col5" >1007.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row137_col0" class="data row137 col0" >481</td>
-      <td id="T_f108d_row137_col1" class="data row137 col1" >New Jersey</td>
-      <td id="T_f108d_row137_col2" class="data row137 col2" >02/03/2020</td>
-      <td id="T_f108d_row137_col3" class="data row137 col3" >treadmill</td>
-      <td id="T_f108d_row137_col4" class="data row137 col4" >696.000000</td>
-      <td id="T_f108d_row137_col5" class="data row137 col5" >667.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row138_col0" class="data row138 col0" >496</td>
-      <td id="T_f108d_row138_col1" class="data row138 col1" >Florida</td>
-      <td id="T_f108d_row138_col2" class="data row138 col2" >15/05/2021</td>
-      <td id="T_f108d_row138_col3" class="data row138 col3" >squat rack</td>
-      <td id="T_f108d_row138_col4" class="data row138 col4" >576.000000</td>
-      <td id="T_f108d_row138_col5" class="data row138 col5" >636.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row139_col0" class="data row139 col0" >498</td>
-      <td id="T_f108d_row139_col1" class="data row139 col1" >Florida</td>
-      <td id="T_f108d_row139_col2" class="data row139 col2" >11/12/2019</td>
-      <td id="T_f108d_row139_col3" class="data row139 col3" >airbike</td>
-      <td id="T_f108d_row139_col4" class="data row139 col4" >1493.000000</td>
-      <td id="T_f108d_row139_col5" class="data row139 col5" >785.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row140_col0" class="data row140 col0" >501</td>
-      <td id="T_f108d_row140_col1" class="data row140 col1" >California</td>
-      <td id="T_f108d_row140_col2" class="data row140 col2" >06/01/2021</td>
-      <td id="T_f108d_row140_col3" class="data row140 col3" >rowing machine</td>
-      <td id="T_f108d_row140_col4" class="data row140 col4" >843.000000</td>
-      <td id="T_f108d_row140_col5" class="data row140 col5" >545.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row141_col0" class="data row141 col0" >502</td>
-      <td id="T_f108d_row141_col1" class="data row141 col1" >Indiana</td>
-      <td id="T_f108d_row141_col2" class="data row141 col2" >29/05/2019</td>
-      <td id="T_f108d_row141_col3" class="data row141 col3" >power rack</td>
-      <td id="T_f108d_row141_col4" class="data row141 col4" >515.000000</td>
-      <td id="T_f108d_row141_col5" class="data row141 col5" >1071.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row142_col0" class="data row142 col0" >508</td>
-      <td id="T_f108d_row142_col1" class="data row142 col1" >Connecticut</td>
-      <td id="T_f108d_row142_col2" class="data row142 col2" >12/10/2023</td>
-      <td id="T_f108d_row142_col3" class="data row142 col3" >airbike</td>
-      <td id="T_f108d_row142_col4" class="data row142 col4" >655.000000</td>
-      <td id="T_f108d_row142_col5" class="data row142 col5" >1271.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row143_col0" class="data row143 col0" >515</td>
-      <td id="T_f108d_row143_col1" class="data row143 col1" >Washington</td>
-      <td id="T_f108d_row143_col2" class="data row143 col2" >19/04/2024</td>
-      <td id="T_f108d_row143_col3" class="data row143 col3" >elliptical</td>
-      <td id="T_f108d_row143_col4" class="data row143 col4" >1301.000000</td>
-      <td id="T_f108d_row143_col5" class="data row143 col5" >967.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row144_col0" class="data row144 col0" >520</td>
-      <td id="T_f108d_row144_col1" class="data row144 col1" >Florida</td>
-      <td id="T_f108d_row144_col2" class="data row144 col2" >28/01/2020</td>
-      <td id="T_f108d_row144_col3" class="data row144 col3" >squat rack</td>
-      <td id="T_f108d_row144_col4" class="data row144 col4" >832.000000</td>
-      <td id="T_f108d_row144_col5" class="data row144 col5" >543.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row145_col0" class="data row145 col0" >526</td>
-      <td id="T_f108d_row145_col1" class="data row145 col1" >Ohio</td>
-      <td id="T_f108d_row145_col2" class="data row145 col2" >05/01/2019</td>
-      <td id="T_f108d_row145_col3" class="data row145 col3" >treadmill</td>
-      <td id="T_f108d_row145_col4" class="data row145 col4" >1059.000000</td>
-      <td id="T_f108d_row145_col5" class="data row145 col5" >1268.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row146_col0" class="data row146 col0" >536</td>
-      <td id="T_f108d_row146_col1" class="data row146 col1" >Kansas</td>
-      <td id="T_f108d_row146_col2" class="data row146 col2" >25/10/2021</td>
-      <td id="T_f108d_row146_col3" class="data row146 col3" >airbike</td>
-      <td id="T_f108d_row146_col4" class="data row146 col4" >780.000000</td>
-      <td id="T_f108d_row146_col5" class="data row146 col5" >965.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row147_col0" class="data row147 col0" >537</td>
-      <td id="T_f108d_row147_col1" class="data row147 col1" >Wisconsin</td>
-      <td id="T_f108d_row147_col2" class="data row147 col2" >26/01/2019</td>
-      <td id="T_f108d_row147_col3" class="data row147 col3" >rowing machine</td>
-      <td id="T_f108d_row147_col4" class="data row147 col4" >1385.000000</td>
-      <td id="T_f108d_row147_col5" class="data row147 col5" >844.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row148_col0" class="data row148 col0" >539</td>
-      <td id="T_f108d_row148_col1" class="data row148 col1" >Florida</td>
-      <td id="T_f108d_row148_col2" class="data row148 col2" >05/08/2022</td>
-      <td id="T_f108d_row148_col3" class="data row148 col3" >elliptical</td>
-      <td id="T_f108d_row148_col4" class="data row148 col4" >1386.000000</td>
-      <td id="T_f108d_row148_col5" class="data row148 col5" >802.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row149_col0" class="data row149 col0" >545</td>
-      <td id="T_f108d_row149_col1" class="data row149 col1" >Alabama</td>
-      <td id="T_f108d_row149_col2" class="data row149 col2" >01/07/2019</td>
-      <td id="T_f108d_row149_col3" class="data row149 col3" >airbike</td>
-      <td id="T_f108d_row149_col4" class="data row149 col4" >1396.000000</td>
-      <td id="T_f108d_row149_col5" class="data row149 col5" >1295.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row150_col0" class="data row150 col0" >546</td>
-      <td id="T_f108d_row150_col1" class="data row150 col1" >Iowa</td>
-      <td id="T_f108d_row150_col2" class="data row150 col2" >20/06/2022</td>
-      <td id="T_f108d_row150_col3" class="data row150 col3" >squat rack</td>
-      <td id="T_f108d_row150_col4" class="data row150 col4" >908.000000</td>
-      <td id="T_f108d_row150_col5" class="data row150 col5" >1022.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row151_col0" class="data row151 col0" >552</td>
-      <td id="T_f108d_row151_col1" class="data row151 col1" >Georgia</td>
-      <td id="T_f108d_row151_col2" class="data row151 col2" >27/09/2022</td>
-      <td id="T_f108d_row151_col3" class="data row151 col3" >stepper</td>
-      <td id="T_f108d_row151_col4" class="data row151 col4" >1246.000000</td>
-      <td id="T_f108d_row151_col5" class="data row151 col5" >1484.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row152_col0" class="data row152 col0" >559</td>
-      <td id="T_f108d_row152_col1" class="data row152 col1" >Colorado</td>
-      <td id="T_f108d_row152_col2" class="data row152 col2" >13/06/2019</td>
-      <td id="T_f108d_row152_col3" class="data row152 col3" >elliptical</td>
-      <td id="T_f108d_row152_col4" class="data row152 col4" >668.000000</td>
-      <td id="T_f108d_row152_col5" class="data row152 col5" >1368.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row153_col0" class="data row153 col0" >570</td>
-      <td id="T_f108d_row153_col1" class="data row153 col1" >Virginia</td>
-      <td id="T_f108d_row153_col2" class="data row153 col2" >26/05/2024</td>
-      <td id="T_f108d_row153_col3" class="data row153 col3" >elliptical</td>
-      <td id="T_f108d_row153_col4" class="data row153 col4" >1139.000000</td>
-      <td id="T_f108d_row153_col5" class="data row153 col5" >966.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row154_col0" class="data row154 col0" >573</td>
-      <td id="T_f108d_row154_col1" class="data row154 col1" >Iowa</td>
-      <td id="T_f108d_row154_col2" class="data row154 col2" >11/03/2019</td>
-      <td id="T_f108d_row154_col3" class="data row154 col3" >exercise bike</td>
-      <td id="T_f108d_row154_col4" class="data row154 col4" >990.000000</td>
-      <td id="T_f108d_row154_col5" class="data row154 col5" >1114.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row155_col0" class="data row155 col0" >584</td>
-      <td id="T_f108d_row155_col1" class="data row155 col1" >Missouri</td>
-      <td id="T_f108d_row155_col2" class="data row155 col2" >09/04/2020</td>
-      <td id="T_f108d_row155_col3" class="data row155 col3" >power rack</td>
-      <td id="T_f108d_row155_col4" class="data row155 col4" >576.000000</td>
-      <td id="T_f108d_row155_col5" class="data row155 col5" >890.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row156_col0" class="data row156 col0" >591</td>
-      <td id="T_f108d_row156_col1" class="data row156 col1" >Colorado</td>
-      <td id="T_f108d_row156_col2" class="data row156 col2" >06/12/2021</td>
-      <td id="T_f108d_row156_col3" class="data row156 col3" >airbike</td>
-      <td id="T_f108d_row156_col4" class="data row156 col4" >815.000000</td>
-      <td id="T_f108d_row156_col5" class="data row156 col5" >741.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row157_col0" class="data row157 col0" >594</td>
-      <td id="T_f108d_row157_col1" class="data row157 col1" >Arizona</td>
-      <td id="T_f108d_row157_col2" class="data row157 col2" >29/10/2021</td>
-      <td id="T_f108d_row157_col3" class="data row157 col3" >exercise bike</td>
-      <td id="T_f108d_row157_col4" class="data row157 col4" >1452.000000</td>
-      <td id="T_f108d_row157_col5" class="data row157 col5" >721.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row158_col0" class="data row158 col0" >596</td>
-      <td id="T_f108d_row158_col1" class="data row158 col1" >California</td>
-      <td id="T_f108d_row158_col2" class="data row158 col2" >16/02/2020</td>
-      <td id="T_f108d_row158_col3" class="data row158 col3" >stepper</td>
-      <td id="T_f108d_row158_col4" class="data row158 col4" >1326.000000</td>
-      <td id="T_f108d_row158_col5" class="data row158 col5" >771.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row159_col0" class="data row159 col0" >597</td>
-      <td id="T_f108d_row159_col1" class="data row159 col1" >Ohio</td>
-      <td id="T_f108d_row159_col2" class="data row159 col2" >10/05/2020</td>
-      <td id="T_f108d_row159_col3" class="data row159 col3" >treadmill</td>
-      <td id="T_f108d_row159_col4" class="data row159 col4" >1286.000000</td>
-      <td id="T_f108d_row159_col5" class="data row159 col5" >1483.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row160_col0" class="data row160 col0" >605</td>
-      <td id="T_f108d_row160_col1" class="data row160 col1" >New York</td>
-      <td id="T_f108d_row160_col2" class="data row160 col2" >03/04/2021</td>
-      <td id="T_f108d_row160_col3" class="data row160 col3" >airbike</td>
-      <td id="T_f108d_row160_col4" class="data row160 col4" >557.000000</td>
-      <td id="T_f108d_row160_col5" class="data row160 col5" >1407.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row161_col0" class="data row161 col0" >606</td>
-      <td id="T_f108d_row161_col1" class="data row161 col1" >Utah</td>
-      <td id="T_f108d_row161_col2" class="data row161 col2" >24/05/2024</td>
-      <td id="T_f108d_row161_col3" class="data row161 col3" >rowing machine</td>
-      <td id="T_f108d_row161_col4" class="data row161 col4" >858.000000</td>
-      <td id="T_f108d_row161_col5" class="data row161 col5" >546.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row162_col0" class="data row162 col0" >607</td>
-      <td id="T_f108d_row162_col1" class="data row162 col1" >Florida</td>
-      <td id="T_f108d_row162_col2" class="data row162 col2" >18/07/2023</td>
-      <td id="T_f108d_row162_col3" class="data row162 col3" >rowing machine</td>
-      <td id="T_f108d_row162_col4" class="data row162 col4" >874.000000</td>
-      <td id="T_f108d_row162_col5" class="data row162 col5" >1179.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row163_col0" class="data row163 col0" >608</td>
-      <td id="T_f108d_row163_col1" class="data row163 col1" >Ohio</td>
-      <td id="T_f108d_row163_col2" class="data row163 col2" >26/09/2020</td>
-      <td id="T_f108d_row163_col3" class="data row163 col3" >squat rack</td>
-      <td id="T_f108d_row163_col4" class="data row163 col4" >575.000000</td>
-      <td id="T_f108d_row163_col5" class="data row163 col5" >755.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row164_col0" class="data row164 col0" >611</td>
-      <td id="T_f108d_row164_col1" class="data row164 col1" >New York</td>
-      <td id="T_f108d_row164_col2" class="data row164 col2" >13/09/2022</td>
-      <td id="T_f108d_row164_col3" class="data row164 col3" >squat rack</td>
-      <td id="T_f108d_row164_col4" class="data row164 col4" >960.000000</td>
-      <td id="T_f108d_row164_col5" class="data row164 col5" >605.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row165_col0" class="data row165 col0" >620</td>
-      <td id="T_f108d_row165_col1" class="data row165 col1" >Florida</td>
-      <td id="T_f108d_row165_col2" class="data row165 col2" >27/03/2022</td>
-      <td id="T_f108d_row165_col3" class="data row165 col3" >rowing machine</td>
-      <td id="T_f108d_row165_col4" class="data row165 col4" >1079.000000</td>
-      <td id="T_f108d_row165_col5" class="data row165 col5" >1163.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row166_col0" class="data row166 col0" >626</td>
-      <td id="T_f108d_row166_col1" class="data row166 col1" >North Carolina</td>
-      <td id="T_f108d_row166_col2" class="data row166 col2" >12/03/2019</td>
-      <td id="T_f108d_row166_col3" class="data row166 col3" >squat rack</td>
-      <td id="T_f108d_row166_col4" class="data row166 col4" >777.000000</td>
-      <td id="T_f108d_row166_col5" class="data row166 col5" >664.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row167_col0" class="data row167 col0" >630</td>
-      <td id="T_f108d_row167_col1" class="data row167 col1" >California</td>
-      <td id="T_f108d_row167_col2" class="data row167 col2" >03/09/2023</td>
-      <td id="T_f108d_row167_col3" class="data row167 col3" >squat rack</td>
-      <td id="T_f108d_row167_col4" class="data row167 col4" >1181.000000</td>
-      <td id="T_f108d_row167_col5" class="data row167 col5" >1292.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row168_col0" class="data row168 col0" >631</td>
-      <td id="T_f108d_row168_col1" class="data row168 col1" >California</td>
-      <td id="T_f108d_row168_col2" class="data row168 col2" >04/07/2023</td>
-      <td id="T_f108d_row168_col3" class="data row168 col3" >airbike</td>
-      <td id="T_f108d_row168_col4" class="data row168 col4" >1243.000000</td>
-      <td id="T_f108d_row168_col5" class="data row168 col5" >879.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row169_col0" class="data row169 col0" >634</td>
-      <td id="T_f108d_row169_col1" class="data row169 col1" >Washington</td>
-      <td id="T_f108d_row169_col2" class="data row169 col2" >03/06/2020</td>
-      <td id="T_f108d_row169_col3" class="data row169 col3" >power rack</td>
-      <td id="T_f108d_row169_col4" class="data row169 col4" >1493.000000</td>
-      <td id="T_f108d_row169_col5" class="data row169 col5" >600.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row170_col0" class="data row170 col0" >638</td>
-      <td id="T_f108d_row170_col1" class="data row170 col1" >West Virginia</td>
-      <td id="T_f108d_row170_col2" class="data row170 col2" >27/01/2021</td>
-      <td id="T_f108d_row170_col3" class="data row170 col3" >stepper</td>
-      <td id="T_f108d_row170_col4" class="data row170 col4" >603.000000</td>
-      <td id="T_f108d_row170_col5" class="data row170 col5" >852.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row171_col0" class="data row171 col0" >649</td>
-      <td id="T_f108d_row171_col1" class="data row171 col1" >Louisiana</td>
-      <td id="T_f108d_row171_col2" class="data row171 col2" >02/06/2021</td>
-      <td id="T_f108d_row171_col3" class="data row171 col3" >squat rack</td>
-      <td id="T_f108d_row171_col4" class="data row171 col4" >881.000000</td>
-      <td id="T_f108d_row171_col5" class="data row171 col5" >800.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row172_col0" class="data row172 col0" >651</td>
-      <td id="T_f108d_row172_col1" class="data row172 col1" >Louisiana</td>
-      <td id="T_f108d_row172_col2" class="data row172 col2" >29/01/2022</td>
-      <td id="T_f108d_row172_col3" class="data row172 col3" >treadmill</td>
-      <td id="T_f108d_row172_col4" class="data row172 col4" >846.000000</td>
-      <td id="T_f108d_row172_col5" class="data row172 col5" >559.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row173_col0" class="data row173 col0" >652</td>
-      <td id="T_f108d_row173_col1" class="data row173 col1" >Missouri</td>
-      <td id="T_f108d_row173_col2" class="data row173 col2" >15/06/2021</td>
-      <td id="T_f108d_row173_col3" class="data row173 col3" >treadmill</td>
-      <td id="T_f108d_row173_col4" class="data row173 col4" >1382.000000</td>
-      <td id="T_f108d_row173_col5" class="data row173 col5" >1496.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row174_col0" class="data row174 col0" >658</td>
-      <td id="T_f108d_row174_col1" class="data row174 col1" >Connecticut</td>
-      <td id="T_f108d_row174_col2" class="data row174 col2" >24/08/2023</td>
-      <td id="T_f108d_row174_col3" class="data row174 col3" >airbike</td>
-      <td id="T_f108d_row174_col4" class="data row174 col4" >1342.000000</td>
-      <td id="T_f108d_row174_col5" class="data row174 col5" >1320.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row175_col0" class="data row175 col0" >663</td>
-      <td id="T_f108d_row175_col1" class="data row175 col1" >Texas</td>
-      <td id="T_f108d_row175_col2" class="data row175 col2" >04/08/2020</td>
-      <td id="T_f108d_row175_col3" class="data row175 col3" >airbike</td>
-      <td id="T_f108d_row175_col4" class="data row175 col4" >1458.000000</td>
-      <td id="T_f108d_row175_col5" class="data row175 col5" >1326.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row176_col0" class="data row176 col0" >676</td>
-      <td id="T_f108d_row176_col1" class="data row176 col1" >Iowa</td>
-      <td id="T_f108d_row176_col2" class="data row176 col2" >24/03/2024</td>
-      <td id="T_f108d_row176_col3" class="data row176 col3" >rowing machine</td>
-      <td id="T_f108d_row176_col4" class="data row176 col4" >612.000000</td>
-      <td id="T_f108d_row176_col5" class="data row176 col5" >1393.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row177_col0" class="data row177 col0" >681</td>
-      <td id="T_f108d_row177_col1" class="data row177 col1" >Ohio</td>
-      <td id="T_f108d_row177_col2" class="data row177 col2" >26/01/2020</td>
-      <td id="T_f108d_row177_col3" class="data row177 col3" >exercise bike</td>
-      <td id="T_f108d_row177_col4" class="data row177 col4" >607.000000</td>
-      <td id="T_f108d_row177_col5" class="data row177 col5" >699.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row178_col0" class="data row178 col0" >688</td>
-      <td id="T_f108d_row178_col1" class="data row178 col1" >Virginia</td>
-      <td id="T_f108d_row178_col2" class="data row178 col2" >03/10/2019</td>
-      <td id="T_f108d_row178_col3" class="data row178 col3" >squat rack</td>
-      <td id="T_f108d_row178_col4" class="data row178 col4" >822.000000</td>
-      <td id="T_f108d_row178_col5" class="data row178 col5" >1327.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row179_col0" class="data row179 col0" >690</td>
-      <td id="T_f108d_row179_col1" class="data row179 col1" >Missouri</td>
-      <td id="T_f108d_row179_col2" class="data row179 col2" >04/02/2019</td>
-      <td id="T_f108d_row179_col3" class="data row179 col3" >rowing machine</td>
-      <td id="T_f108d_row179_col4" class="data row179 col4" >1221.000000</td>
-      <td id="T_f108d_row179_col5" class="data row179 col5" >649.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row180_col0" class="data row180 col0" >693</td>
-      <td id="T_f108d_row180_col1" class="data row180 col1" >Maryland</td>
-      <td id="T_f108d_row180_col2" class="data row180 col2" >05/03/2023</td>
-      <td id="T_f108d_row180_col3" class="data row180 col3" >rowing machine</td>
-      <td id="T_f108d_row180_col4" class="data row180 col4" >551.000000</td>
-      <td id="T_f108d_row180_col5" class="data row180 col5" >546.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row181_col0" class="data row181 col0" >704</td>
-      <td id="T_f108d_row181_col1" class="data row181 col1" >Texas</td>
-      <td id="T_f108d_row181_col2" class="data row181 col2" >01/10/2022</td>
-      <td id="T_f108d_row181_col3" class="data row181 col3" >squat rack</td>
-      <td id="T_f108d_row181_col4" class="data row181 col4" >669.000000</td>
-      <td id="T_f108d_row181_col5" class="data row181 col5" >944.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row182_col0" class="data row182 col0" >708</td>
-      <td id="T_f108d_row182_col1" class="data row182 col1" >Ohio</td>
-      <td id="T_f108d_row182_col2" class="data row182 col2" >15/01/2023</td>
-      <td id="T_f108d_row182_col3" class="data row182 col3" >squat rack</td>
-      <td id="T_f108d_row182_col4" class="data row182 col4" >905.000000</td>
-      <td id="T_f108d_row182_col5" class="data row182 col5" >1241.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row183_col0" class="data row183 col0" >709</td>
-      <td id="T_f108d_row183_col1" class="data row183 col1" >Georgia</td>
-      <td id="T_f108d_row183_col2" class="data row183 col2" >05/10/2019</td>
-      <td id="T_f108d_row183_col3" class="data row183 col3" >airbike</td>
-      <td id="T_f108d_row183_col4" class="data row183 col4" >1078.000000</td>
-      <td id="T_f108d_row183_col5" class="data row183 col5" >671.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row184_col0" class="data row184 col0" >714</td>
-      <td id="T_f108d_row184_col1" class="data row184 col1" >Tennessee</td>
-      <td id="T_f108d_row184_col2" class="data row184 col2" >17/04/2024</td>
-      <td id="T_f108d_row184_col3" class="data row184 col3" >stepper</td>
-      <td id="T_f108d_row184_col4" class="data row184 col4" >1020.000000</td>
-      <td id="T_f108d_row184_col5" class="data row184 col5" >952.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row185_col0" class="data row185 col0" >715</td>
-      <td id="T_f108d_row185_col1" class="data row185 col1" >Virginia</td>
-      <td id="T_f108d_row185_col2" class="data row185 col2" >15/04/2024</td>
-      <td id="T_f108d_row185_col3" class="data row185 col3" >squat rack</td>
-      <td id="T_f108d_row185_col4" class="data row185 col4" >944.000000</td>
-      <td id="T_f108d_row185_col5" class="data row185 col5" >703.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row186_col0" class="data row186 col0" >717</td>
-      <td id="T_f108d_row186_col1" class="data row186 col1" >California</td>
-      <td id="T_f108d_row186_col2" class="data row186 col2" >29/04/2021</td>
-      <td id="T_f108d_row186_col3" class="data row186 col3" >squat rack</td>
-      <td id="T_f108d_row186_col4" class="data row186 col4" >1147.000000</td>
-      <td id="T_f108d_row186_col5" class="data row186 col5" >907.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row187_col0" class="data row187 col0" >721</td>
-      <td id="T_f108d_row187_col1" class="data row187 col1" >California</td>
-      <td id="T_f108d_row187_col2" class="data row187 col2" >24/07/2020</td>
-      <td id="T_f108d_row187_col3" class="data row187 col3" >airbike</td>
-      <td id="T_f108d_row187_col4" class="data row187 col4" >833.000000</td>
-      <td id="T_f108d_row187_col5" class="data row187 col5" >1341.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row188_col0" class="data row188 col0" >722</td>
-      <td id="T_f108d_row188_col1" class="data row188 col1" >Idaho</td>
-      <td id="T_f108d_row188_col2" class="data row188 col2" >22/04/2024</td>
-      <td id="T_f108d_row188_col3" class="data row188 col3" >treadmill</td>
-      <td id="T_f108d_row188_col4" class="data row188 col4" >968.000000</td>
-      <td id="T_f108d_row188_col5" class="data row188 col5" >1285.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row189_col0" class="data row189 col0" >724</td>
-      <td id="T_f108d_row189_col1" class="data row189 col1" >California</td>
-      <td id="T_f108d_row189_col2" class="data row189 col2" >26/06/2022</td>
-      <td id="T_f108d_row189_col3" class="data row189 col3" >stepper</td>
-      <td id="T_f108d_row189_col4" class="data row189 col4" >1424.000000</td>
-      <td id="T_f108d_row189_col5" class="data row189 col5" >1254.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row190_col0" class="data row190 col0" >736</td>
-      <td id="T_f108d_row190_col1" class="data row190 col1" >Missouri</td>
-      <td id="T_f108d_row190_col2" class="data row190 col2" >12/05/2021</td>
-      <td id="T_f108d_row190_col3" class="data row190 col3" >exercise bike</td>
-      <td id="T_f108d_row190_col4" class="data row190 col4" >855.000000</td>
-      <td id="T_f108d_row190_col5" class="data row190 col5" >610.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row191_col0" class="data row191 col0" >738</td>
-      <td id="T_f108d_row191_col1" class="data row191 col1" >Georgia</td>
-      <td id="T_f108d_row191_col2" class="data row191 col2" >25/07/2020</td>
-      <td id="T_f108d_row191_col3" class="data row191 col3" >stepper</td>
-      <td id="T_f108d_row191_col4" class="data row191 col4" >1000.000000</td>
-      <td id="T_f108d_row191_col5" class="data row191 col5" >1061.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row192_col0" class="data row192 col0" >741</td>
-      <td id="T_f108d_row192_col1" class="data row192 col1" >Alabama</td>
-      <td id="T_f108d_row192_col2" class="data row192 col2" >07/10/2021</td>
-      <td id="T_f108d_row192_col3" class="data row192 col3" >treadmill</td>
-      <td id="T_f108d_row192_col4" class="data row192 col4" >625.000000</td>
-      <td id="T_f108d_row192_col5" class="data row192 col5" >1447.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row193_col0" class="data row193 col0" >744</td>
-      <td id="T_f108d_row193_col1" class="data row193 col1" >Pennsylvania</td>
-      <td id="T_f108d_row193_col2" class="data row193 col2" >29/11/2023</td>
-      <td id="T_f108d_row193_col3" class="data row193 col3" >exercise bike</td>
-      <td id="T_f108d_row193_col4" class="data row193 col4" >nan</td>
-      <td id="T_f108d_row193_col5" class="data row193 col5" >nan</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row194_col0" class="data row194 col0" >745</td>
-      <td id="T_f108d_row194_col1" class="data row194 col1" >Alabama</td>
-      <td id="T_f108d_row194_col2" class="data row194 col2" >07/10/2021</td>
-      <td id="T_f108d_row194_col3" class="data row194 col3" >treadmill</td>
-      <td id="T_f108d_row194_col4" class="data row194 col4" >625.000000</td>
-      <td id="T_f108d_row194_col5" class="data row194 col5" >1447.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row195_col0" class="data row195 col0" >748</td>
-      <td id="T_f108d_row195_col1" class="data row195 col1" >District of Columbia</td>
-      <td id="T_f108d_row195_col2" class="data row195 col2" >04/06/2023</td>
-      <td id="T_f108d_row195_col3" class="data row195 col3" >stepper</td>
-      <td id="T_f108d_row195_col4" class="data row195 col4" >1127.000000</td>
-      <td id="T_f108d_row195_col5" class="data row195 col5" >841.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row196_col0" class="data row196 col0" >752</td>
-      <td id="T_f108d_row196_col1" class="data row196 col1" >Washington</td>
-      <td id="T_f108d_row196_col2" class="data row196 col2" >29/01/2020</td>
-      <td id="T_f108d_row196_col3" class="data row196 col3" >treadmill</td>
-      <td id="T_f108d_row196_col4" class="data row196 col4" >1082.000000</td>
-      <td id="T_f108d_row196_col5" class="data row196 col5" >542.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row197_col0" class="data row197 col0" >753</td>
-      <td id="T_f108d_row197_col1" class="data row197 col1" >California</td>
-      <td id="T_f108d_row197_col2" class="data row197 col2" >02/04/2022</td>
-      <td id="T_f108d_row197_col3" class="data row197 col3" >airbike</td>
-      <td id="T_f108d_row197_col4" class="data row197 col4" >783.000000</td>
-      <td id="T_f108d_row197_col5" class="data row197 col5" >591.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row198_col0" class="data row198 col0" >754</td>
-      <td id="T_f108d_row198_col1" class="data row198 col1" >Michigan</td>
-      <td id="T_f108d_row198_col2" class="data row198 col2" >26/01/2020</td>
-      <td id="T_f108d_row198_col3" class="data row198 col3" >rowing machine</td>
-      <td id="T_f108d_row198_col4" class="data row198 col4" >957.000000</td>
-      <td id="T_f108d_row198_col5" class="data row198 col5" >500.000000</td>
-    </tr>
-    <tr>
-      <td id="T_f108d_row199_col0" class="data row199 col0" >756</td>
-      <td id="T_f108d_row199_col1" class="data row199 col1" >Alabama</td>
-      <td id="T_f108d_row199_col2" class="data row199 col2" >07/10/2021</td>
-      <td id="T_f108d_row199_col3" class="data row199 col3" >treadmill</td>
-      <td id="T_f108d_row199_col4" class="data row199 col4" >625.000000</td>
-      <td id="T_f108d_row199_col5" class="data row199 col5" >1447.000000</td>
-    </tr>
-  </tbody>
-</table>
-</div>
-<br>
-<h3>Profile · Raw</h3>
+<h3>Data Profiling</h3>
 <p><code>profile_raw</code></p>
 <div style="container-type:inline-size; overflow:auto; max-width:100%; max-height:360px; border:1px solid #CBD5E1; border-radius:8px; box-shadow:0 1px 3px rgba(15,23,42,.10); background:#F8FAFC;"><style type="text/css">
-#T_fa052  {
+#T_170f2  {
   border-collapse: separate;
   border-spacing: 0;
   width: 100%;
@@ -1726,14 +14,14 @@
   font-size: clamp(10px, 2.4cqw, 13px);
   min-width: 44rem;
 }
-#T_fa052 caption {
+#T_170f2 caption {
   caption-side: top;
   text-align: left;
   padding: 0 0 .6em;
   color: #475569;
   font-weight: 600;
 }
-#T_fa052 thead th {
+#T_170f2 thead th {
   background-color: #EEF2F7;
   color: #475569;
   position: sticky;
@@ -1749,7 +37,7 @@
   overflow-wrap: break-word;
   white-space: normal;
 }
-#T_fa052 tbody td {
+#T_170f2 tbody td {
   background-color: #F8FAFC;
   color: #1E293B;
   padding: .6em .9em;
@@ -1758,7 +46,7 @@
   overflow-wrap: break-word;
   white-space: normal;
 }
-#T_fa052 tbody th {
+#T_170f2 tbody th {
   background-color: #F8FAFC;
   color: #1E293B;
   padding: .6em .9em;
@@ -1767,131 +55,153 @@
   overflow-wrap: break-word;
   white-space: normal;
 }
-#T_fa052 tbody tr:nth-child(even) td {
+#T_170f2 tbody tr:nth-child(even) td {
   background-color: #F1F5F9;
 }
-#T_fa052 tbody tr:nth-child(even) th {
+#T_170f2 tbody tr:nth-child(even) th {
   background-color: #F1F5F9;
 }
-#T_fa052 tbody tr:hover td {
+#T_170f2 tbody tr:hover td {
   background-color: #E2E8F0;
 }
-#T_fa052 tbody tr:hover th {
+#T_170f2 tbody tr:hover th {
   background-color: #E2E8F0;
 }
-#T_fa052 tbody td:first-child {
+#T_170f2 tbody td:first-child {
   position: sticky;
   left: 0;
   z-index: 1;
   max-width: 11rem;
   box-shadow: 1px 0 0 #E2E8F0;
 }
-#T_fa052 thead th:first-child {
+#T_170f2 thead th:first-child {
   left: 0;
   z-index: 4;
 }
-#T_fa052 thead th:nth-child(3) {
+#T_170f2 thead th:nth-child(4) {
   text-align: right;
 }
-#T_fa052 tbody td:nth-child(3) {
+#T_170f2 tbody td:nth-child(4) {
   text-align: right;
 }
-#T_fa052 thead th:nth-child(4) {
+#T_170f2 thead th:nth-child(3) {
   text-align: right;
 }
-#T_fa052 tbody td:nth-child(4) {
+#T_170f2 tbody td:nth-child(3) {
   text-align: right;
 }
-#T_fa052 thead th:nth-child(2) {
+#T_170f2 thead th:nth-child(2) {
   text-align: right;
 }
-#T_fa052 tbody td:nth-child(2) {
+#T_170f2 tbody td:nth-child(2) {
   text-align: right;
 }
-#T_fa052 tbody td:nth-child(2) {
+#T_170f2 tbody td:nth-child(2) {
   white-space: nowrap;
   overflow-wrap: normal;
 }
 </style>
-<table id="T_fa052">
+<table id="T_170f2">
   <thead>
     <tr>
-      <th id="T_fa052_level0_col0" class="col_heading level0 col0" >Column</th>
-      <th id="T_fa052_level0_col1" class="col_heading level0 col1" >Core profile</th>
-      <th id="T_fa052_level0_col2" class="col_heading level0 col2" >nNulls</th>
-      <th id="T_fa052_level0_col3" class="col_heading level0 col3" >Null</th>
-      <th id="T_fa052_level0_col4" class="col_heading level0 col4" >Subclass</th>
-      <th id="T_fa052_level0_col5" class="col_heading level0 col5" >Class</th>
-      <th id="T_fa052_level0_col6" class="col_heading level0 col6" >dType</th>
+      <th id="T_170f2_level0_col0" class="col_heading level0 col0" >Column</th>
+      <th id="T_170f2_level0_col1" class="col_heading level0 col1" >Core profile</th>
+      <th id="T_170f2_level0_col2" class="col_heading level0 col2" >nNulls</th>
+      <th id="T_170f2_level0_col3" class="col_heading level0 col3" >Null</th>
+      <th id="T_170f2_level0_col4" class="col_heading level0 col4" >Subclass</th>
+      <th id="T_170f2_level0_col5" class="col_heading level0 col5" >Class</th>
+      <th id="T_170f2_level0_col6" class="col_heading level0 col6" >dType</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_fa052_row0_col0" class="data row0 col0" >row_id</td>
-      <td id="T_fa052_row0_col1" class="data row0 col1" >[rcv]-[out]-[mean]-[q0-25-50-75-100]⸺[[75%], [none], [379], [1, 190, 379, 568, 757]]</td>
-      <td id="T_fa052_row0_col2" class="data row0 col2" >757</td>
-      <td id="T_fa052_row0_col3" class="data row0 col3" >0.0%</td>
-      <td id="T_fa052_row0_col4" class="data row0 col4" >integer</td>
-      <td id="T_fa052_row0_col5" class="data row0 col5" >num</td>
-      <td id="T_fa052_row0_col6" class="data row0 col6" >int64</td>
+      <td id="T_170f2_row0_col0" class="data row0 col0" >row_id</td>
+      <td id="T_170f2_row0_col1" class="data row0 col1" >[rcv]-[out]-[mean]-[q0-25-50-75-100]⸺[[75%], [none], [379], [1, 190, 379, 568, 757]]</td>
+      <td id="T_170f2_row0_col2" class="data row0 col2" >757</td>
+      <td id="T_170f2_row0_col3" class="data row0 col3" >0.0%</td>
+      <td id="T_170f2_row0_col4" class="data row0 col4" >integer</td>
+      <td id="T_170f2_row0_col5" class="data row0 col5" >num</td>
+      <td id="T_170f2_row0_col6" class="data row0 col6" >int64</td>
     </tr>
     <tr>
-      <td id="T_fa052_row1_col0" class="data row1 col0" >profit</td>
-      <td id="T_fa052_row1_col1" class="data row1 col1" >[rcv]-[out]-[mean]-[q0-25-50-75-100]⸺[[38%], [none], [1006.19], [500.0, 763.25, 1002.5, 1268.25, 1493.0]]</td>
-      <td id="T_fa052_row1_col2" class="data row1 col2" >748</td>
-      <td id="T_fa052_row1_col3" class="data row1 col3" >1.2%</td>
-      <td id="T_fa052_row1_col4" class="data row1 col4" >float</td>
-      <td id="T_fa052_row1_col5" class="data row1 col5" >num</td>
-      <td id="T_fa052_row1_col6" class="data row1 col6" >float64</td>
+      <td id="T_170f2_row1_col0" class="data row1 col0" >profit</td>
+      <td id="T_170f2_row1_col1" class="data row1 col1" >[rcv]-[out]-[mean]-[q0-25-50-75-100]⸺[[38%], [none], [1,006.19], [500.00, 763.25, 1,002.50, 1,268.25, 1,493.00]]</td>
+      <td id="T_170f2_row1_col2" class="data row1 col2" >748</td>
+      <td id="T_170f2_row1_col3" class="data row1 col3" >1.2%</td>
+      <td id="T_170f2_row1_col4" class="data row1 col4" >float</td>
+      <td id="T_170f2_row1_col5" class="data row1 col5" >num</td>
+      <td id="T_170f2_row1_col6" class="data row1 col6" >float64</td>
     </tr>
     <tr>
-      <td id="T_fa052_row2_col0" class="data row2 col0" >target_profit</td>
-      <td id="T_fa052_row2_col1" class="data row2 col1" >[rcv]-[out]-[mean]-[q0-25-50-75-100]⸺[[39%], [none], [1000.78], [500.0, 742.0, 998.5, 1255.5, 1500.0]]</td>
-      <td id="T_fa052_row2_col2" class="data row2 col2" >754</td>
-      <td id="T_fa052_row2_col3" class="data row2 col3" >0.4%</td>
-      <td id="T_fa052_row2_col4" class="data row2 col4" >float</td>
-      <td id="T_fa052_row2_col5" class="data row2 col5" >num</td>
-      <td id="T_fa052_row2_col6" class="data row2 col6" >float64</td>
+      <td id="T_170f2_row2_col0" class="data row2 col0" >target_profit</td>
+      <td id="T_170f2_row2_col1" class="data row2 col1" >[rcv]-[out]-[mean]-[q0-25-50-75-100]⸺[[39%], [none], [1,000.78], [500.00, 742.00, 998.50, 1,255.50, 1,500.00]]</td>
+      <td id="T_170f2_row2_col2" class="data row2 col2" >754</td>
+      <td id="T_170f2_row2_col3" class="data row2 col3" >0.4%</td>
+      <td id="T_170f2_row2_col4" class="data row2 col4" >float</td>
+      <td id="T_170f2_row2_col5" class="data row2 col5" >num</td>
+      <td id="T_170f2_row2_col6" class="data row2 col6" >float64</td>
     </tr>
     <tr>
-      <td id="T_fa052_row3_col0" class="data row3 col0" >date</td>
-      <td id="T_fa052_row3_col1" class="data row3 col1" >[mean]-[q0-25-50-75-100]⸺[[2021-09-01], [2019-01-05, 2020-04-09, 2021-08-25, 2023-01-22, 2024-05-30]]</td>
-      <td id="T_fa052_row3_col2" class="data row3 col2" >757</td>
-      <td id="T_fa052_row3_col3" class="data row3 col3" >0.0%</td>
-      <td id="T_fa052_row3_col4" class="data row3 col4" >date</td>
-      <td id="T_fa052_row3_col5" class="data row3 col5" >num</td>
-      <td id="T_fa052_row3_col6" class="data row3 col6" >object</td>
+      <td id="T_170f2_row3_col0" class="data row3 col0" >date</td>
+      <td id="T_170f2_row3_col1" class="data row3 col1" >[mean]-[q0-25-50-75-100]⸺[[2021-09-02], [2019-01-07, 2020-04-18, 2021-07-24, 2023-01-25, 2024-12-04]]</td>
+      <td id="T_170f2_row3_col2" class="data row3 col2" >757</td>
+      <td id="T_170f2_row3_col3" class="data row3 col3" >0.0%</td>
+      <td id="T_170f2_row3_col4" class="data row3 col4" >date</td>
+      <td id="T_170f2_row3_col5" class="data row3 col5" >num</td>
+      <td id="T_170f2_row3_col6" class="data row3 col6" >object</td>
     </tr>
     <tr>
-      <td id="T_fa052_row4_col0" class="data row4 col0" >product</td>
-      <td id="T_fa052_row4_col1" class="data row4 col1" >{stepper: 14%, power rack: 13%, treadmill: 13%, airbike: 13%, squat rack: 13%, exercise bike: 12%, rowing machine: 12%, elliptical: 11%}</td>
-      <td id="T_fa052_row4_col2" class="data row4 col2" >757</td>
-      <td id="T_fa052_row4_col3" class="data row4 col3" >0.0%</td>
-      <td id="T_fa052_row4_col4" class="data row4 col4" >low-cardinality</td>
-      <td id="T_fa052_row4_col5" class="data row4 col5" >cat</td>
-      <td id="T_fa052_row4_col6" class="data row4 col6" >object</td>
+      <td id="T_170f2_row4_col0" class="data row4 col0" >product</td>
+      <td id="T_170f2_row4_col1" class="data row4 col1" >{stepper: 14%, power rack: 13%, treadmill: 13%, airbike: 13%, squat rack: 13%, exercise bike: 12%, rowing machine: 12%, elliptical: 11%}</td>
+      <td id="T_170f2_row4_col2" class="data row4 col2" >757</td>
+      <td id="T_170f2_row4_col3" class="data row4 col3" >0.0%</td>
+      <td id="T_170f2_row4_col4" class="data row4 col4" >low-cardinality</td>
+      <td id="T_170f2_row4_col5" class="data row4 col5" >cat</td>
+      <td id="T_170f2_row4_col6" class="data row4 col6" >object</td>
     </tr>
     <tr>
-      <td id="T_fa052_row5_col0" class="data row5 col0" >state</td>
-      <td id="T_fa052_row5_col1" class="data row5 col1" >% unique: 6</td>
-      <td id="T_fa052_row5_col2" class="data row5 col2" >757</td>
-      <td id="T_fa052_row5_col3" class="data row5 col3" >0.0%</td>
-      <td id="T_fa052_row5_col4" class="data row5 col4" >high-cardinality</td>
-      <td id="T_fa052_row5_col5" class="data row5 col5" >cat</td>
-      <td id="T_fa052_row5_col6" class="data row5 col6" >object</td>
+      <td id="T_170f2_row5_col0" class="data row5 col0" >state</td>
+      <td id="T_170f2_row5_col1" class="data row5 col1" >% unique: 6</td>
+      <td id="T_170f2_row5_col2" class="data row5 col2" >757</td>
+      <td id="T_170f2_row5_col3" class="data row5 col3" >0.0%</td>
+      <td id="T_170f2_row5_col4" class="data row5 col4" >high-cardinality</td>
+      <td id="T_170f2_row5_col5" class="data row5 col5" >cat</td>
+      <td id="T_170f2_row5_col6" class="data row5 col6" >object</td>
     </tr>
   </tbody>
 </table>
 </div>
-<p class="legend"><b>Legend</b> · <b>RCV</b>: robust coefficient of variation <a href="#ref-3">[1]</a> · <b>Null</b>: null percentage · <b>nNulls</b>: non-null count · <b>num</b>: numerical · <b>cat</b>: categorical · <b>dtype</b>: data type</p>
+<p class="legend"><b>Legend</b> · <b>RCV</b>: robust coefficient of variation <a href="#ref-3">[1]</a> · <b>nNulls</b>: non-null count · <b>Null</b>: null percentage · <b>num</b>: numerical · <b>cat</b>: categorical · <b>dtype</b>: data type</p>
 <br>
 <p>The Data Profiling reviewed <strong>757 customer records</strong> on completeness and quality.
-<strong>Missing values</strong> were detected in: <code>profit</code>, <code>target_profit</code>. <strong>No outliers</strong> found. <strong>Date format</strong> warnings found, further inspection recommended (columns: [&quot;date: ['Parsing dates in %d/%m/%Y format when dayfirst=False (the default) was specified. Pass <code>dayfirst=True</code> or specify a format to silence this warning.']&quot;]).</p>
-<div class="dist-row" style="--n:6"><div><img src="data:image/png;base64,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" alt="row_id" style="max-width:100%;height:auto" /></div><div><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALIAAACJCAYAAACIN2IGAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90bGliIHZlcnNpb24zLjEwLjAsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvlHJYcgAAAAlwSFlzAAAJOgAACToB8GSSSgAAC1ZJREFUeJzt3X+MnEUdx/H3HSVwenKlFGrTH1MCBTMCiggBGbAqiuVHoCSFBG0pBAuIGoQipSIUbSlRaNHEFMqPVKgUS9DKLwNFoDIivyoKcaTSSse2lragbe0vkNz5xzwLz627t7+e29ud/b6SS7PPPM/tzO7npvPM8+xOW09PD0I0u/aBroAQWZAgiyhIkEUUJMgiChJkEYVBA10B0ZvS5sPAncAXgSHA+cAY4Bve2aHJPocA5wK3eGe3DExNG4sEufFcApwOTAbWA6uBvYCHUvscAlwHLAS21Ld6jUmCXAdKmw7v7K4yd/8YsNI7+0De9nUZVysqbXJBpDJKm4XAYcAs4EbCf/svAVO9sy7Zpwe4AhgNfAXY6p09WGkzFLgZOA3oAF4ApnlnX0qOWwOo9PN5Z9uUNjNJhhZKm3HAU3nV8t7ZMRk3tanIyV51FDAX+AFhrNoFPKa02Tu1z5XAcGAS8K1k21LgZGAacA7h9X9KaXNwUj4BeBR4DTgu+cn3x+R4gLOSfSZk0ahmJkOL6gwFzvDOPgugtFlBGMtOAW5N9tngnT0nd4DS5svA8cA47+zyZNuTwBpC6C/yzr6stNkMDPPOPlfoib2z25Q2K5OHL3tn12TctqYkPXJ1NuVCDOCd9cAK4JjUPo/mHXNMctzy1HE7gIcB0491bQkS5OpsKrJteOrxxrzy4UWO20iYZhM1kCBX54Ai2zakHuefRW8octww4F8Z1atlSZCrc4DS5jO5B0qb0cCnCLMQxTyfHHdi6rgPAacCtsLnfzf5d+8+92ohcrJXnbeARUqba4BdwPWEYcPCYgd4Zx9T2jwL/EJpMx14mzD70AH8qMLnz53sXaS0uQ/Y6Z19tcLfERXpkavjCSGcCdwH/Ac42Tu7u8RxZwLLgFuA+4E24PPe2VUVPXk4uZxGmH77Pb2v+rUkuSBSodwFEe/spwe6LuID0iOLKEiQRRRkaCGiID2yiEJdg7x249a59Xw+0Trq3SOPrPPziRYhQwsRBQmyiEJUl6jf3rL9T9093SMKlbW3ta/fb3DnJ+tcpZZW7P3oj/ciqiB393SPmHHDgqGFym6YMbXe1Wl5xd6P/ngvogpyo6pnz9SqJMh1UM+eqVVJkIuQXrS5SJCLkF60uZQdZKXNcYR7X6/1zs5Ktk0nfH/DHsAdwFXeWbl5Q9RdWfPISpt2YB7wYmrbKcClwLGABsYDF/RDHYUoqdweeSrhM2ddqW2TgNu8s6sBlDY3E75w785MayhqUulYv8RcfGd3T/f2cn9XPZUMstJmP+AyQs97S6pIA4tTj18FPp5h3UQGKh3r9zkXf/XUnhlzFvzfB14b4byhnB55NsnXlyrd63tEOoFtqcfbkm29KG0mAhMBFt+zYOSoYV35uxRVj5mDPnqgfbP4/a2gva1t383/3ra5QFHdXsM+g6y0ORI4mjAWzrcd2Cf1eJ9kWy/e2fsJH7Rk7catSyqpXD1mDoo+x9VT5aS1TN3dPe0z5gzsa1iqR/4scCiwPumNu4D3lDYHAQ44HHgw2fcw4C/9VE8h+lQqyAsIH3fP+THwBuHrVI8H5ittFgM7gMuBn/RHJUX2GmE4kKU+g+yd3QnszD1W2uwCtidf9/+I0mY+4dt19gBuB+7qv6qKLDXCcCBLFV3Z885OyXs8B5hTayViOeGKpR3NqCEuUcdywhVLO5qRfEJEREGCLKIgQRZRkCCLKDTEyV6lYpkDLdaORrgJp9k0ZZBjmQMt2o4GuAmn2cjQQkRBgiyi0JRDi1ZVzU3vNNl5Q7UkyE2kqpvem+y8oVoS5AYUy6xMPUmQK9RHyCCjoMUyK1NPEuQKFQsZSNAGksxaiChIkEUUJMgiChJkEQUJsoiCBFlEQYIsoiBBFlGQIIsoSJBFFCTIIgoSZBGFlrlpSG6NjFup70feC5gPnAQMJnyV7Le9s39IyptmMRy5NTJupXrkQcAawADrgLOBh5Q2Y4AT+WAxnB3AMmAlsoaIGAClvlZ2B/D91Kb7lDZzCV/+LYvhiIZR0cme0mYsMARYRVgM55VUsSyGIwZM2UFW2nQAi4A53tmtVLAYjtJmidJmydp160fWWmEhCilr1kJpsydhQZtVfDDU6PfFcIQoV8keOVn19B6gBzgvNSuRWwwnRxbDEQOmnB75NmA4cLJ39r3U9kXIYjiiQZSaR1bAhcBu4K3UgpHjvbOyGI5oGKWm3zzQ1kd5JovhCFEruddCREGCLKIgQRZRkCCLKEiQRRQkyCIKEmQRBQmyiIIEWURBgiyiIEEWUZAgiyhIkEUUJMgiChJkEQUJsoiCBFlEQYIsoiBBFlGQIIsoSJBFFCTIIgoSZBEFCbKIggRZREGCLKIgQRZRkCCLKNS0PJnSZn9gITCOsFjO172zv629WkJUptYe+afAm8D+wJXAEqXNkJprJUSFqg6y0qYTOBO4zju70zv7IGFBnDMyqpsQZaulRx4LbPfOrkttk5WdxIBo6+mpbuFPpc0JwD3e2TGpbbOB/byzF6e2TQQmAjy89N6jBnd1rcj/XWvXrR85auSIdfnbY9eq7YaibV83aljX5dX8vlpO9vJXdYICKzulV3Uqxnzu1CXe2bNrqEtTatV2Q/Ztr2Vo8TrQqbQZkdomKzuJAVF1kL2z24FfA9crbTqUNqcBRyTbKtVnjx2xVm03ZNz2qsfI8P488s/oPY/8RDZVE6J8NQVZiEYhl6hFFGq6RF0Opc3TwLFAbtXUZ7yz45Oy6cAVhAUn7wCuyi0RrLQ5GrgTOBh4EZicrPvXkJQ2lwBfIyxrPNs7OzNVNgWYRZjVeQC4yDv7blJ2EHA3cCTwGnC+d/bPSVk7MBeYArwD3OidnVefFpWvWNuVNuOAJ4Gdqd3He2efScoza3u9euQLvbOdyU8uxKcAlxJCroHxwAVJ2V7ALwlLAg8BLGHJ4Ea2AZhJCOr7lDaHA/OACcCo5Od7qV0WA08Q2nk78CulTa6DuZhw/nEIYIBpSpsv9FsLqlew7Ym/p977zlyIE5m1fSCHFpOA27yzq72zbwI3A5OTsnHAO97ZO7yzu4HZwFFKmwMHpqqleWeXJpfpt+QVnQs84J190Tu7ldAzTwZQ2hxK+CO+wTu72zs7n/CenJAcOwm4yTu7yTv7OuHNnkyD6aPtRWXd9noFeZ7SZrPSZpnS5ohkmwZeSe2Tvrzdq8w7uxNYTXNe/i7UztHJvSoa+Jt39p288oKvA815C8Aopc0mpc3rSptrlTZ7JNszbXs9gvwd4EBgNLAM+I3S5iNAJ7Attd+2ZBsFyvLLm0mhdua2l2pnX69RM3gN+ATwUcLNZGcDlyVlmba930/2vLMvpB7+UGlzAWFcnH+JO315u6zL302iUDtz20u1s6/XqOElQ8Y3k4dOaTML+CZhGJlp2wdijNwNtAGOcJabk7683atMadMBHERzXv4u1M5/JFdGHTA2OblNlxd8HWj+WwBy7z1k3PZ+7ZGVNoOBo4HfAT2EWYohwPPAnsB8pc1iYAdwOWGWAuBpoCPpvX8OfBdY4Z19oz/rW4vkbHsQYSpxkNJmb+C/wL3AcqXNrcAqQlvuBvDOrlTa/BWYrrS5ETiP8DrlzuwXEc7WHwe6CFNc59WvVeXpo+0nAKu9s2uVNmOBawivR+Zt7+8eeU9gDvAW4b+Y04FTvLNbvbOPAPOBFwhjqceAuwCSE4AJhPHUFuBE4Kv9XNdaXQPsAi4khHUXMMk7+yrhj/RBwmX8fxJmLnLOBb5EaOclwFne2dyc+3xgOeEGrWeBuQ36UbKCbQeOAp5T2uwAHgeWAjeljsus7XKJWkRBLlGLKEiQRRQkyCIKEmQRBQmyiIIEWURBgiyiIEEWUfgfKHtZ4jvdwXoAAAAASUVORK5CYII=" alt="profit" style="max-width:100%;height:auto" /></div><div><img src="data:image/png;base64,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" alt="target_profit" style="max-width:100%;height:auto" /></div></div><div class="dist-row" style="--n:6"><div><img src="data:image/png;base64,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" alt="row_id" style="max-width:100%;height:auto" /></div><div><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKMAAACJCAYAAABAW4jQAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90bGliIHZlcnNpb24zLjEwLjAsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvlHJYcgAAAAlwSFlzAAAJOgAACToB8GSSSgAACKVJREFUeJzt3X2sHFUdxvHvAhWuVN7SiIS2p4S26gEERYjKgdxAEIsiQqIkaEshVSS+hEBVEqvWCNootMR/ihEMIVVQghJUmlIprRwIFCog8Qi21R5pLQXUFqGvxvWPmTXLel/b2bu/7T6fZNPsnJk55zf73Jk5s7m3tXq9jogFB3R6ACINCqOYoTCKGQqjmKEwihkHdXoA+xvnw6HAbcC5wFHA5cAU4PM5xQnlOtOBS4Gbc4pbOzNSexTG6l0FXADMAjYB64GDgV82rTMd+AZwO7B1bIdnl8I4As6HvpzijhGu/g7g+ZziPS3LN1Y8rP1OrdceejsfbgdOBK4HFlBcQp8EPpNTTOU6deBaYDLwSWBbTnGq82ECcBPwEaAPWA3MzSk+WW63AXDN/eUUa86H+ZSXaedDP/BQy7ByTnFKxaV2nV6dwDhgIfAtinu3w4FlzodDmtb5EnAMMBP4YrnsXuA8YC5wCcXxe8j5MLVsvwi4H3gOeH/5avW7cnuAi8t1LqqiqG7Xq5fpCcCFOcVHAZwPayju7WYDt5TrbM4pXtLYwPnwIeAMoD+nuKpctgLYQBHcK3OKTzkfXgaOzik+NlDHOcVXnQ/Pl2+fyiluqLi2rtWrZ8aXGkEEyClmYA1wetM697dsc3q53aqm7V4HfgWENo61Z/RsGAdZdkzT+y0t7ccMst0Wikc4so96NYxvHWTZ5qb3rTO7zYNsdzTwj4rG1dN6NozOhw803jgfJgPvoZgdD+bxcruzmrZ7M/BhII6y/93lv4cMuVaP6dUJzCvAEufDPGAH8E2KS/Dtg22QU1zmfHgU+Knz4Trg7xSz4j7ge6PsvzGBudL5cBewPaf47Cj3sd/p1TNjpgjSfOAu4F/AeTnFncNs9zFgOXAzcDdQA87OKa4bVefFhGkuxaOdR3jjtzM9q2cfeucU39vpscgb9eqZUQxSGMWMnrtMi106M4oZowrjC1u2LWzXQERGe2ac2JZRiKDLtBiiMIoZCqOYoTCKGQqjmKEwihkKo5ihMIoZCqOYoTCKGQqjmKEwihkKo5ihMIoZCqOYoTCKGfvNL/FPPfnsp2u12rFj2ed9d996JMBHPz7nn2PZb6t6vb5p3TMrTunkGKqw34SxVqsd23/ujAlj2Wdf36EAjHW/rVYuX9rJ7iujy7SYoTCKGQqjmKEwihkKo5ihMIoZCqOYoTCKGQqjmKEwihkKo5hRSRidD49UsR/pDu36vKs6Mx5Z0X6kO7Tl89ZlWsxQGMUMhVHMUBjFDIVRzFAYxQyFUcxQGMUMhVHMUBjFDIVRzFAYxYyq/qLEFOdDqmhfe6VWqx3Ryf47ac+e3UeM8fGf0o6dVhXGDTlFX9G+9sq0U855GejonxnplHHj3rR17dMPjtnxb1fwdZkWMxRGMUNhFDMURjFDYRQzFEYxQ2EUMxRGMUNhFDMURjFDYRQzqgpjR/8fFBlzbfm8KwljTvGMKvYj3aFdn7cu02KGwihmKIxihsIoZiiMYobCKGYojGKGwihmKIxihsIoZiiMYkZVv8TfcfV6fdPK5UvHtM+x7m8w9Xp9U6fHUIX9JozrnllxSqfHIPtGl2kxQ2EUMxRGMUNhFDMURjFDYRQzFEYxQ2EUMxRGMUNhFDMURjFDYRQzFEYxQ2EUMxRGMUNhFDNq9Xp9xCu/sGXbGmD9/y3fuGnipInHbqxyYN2iV2sfou6Nk44+/Jq92mm9Xt/n1+R3nvGzKvbTja9erb0ddesyLWZUFca7K9pPN+rV2iuve1T3jCLtpMu0mKEwihnD/t6082El8D7g3+Wih3OKM8q264BrgQOBW4Gv5BTrZdtpwG3AVOAJYFZOMVddQFWcD1cBnwZOAm7IKc5vapsNXA8cBtwDXJlT3F22HQ/cAbwbeA64PKf4TNl2ALAQmA3sAhbkFBeNTUUjN1jtzod+YAWwvWn1GTnFh8v2Smsf6ZlxTk5xfPlqBPF84HMUQfXADOCKsu1g4OfA94GjgAgsGWFfnbIZmE8Rtv9xPpwELAIuAiaVr681rXIn8BuKOn8I/ML50Pgh/yzQD0wHAjDX+XBO2yrYewPWXvpz02c/vhHEUqW178tleibwg5zi+pzii8BNwKyyrR/YlVO8Nae4E7gBONX5cNw+9NdWOcV7c4r3AVtbmi4F7skpPpFT3EZxhpwF4Hx4O8UP4rdzijtziospjumZ5bYzgRtzii/lFNdSfGCzMGaI2gfVjtpHGsZFzoeXnQ/LnQ/vKpd54PdN6zwLnDBQW05xO8U3NyfQfQaqc7LzYXzZ9qec4q6W9gGPQ0tbt5jkfHjJ+bDW+fB158OB5fLKax9JGL8MHAdMBpYDS50PbwHGA682rfdquYwB2lrbu8lAdTaWD1fnUMeoGzwHnAy8DbgQ+ARwddlWee3DTmByiqub3n7X+XAFxX3iaxQ39A2HlcsYoK21vZsMVGdj+XB1DnWMzCtvv14s3ybnw/XAFyhuySqvfW/uGf8D1IBEMftqOBH4Q2PgzW3Ohz7g+Kb2bjJQnX/NKb5Wtk0rJ2zN7QMeh5a2btT47KENtQ95ZnQ+HAGcBvwWqFPMno8CHgfGAYudD3cCrwPXUMyeAVYCfeVZ9MfAV4E1OcW/DNVfJ5WzwIMoHlMd5Hw4BNgD/ARY5Xy4BVhHUcsdADnF550PfwSucz4sAC6jOE6NGecSilnkA8DhFI9PLhu7qkZmiNrPBNbnFF9wPkwD5lEcj7bUPtyZcRzwHeAVitP1BcD5OcVtOcVfA4uB1RT3FsuAH5UD3UXxKORqihnaWcCnhj0qnTUP2AHMoQjcDmBmTvFZih+0+4CNwN8oZtQNlwIfpKjzKuDinGLjmexiYBWwFngUWJhTfLDtlYzegLUDpwKPOR9eBx4A7gVubNqu0tr13bSYoa8DxQyFUcxQGMUMhVHMUBjFDIVRzFAYxQyFUcz4L4/SiEjgeml8AAAAAElFTkSuQmCC" alt="profit" style="max-width:100%;height:auto" /></div><div><img src="data:image/png;base64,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" alt="target_profit" style="max-width:100%;height:auto" /></div></div>
-<h3>Profile · Actual vs Target</h3>
+<strong>Missing values</strong> were detected in: <code>profit</code>, <code>target_profit</code>. <strong>No outliers</strong> found. <strong>Date format</strong> was confirmed consistent for the entire dataset.</p>
+<p><code>Core profile</code> boils down field information by class:</p>
+<ul>
+<li>
+<p>For <strong>numerical</strong> fields (<code>row_id</code>, <code>profit</code>, <code>target_profit</code>, <code>date</code>), it informs on central tendency and dispersion via core distribution
+(min/max: q0/100, median: q50, interquartile ends: q25/75), average, and—for <strong>non-date fields</strong>—outliers range and count,
+plus, in the Data Profiling v3+, a robust coefficient of variation <a href="#ref-3">[1]</a>.</p>
+</li>
+<li>
+<p>For <strong>low-cardinality</strong> fields (<code>product</code>)—with up to 10 categories—
+it breaks down the values count for each category, shedding light onto consistency, distribution, and balance.</p>
+</li>
+<li>
+<p>For <strong>high-cardinality</strong> fields (<code>state</code>), the <code>Core profile</code> is given by uniqueness,
+as a measure of distinctiveness across entities and of identifier integrity.
+Primary identifiers (IDs) are expected to be 100% unique. Business identifiers may tolerate a limited % of reuse, e.g.,
+phone number. There are also high-cardinality fields for which uniqueness is expected to be lower, like state.</p>
+</li>
+</ul>
+<p>The <code>Core profile</code> supports anomaly detection such as out-of-bound values or invalid ages or dates.<br />
+Numerical field distributions (in v3+) complement this.</p>
+<br>
+<div class="dist-row" style="--n:6"><div><img src="data:image/png;base64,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" alt="row_id" style="max-width:100%;height:auto" /></div><div><img src="data:image/png;base64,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" alt="profit" style="max-width:100%;height:auto" /></div><div><img src="data:image/png;base64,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" alt="target_profit" style="max-width:100%;height:auto" /></div></div>
+<hr style="border: none; height: 1px; background-color: rgba(150, 150, 150, 0.2); margin: 20px 0;" />
+<h3> Profile · Actual vs Target</h3>
 <p><code>profile_actual_vs_target</code></p>
 <div style="container-type:inline-size; overflow:auto; max-width:100%; max-height:360px; border:1px solid #CBD5E1; border-radius:8px; box-shadow:0 1px 3px rgba(15,23,42,.10); background:#F8FAFC;"><style type="text/css">
-#T_2fa00  {
+#T_42676  {
   border-collapse: separate;
   border-spacing: 0;
   width: 100%;
@@ -1900,14 +210,14 @@
   font-size: clamp(10px, 2.4cqw, 13px);
   min-width: 44rem;
 }
-#T_2fa00 caption {
+#T_42676 caption {
   caption-side: top;
   text-align: left;
   padding: 0 0 .6em;
   color: #475569;
   font-weight: 600;
 }
-#T_2fa00 thead th {
+#T_42676 thead th {
   background-color: #EEF2F7;
   color: #475569;
   position: sticky;
@@ -1923,7 +233,7 @@
   overflow-wrap: break-word;
   white-space: normal;
 }
-#T_2fa00 tbody td {
+#T_42676 tbody td {
   background-color: #F8FAFC;
   color: #1E293B;
   padding: .6em .9em;
@@ -1932,7 +242,7 @@
   overflow-wrap: break-word;
   white-space: normal;
 }
-#T_2fa00 tbody th {
+#T_42676 tbody th {
   background-color: #F8FAFC;
   color: #1E293B;
   padding: .6em .9em;
@@ -1941,81 +251,91 @@
   overflow-wrap: break-word;
   white-space: normal;
 }
-#T_2fa00 tbody tr:nth-child(even) td {
+#T_42676 tbody tr:nth-child(even) td {
   background-color: #F1F5F9;
 }
-#T_2fa00 tbody tr:nth-child(even) th {
+#T_42676 tbody tr:nth-child(even) th {
   background-color: #F1F5F9;
 }
-#T_2fa00 tbody tr:hover td {
+#T_42676 tbody tr:hover td {
   background-color: #E2E8F0;
 }
-#T_2fa00 tbody tr:hover th {
+#T_42676 tbody tr:hover th {
   background-color: #E2E8F0;
 }
-#T_2fa00 tbody td:first-child {
+#T_42676 tbody td:first-child {
   position: sticky;
   left: 0;
   z-index: 1;
   max-width: 11rem;
   box-shadow: 1px 0 0 #E2E8F0;
 }
-#T_2fa00 thead th:first-child {
+#T_42676 thead th:first-child {
   left: 0;
   z-index: 4;
 }
-#T_2fa00 thead th:nth-child(3) {
+#T_42676 thead th:nth-child(4) {
   text-align: right;
 }
-#T_2fa00 tbody td:nth-child(3) {
+#T_42676 tbody td:nth-child(4) {
   text-align: right;
 }
-#T_2fa00 thead th:nth-child(4) {
+#T_42676 thead th:nth-child(3) {
   text-align: right;
 }
-#T_2fa00 tbody td:nth-child(4) {
+#T_42676 tbody td:nth-child(3) {
   text-align: right;
 }
-#T_2fa00 thead th:nth-child(2) {
+#T_42676 thead th:nth-child(2) {
   text-align: right;
 }
-#T_2fa00 tbody td:nth-child(2) {
+#T_42676 tbody td:nth-child(2) {
   text-align: right;
 }
-#T_2fa00 tbody td:nth-child(2) {
+#T_42676 tbody td:nth-child(2) {
   white-space: nowrap;
   overflow-wrap: normal;
 }
 </style>
-<table id="T_2fa00">
+<table id="T_42676">
   <thead>
     <tr>
-      <th id="T_2fa00_level0_col0" class="col_heading level0 col0" >Column</th>
-      <th id="T_2fa00_level0_col1" class="col_heading level0 col1" >Core profile</th>
-      <th id="T_2fa00_level0_col2" class="col_heading level0 col2" >nNulls</th>
-      <th id="T_2fa00_level0_col3" class="col_heading level0 col3" >Null</th>
-      <th id="T_2fa00_level0_col4" class="col_heading level0 col4" >Subclass</th>
-      <th id="T_2fa00_level0_col5" class="col_heading level0 col5" >Class</th>
-      <th id="T_2fa00_level0_col6" class="col_heading level0 col6" >dType</th>
+      <th id="T_42676_level0_col0" class="col_heading level0 col0" >Column</th>
+      <th id="T_42676_level0_col1" class="col_heading level0 col1" >Core profile</th>
+      <th id="T_42676_level0_col2" class="col_heading level0 col2" >nNulls</th>
+      <th id="T_42676_level0_col3" class="col_heading level0 col3" >Null</th>
+      <th id="T_42676_level0_col4" class="col_heading level0 col4" >Subclass</th>
+      <th id="T_42676_level0_col5" class="col_heading level0 col5" >Class</th>
+      <th id="T_42676_level0_col6" class="col_heading level0 col6" >dType</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_2fa00_row0_col0" class="data row0 col0" >actual_vs_target</td>
-      <td id="T_2fa00_row0_col1" class="data row0 col1" >[rcv]-[out]-[mean]-[q0-25-50-75-100]⸺[[2253%], [none], [6.93], [-944.0, -259.25, 18.0, 281.5, 966.0]]</td>
-      <td id="T_2fa00_row0_col2" class="data row0 col2" >748</td>
-      <td id="T_2fa00_row0_col3" class="data row0 col3" >1.2%</td>
-      <td id="T_2fa00_row0_col4" class="data row0 col4" >float</td>
-      <td id="T_2fa00_row0_col5" class="data row0 col5" >num</td>
-      <td id="T_2fa00_row0_col6" class="data row0 col6" >float64</td>
+      <td id="T_42676_row0_col0" class="data row0 col0" >actual_vs_target</td>
+      <td id="T_42676_row0_col1" class="data row0 col1" >[rcv]-[out]-[mean]-[q0-25-50-75-100]⸺[[2,253%], [none], [6.93], [-944.00, -259.25, 18.00, 281.50, 966.00]]</td>
+      <td id="T_42676_row0_col2" class="data row0 col2" >748</td>
+      <td id="T_42676_row0_col3" class="data row0 col3" >1.2%</td>
+      <td id="T_42676_row0_col4" class="data row0 col4" >float</td>
+      <td id="T_42676_row0_col5" class="data row0 col5" >num</td>
+      <td id="T_42676_row0_col6" class="data row0 col6" >float64</td>
     </tr>
   </tbody>
 </table>
 </div>
-<p class="legend"><b>Legend</b> · <b>RCV</b>: robust coefficient of variation <a href="#ref-3">[1]</a> · <b>Null</b>: null percentage · <b>nNulls</b>: non-null count · <b>num</b>: numerical · <b>cat</b>: categorical · <b>dtype</b>: data type</p>
+<p class="legend"><b>Legend</b> · <b>RCV</b>: robust coefficient of variation <a href="#ref-3">[1]</a> · <b>nNulls</b>: non-null count · <b>Null</b>: null percentage · <b>num</b>: numerical · <b>cat</b>: categorical · <b>dtype</b>: data type</p>
 <br>
 <p>The Data Profiling reviewed <strong>748 customer records</strong> on completeness and quality.
 <strong>No missing values</strong> found across any of the fields. <strong>No outliers</strong> found. <strong>Date format</strong> was confirmed consistent for the entire dataset.</p>
-<div class="dist-row" style="--n:6"><div><img src="data:image/png;base64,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" alt="actual_vs_target" style="max-width:100%;height:auto" /></div></div><div class="dist-row" style="--n:6"><div><img src="data:image/png;base64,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" alt="actual_vs_target" style="max-width:100%;height:auto" /></div></div>
+<div class="dist-row" style="--n:6"><div><img src="data:image/png;base64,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" alt="actual_vs_target" style="max-width:100%;height:auto" /></div></div>
+<hr style="border: none; height: 1px; background-color: rgba(150, 150, 150, 0.2); margin: 20px 0;" />
+<h3>Observational Insights</h3>
+<br>
+<p>The Core Profile for actual vs target shows:</p>
+<ul>
+<li>A positive performance, with median <code>+$18.00</code> and mean <code>+$6.93</code></li>
+<li>A close-to-normal distribution, slightly left-skewed (mean &lt; median)</li>
+<li>Considerable variability, with a robust coefficient of variation (RCV) of 2,253%</li>
+</ul>
+<hr>
 </div>
 </div>

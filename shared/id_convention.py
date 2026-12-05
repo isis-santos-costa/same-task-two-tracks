@@ -1,7 +1,9 @@
 # id_convention.py ---------------------------------------------------------------------------------------------
 
-def make_task_id(track, program, kind, module, task):
-    return f'{track}_{PROGRAMS[program].code}_{kind[0]}_{module}_{task}'.lower()   # a_cr_t_1_1 · b_dk_j_1_1
+import re
+
+def make_task_id(track, program_code, kind, module, task):
+    return f'{track}_{program_code}_{kind[0]}_{module}_{task}'.lower()   # a_cr_t_1_1 · b_dk_j_1_1
 
 
 def make_snippet_id(task_id, action):
@@ -19,8 +21,3 @@ def parse_action(action: str) -> tuple[str, str]:
         return '', ''
     name, _, note = action.partition(' (')
     return name.strip(), note.rstrip(')').strip()
-
-
-def get_prog_acr(program: str) -> str:
-    assert program in PROGRAMS, f'Not in the PROGRAMS registry: {program!r}. Expected: {list(PROGRAMS)}'
-    return PROGRAMS[program].code

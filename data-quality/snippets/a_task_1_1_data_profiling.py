@@ -8,44 +8,21 @@
 
 # config --------------------------------------------------------------------------------------------------
 
-action = 'Data Profiling'
-is_first_action = True
-show_title = False
-
-track, kind, module, task = 'A', 'task', 1, 1
-task_id, task_title, path_out = get_cell_meta(track, kind, module, task, PATH_OUT_REPORTS, show_title)
+spec = CellSpec('A', 'Coursera', 'task', 1, 1, action='Data Profiling', table_label='customer_data_profile')
+meta = get_cell_meta(PATH_OUT_REPORTS, spec)
 
 
-# Data Profiling ------------------------------------------------------------------------------------------
+# load ----------------------------------------------------------------------------------------------------
+
+df = load_input(PATH_IN_FILES, spec)
+
+
+# main ----------------------------------------------------------------------------------------------------
 
 profile = use('get_data_profile', 1)(df)
 
 
 # report --------------------------------------------------------------------------------------------------
 
-# build ...................................................................................................
-profile_styled = style_table(
-    profile.table, 
-    track,
-    min_width='44rem', 
-    max_height='360px',
-    sticky_first_col=True,
-    right_cols=('Mean', 'Median', 'Min', 'Max'),
-)
-
-sections = [
-      f'<div class="t-{track.lower()}">'
-    , f"\n### {action}"
-    , "`customer_data_profile`"
-    , profile_styled
-    , profile.legend
-    , profile.see_also
-    , profile.report
-    , profile.report_help
-    , '</div>'
-]
-
-report_text = "\n\n".join(sections)
-
-# display, save, and (if flag in ON) read from file .........................................................
-finish_cell(task_id, task_title, action, report_text, track, is_first_action, path_out, DEV.render_md)
+report_text = build_report_text(spec, act_res=profile, right_cols=('Mean', 'Median', 'Min', 'Max'))
+finish_cell(spec, meta, report_text)

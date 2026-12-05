@@ -45,7 +45,7 @@ def _pills(anchor):
         f'<a class="pill t-{k}" href="#{anchor(k)}">{k.upper()}</a>' for k in TRACKS) + '</span>'
 
 
-def render_toc(tasks, kinds, modules, tools):
+def render_toc(programs, kinds, modules, tasks, tools):
     tracks = ''.join(
         f'<a class="track t-{k}" href="#{k}"><b>Track {k.upper()}</b><span>{escape(v)}</span>'
         f'<em>{escape(tools[k])}</em></a>' for k, v in TRACKS.items())
@@ -55,7 +55,7 @@ def render_toc(tasks, kinds, modules, tools):
         rows.append(f'<div class="row mod"><span class="txt">{module} · {escape(modules[(program, module)])}'
                     f'<br><small class="prog">{escape(program)}</small></span>{pills}</div>')
         for _, kind, _, task, title in m_rows:
-            pills = _pills(lambda k: make_task_id(k, program, kind, module, task))
+            pills = _pills(lambda k: make_task_id(k, programs[program].code, kind, module, task))
             rows.append(f'<div class="row"><span class="kind">{kinds[kind]} {task}</span>'
                         f'<span class="txt">{escape(title)}</span>{pills}</div>')
     return f'{TOC_CSS}<div class="toc">{"".join(rows)}</div><br><hr>'
@@ -144,11 +144,11 @@ def render_comparison(comparison, kinds, titles, modules, programs, cfg, widths)
         p = programs[program]
         parts.append(f'<p class="cmp-prog"><a href="{escape(p.url)}">{escape(p.title)}</a></p>')
         parts.append(f'<p class="cmp-tip">{escape(FIT_TIP)}</p>')
-        parts.append(_comparison_table(list(p_rows), kinds, titles, modules, cfg, widths))
+        parts.append(_comparison_table(programs, list(p_rows), kinds, titles, modules, cfg, widths))
     return ''.join(parts) + '<br><hr>'
 
 
-def _comparison_table(rows, kinds, titles, modules, cfg, widths):
+def _comparison_table(programs, rows, kinds, titles, modules, cfg, widths):
     cols = ''.join(f'<col style="width:{w}%">' for w in widths.values())
     head = ('<thead><tr><th class="ix">Task</th><th class="ix">Action</th>'
             '<th class="t-a">Track A · First principles</th><th class="t-b">Track B · Off the shelf</th></tr></thead>')
@@ -164,11 +164,11 @@ def _comparison_table(rows, kinds, titles, modules, cfg, widths):
 
         cells = []
         if i in by_task:
-            jump = ' · '.join(f'<a href="#{make_task_id(t, program, kind, module, task)}">Track {t.upper()}</a>' for t in TRACKS)
+            jump = ' · '.join(f'<a href="#{make_task_id(t, programs[program].code, kind, module, task)}">Track {t.upper()}</a>' for t in TRACKS)
             cells.append(f'<th class="ix" scope="rowgroup" rowspan="{by_task[i]}"><strong>{kinds[kind]} {module}.{task}</strong><br>'
                          f'{escape(titles[(program, kind, module, task)])}<br><small>{jump}</small></th>')
-        sid_a = make_snippet_id(make_task_id('a', program, kind, module, task), action)
-        sid_b = make_snippet_id(make_task_id('b', program, kind, module, task), action)
+        sid_a = make_snippet_id(make_task_id('a', programs[program].code, kind, module, task), action)
+        sid_b = make_snippet_id(make_task_id('b', programs[program].code, kind, module, task), action)
         name, note = parse_action(action)
         action_html = escape(name) + (f'<br><small class="dim">{escape(note)}</small>' if note else '')
         cells += [f'<th class="ix" scope="row">{action_html}</th>',
