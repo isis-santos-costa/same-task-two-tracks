@@ -77,6 +77,8 @@ class ProgramSpec:
     title : str
     url   : str
 
+RECORDED_TRACKS = ('a',)
+
 DQ = 'Data Quality'
 CR_LINK  = 'https://www.coursera.org/specializations/data-quality-analyst-validation-debugging-and-monitoring'
 DK_LINK = 'https://datakitchen.io/certifications/data-observability-and-data-quality-testing/'
