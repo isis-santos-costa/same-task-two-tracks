@@ -25,14 +25,15 @@ import numpy             as np
 import matplotlib.pyplot as plt
 
 # --- libraries • display ---
-from rich.markdown    import Markdown
-from IPython.display  import FileLink
-from IPython.display  import display_markdown
-from pandas.api.types import CategoricalDtype
-from pandas.api.types import is_numeric_dtype as is_num
-from pandas.api.types import is_integer_dtype as is_int
-from pandas.api.types import is_float_dtype   as is_float
-from pandas.api.types import is_bool_dtype    as is_bool
+from rich.markdown     import Markdown
+from IPython.display   import FileLink
+from IPython.display   import display_markdown
+from matplotlib.ticker import FuncFormatter
+from pandas.api.types  import CategoricalDtype
+from pandas.api.types  import is_numeric_dtype as is_num
+from pandas.api.types  import is_integer_dtype as is_int
+from pandas.api.types  import is_float_dtype   as is_float
+from pandas.api.types  import is_bool_dtype    as is_bool
 
 # authored functions versioning ...........................................................................
 
@@ -201,9 +202,10 @@ def style_table(
             f'border:1px solid {outer}; border-radius:8px; box-shadow:{shadow}; background:{bg};">{html}</div>')
 
 
-def fig_to_img_html(fig, alt, dpi=None, transparent=True, width=None):
+def fig_to_img_html(fig, alt, dpi=None, transparent=True, width=None, fill=False, tight=False):
     buf = io.BytesIO()
-    fig.savefig(buf, format='png', transparent=transparent, dpi=dpi or DEV.chart_dpi, bbox_inches='tight',
+    fig.savefig(buf, format='png', transparent=transparent, dpi=dpi or DEV.chart_dpi, 
+                bbox_inches='tight' if tight else None,
                 facecolor='none' if transparent else fig.get_facecolor())
     plt.close(fig)
     img = base64.b64encode(buf.getvalue()).decode('utf-8')
@@ -412,7 +414,7 @@ def get_cell_meta(path_out_reports, spec: CellSpec, show_title=False):
     assert spec.action == NO_ACTION or spec.action in ACTIONS[spec.task_key], (
         f'{spec.action!r} is not registered for {spec.program} {spec.kind} {spec.module}.{spec.task}'
     )
-    tid   = make_task_id(spec.track, spec.program, spec.kind, spec.module, spec.task)
+    tid   = make_task_id(spec.track, PROGRAMS[spec.program].code, spec.kind, spec.module, spec.task)
     title = f'<h3>{KINDS[spec.kind]} {spec.module}.{spec.task}: {TASK_TITLES[spec.task_key]}</h3>' if show_title else ''
     return CellMeta(tid, title, path_out_reports.get(tid))
 
@@ -892,8 +894,16 @@ def get_field_class_v1(df_col):
     
 def get_distributions_html(df, track, show_box_plot=False, max_per_row=6):
     """Histogram per numerical field, plus box plots below them if show_box_plot."""
-    t    = THEMES[track.lower()]
+    
+    t = THEMES[track.lower()]
+    title_color = t['muted_fg']
     cols = [c for c, s in df.items() if is_num(s) and not pd.api.types.is_bool_dtype(s)]
+
+    def _compact(x, _):
+        a = abs(x)
+        if a >= 1e6: return f'{x/1e6:g}M'
+        if a >= 1e3: return f'{x/1e3:g}k'
+        return f'{x:g}'
 
     def draw_hist(ax, data):
         ax.hist(data, bins=20, color=t['rule'], edgecolor=t['body_bg'])
@@ -907,8 +917,6 @@ def get_distributions_html(df, track, show_box_plot=False, max_per_row=6):
                                    markeredgecolor=t['body_fg'], markersize=4))
         ax.set_yticks([])
 
-    title_color = t['muted_fg']
-
     def make_img(col):
         data = df[col].dropna()
         rows = 2 if show_box_plot else 1
@@ -918,7 +926,9 @@ def get_distributions_html(df, track, show_box_plot=False, max_per_row=6):
         draw_hist(axes[0], data)
         if show_box_plot:
             draw_box(axes[1], data)
-        axes[0].set_title(col, fontsize=18, color=title_color)
+        axes[ 0].set_title(col, fontsize=18, color=title_color)
+        axes[-1].xaxis.set_major_formatter(FuncFormatter(_compact))
+        axes[ 0].yaxis.set_major_formatter(FuncFormatter(_compact))
         for ax in axes:
             ax.tick_params(colors=title_color, labelsize=14)
             ax.spines[['top', 'right']].set_visible(False)
