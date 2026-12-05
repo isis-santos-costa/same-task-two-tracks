@@ -13,35 +13,41 @@
 
 # config --------------------------------------------------------------------------------------------------
 
-action = 'None'
-is_first_action = True
-show_title = True
+_act     = 'Data Profiling'
+_s_label = 'Profile · Raw'
+_t_label = 'profile_raw'
 
-track, kind, module, task = 'A', 'job_task', 1, 1
-task_id, task_title, path_out = get_cell_meta(track, kind, module, task, PATH_OUT_REPORTS, show_title)
-
-
-# profile • raw -------------------------------------------------------------------------------------------
-
-profile_raw = use('get_data_profile', 3)(raw_inventory_df, track)
+spec = CellSpec('A', 'Coursera', 'job_task', 1, 1, action=_act, section_label=_s_label, table_label=_t_label)
+meta = get_cell_meta(PATH_OUT_REPORTS, spec)
 
 
-# processed • dates, negative price, profile --------------------------------------------------------------
+# load ----------------------------------------------------------------------------------------------------
 
-processed_inventory_df = get_iso_date(raw_inventory_df.copy(), 'date_added')
-processed_inventory_df = processed_inventory_df.loc[~(processed_inventory_df['price'] < 0), :]
-profile_processed      = use('get_data_profile', 3)(processed_inventory_df, track)
+df = load_input(PATH_IN_FILES, spec, suffix='inv')
 
 
-# price mean ----------------------------------------------------------------------------------------------
+# main ----------------------------------------------------------------------------------------------------
 
-raw_s  =       raw_inventory_df['stock_quantity']
-proc_s = processed_inventory_df['stock_quantity']
+# --- profile • raw ---
+
+profile_raw = use('get_data_profile', 3)(df, spec.track)
+
+
+# --- processed: dates, negative price, profile ---
+
+processed_df      = df.query('price >= 0').pipe(get_iso_date, 'date_added')
+profile_processed = use('get_data_profile', 3)(processed_df, spec.track)
+
+
+# --- price mean ---
+
+raw_s  =           df['stock_quantity']
+proc_s = processed_df['stock_quantity']
 
 (
-    stock_quantity_mean_raw, 
-    stock_quantity_mean_processed, 
-    stock_quantity_mean_pct_diff
+    avg_stock_cnt_raw, 
+    avg_stock_cnt_processed, 
+    avg_stock_cnt_pct_diff
 ) = get_metric_shift(raw_s, proc_s, lambda s: s.mean())
 
 
@@ -61,10 +67,10 @@ The profile for the raw table reveals some data quality issues:
 The repeated ID happens for the entity with negative price. 
 Processed data standardizes date as ISO and removes this entity.
 
-This is how the processing reviews values for the `stock_quantity`:
-* Raw:          {stock_quantity_mean_raw       :,.2f}  
-* Processed:    {stock_quantity_mean_processed :,.2f}  
-* % Difference: {stock_quantity_mean_pct_diff  :+,.0%}  
+This is how the average `stock_quantity` changes due to that entity deletion:
+* Raw:          {avg_stock_cnt_raw       :,.2f}  
+* Processed:    {avg_stock_cnt_processed :,.2f}  
+* % Difference: {avg_stock_cnt_pct_diff  :+,.0%}  
 
 The date fix ensures correct sorting and aggregation.
 Eliminating duplicate items is important for all metrics.
@@ -75,19 +81,8 @@ Eliminating duplicate items is important for all metrics.
 
 # report --------------------------------------------------------------------------------------------------
 
-# build ...................................................................................................
+_title    = '### Profile · Processed (negative price removed)'
+_insights = '\n\n'.join((_title, '`profile_processed`', *profile_processed.sections(), observational_insights))
 
-profile_raw_sections       = ["### Profile · Raw" , "`profile_raw`"] + profile_raw.sections(show_help=True)
-profile_processed_sections = ["### Profile · Processed", "`profile_processed`"] + profile_processed.sections()
-
-sections = [
-      f'<div class="t-{track.lower()}">'
-    , *profile_raw_sections
-    , observational_insights
-    , *profile_processed_sections
-]
-
-report_text = "\n\n".join(sections)
-
-# display, save, and (if flag in ON) read from file .........................................................
-finish_cell(task_id, task_title, action, report_text, track, is_first_action, path_out, DEV.render_md)
+report_text = build_report_text(spec, act_res=profile_raw, insights=_insights)
+finish_cell(spec, meta, report_text)

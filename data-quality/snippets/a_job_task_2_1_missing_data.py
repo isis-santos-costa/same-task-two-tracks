@@ -7,27 +7,25 @@
 
 # config --------------------------------------------------------------------------------------------------
 
-action = 'None'
-is_first_action = False
-show_title = False
-
-track, kind, module, task = 'A', 'job_task', 2, 1
-task_id, task_title, path_out = get_cell_meta(track, kind, module, task, PATH_OUT_REPORTS, show_title)
+target_col = 'Gender'
+spec = CellSpec('A', 'Coursera', 'job_task', 2, 1, action='Missing Data', table_label=f'missing_rates_{target_col.lower()}')
+meta = get_cell_meta(PATH_OUT_REPORTS, spec)
 
 
 # load ----------------------------------------------------------------------------------------------------
 
-df = pd.read_csv(PATH_IN_FILES['jt_2_1_missing_data'])
+df = load_input(PATH_IN_FILES, spec)
 
 
-# missing data --------------------------------------------------------------------------------------------
+# main ----------------------------------------------------------------------------------------------------
 
-target_col = 'Gender'
+# --- missing data ---
+
 rate_by_col_group, overall_missingness = get_missing_rates(df, target_col)
 
-# observational insights ..................................................................................
+# --- observational insights ---
 
-t = THEMES[track.lower()]
+t = THEMES[spec.track.lower()]
 observational_insights = f"""
 <br>
 
@@ -41,6 +39,9 @@ People buying at Smith Group seem to be more than glad to tell their gender.
 </span>
     """
 
-# display -------------------------------------------------------------------------------------------------
 
-render_missing_rates(target_col, rate_by_col_group, overall_missingness, observational_insights, track)
+# report --------------------------------------------------------------------------------------------------
+
+rendered = build_missing_rates(target_col, rate_by_col_group, overall_missingness, observational_insights, spec.track)
+report_text = build_report_text(spec, artifact=rendered)
+finish_cell(spec, meta, report_text)
