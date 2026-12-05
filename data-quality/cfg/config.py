@@ -2,7 +2,6 @@
 
 # --- libraries: authored ---
 from identity import TRACKS
-from id_convention import get_prog_acr
 
 # --- libraries: standard ---
 import warnings
@@ -151,7 +150,7 @@ TASKS = [
     for task, title, _     in tasks
 ]
 
-TASK_IDS = [f'{get_prog_acr(p)}_{k[0]}_{m}_{t}' for p, k, m, t, _ in TASKS]
+TASK_IDS = [f'{PROGRAMS[p].code}_{k[0]}_{m}_{t}' for p, k, m, t, _ in TASKS]
 
 ACTIONS = {
     (prog, kind, mod, task): actions
@@ -214,7 +213,7 @@ class CellSpec:
 
     @property
     def default_file_id(self) -> str:
-        return f'{get_prog_acr(self.program)}_{self.kind[0]}_{self.module}_{self.task}'
+        return f'{PROGRAMS[self.program].code}_{self.kind[0]}_{self.module}_{self.task}'
 
     def file_id(self, suffix: str = '') -> str:
         return f'{self.default_file_id}_{suffix}' if suffix else self.default_file_id    
