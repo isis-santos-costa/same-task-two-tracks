@@ -1,32 +1,26 @@
 # helpers.py ----------------------------------------------------------------------------------------------
 
-# --- libraries • authored ---
-from identity      import *
-from config        import *
-from id_convention import *
-
 # --- libraries • standard ---
-import io
-import os
-import re
-import math
 import base64
 import inspect
-import zipfile
+import io
+import math
+import os
+import re
 import subprocess
 import warnings
-from typing       import NamedTuple
-from rich.console import Console
-from pathlib      import Path
+import zipfile
 from html         import escape
+from pathlib      import Path
+from rich.console import Console
+from typing       import NamedTuple
 
 # --- libraries • third-party ---
-import pandas            as pd
-import numpy             as np
 import matplotlib.pyplot as plt
+import numpy             as np
+import pandas            as pd
 
 # --- libraries • display ---
-from rich.markdown     import Markdown
 from IPython.display   import FileLink
 from IPython.display   import display_markdown
 from matplotlib.ticker import FuncFormatter
@@ -35,6 +29,12 @@ from pandas.api.types  import is_numeric_dtype as is_num
 from pandas.api.types  import is_integer_dtype as is_int
 from pandas.api.types  import is_float_dtype   as is_float
 from pandas.api.types  import is_bool_dtype    as is_bool
+from rich.markdown     import Markdown
+
+# --- libraries • authored ---
+from config        import *
+from id_convention import *
+from identity      import FONT, THEMES, TRACK_CSS
 
 # authored functions versioning ...........................................................................
 
@@ -583,9 +583,7 @@ def get_data_profile_v2(df):
         p['null_pct']      .append(f"{(1 - non_null_cnt / len(df)):.1%}")
         p['field_subclass'].append(use('get_field_subclass', 1)(df[c]))
         p['field_class']   .append(use('get_field_class'   , 1)(df[c]))
-        p['data_type']     .append(str(df[c].dtype))
-    
-    core_profile = []
+        p['data_type']     .append(str(df[c].dtype))    
    
     for col, f_class, f_subclass in zip(df.columns, p['field_class'], p['field_subclass']):
         
@@ -706,7 +704,6 @@ def get_data_profile_v3(df, track):
         p['field_class']   .append(use('get_field_class'   , 1)(df[c]))
         p['data_type']     .append(str(df[c].dtype))
     
-    core_profile = []
     date_fmt_warn_cols = []
    
     for col, f_class, f_subclass in zip(df.columns, p['field_class'], p['field_subclass']):
@@ -802,15 +799,6 @@ def get_data_profile_v3(df, track):
     profile_styled = style_profile_table(profile_df, track)
 
     profile_see_also = build_see_also('get_data_profile', 3, 'Data Profiling')
-
-    profile_core_sections = [
-          profile_styled
-        , profile_legend
-        , profile_see_also
-        , profile_report
-        , profile_report_help
-        , profile_distributions
-    ]
 
     return ProfileResult(
         table         = profile_df,
@@ -1292,7 +1280,6 @@ def reconcile_tables(source_df, target_df):
         tgt_indexed = target_df.set_index(key_col)
         tgt_aligned = tgt_indexed.reindex(src_indexed.index).reset_index()
         src_aligned = src_indexed.reset_index()
-        row_identifier = src_aligned[key_col]
     else:
         src_aligned = source_df.copy().reset_index(drop=True)
         tgt_aligned = target_df.copy().reset_index(drop=True)
@@ -1304,8 +1291,6 @@ def reconcile_tables(source_df, target_df):
                 columns=tgt_aligned.columns
             )
             tgt_aligned = pd.concat([tgt_aligned, padding], ignore_index=True)
-            
-        row_identifier = pd.Series([f'row #{i+1}' for i in range(len(src_aligned))])
     
     if is_key_unique:
         missing_keys = set(src_indexed.index) - set(tgt_indexed.index)
