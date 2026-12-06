@@ -1,17 +1,16 @@
 # views.py -----------------------------------------------------------------------------------------------------
 
-# --- libraries: authored ---
-from identity import *
-from id_convention import *
-
 # --- libraries: standard ---
-import re
 import ast
 import sys
-from operator  import itemgetter
-from itertools import groupby
 from html      import escape
+from itertools import groupby
+from operator  import itemgetter
 from pathlib   import Path
+
+# --- libraries: authored ---
+from id_convention import *
+from identity      import TRACKS, IX, TRACK_CSS
 
 # toc .....................................................................................................
 
@@ -51,11 +50,15 @@ def render_toc(programs, kinds, modules, tasks, tools):
         f'<em>{escape(tools[k])}</em></a>' for k, v in TRACKS.items())
     rows = ['<p class="hint">Click a pill to jump to that task.</p>', f'<div class="tracks">{tracks}</div>']
     for (program, module), m_rows in groupby(tasks, key=itemgetter(0, 2)):
-        pills = _pills(lambda k: f'{k}{module}')
+        pills = _pills(lambda k, mod=module: f'{k}{mod}')
         rows.append(f'<div class="row mod"><span class="txt">{module} · {escape(modules[(program, module)])}'
                     f'<br><small class="prog">{escape(program)}</small></span>{pills}</div>')
         for _, kind, _, task, title in m_rows:
-            pills = _pills(lambda k: make_task_id(k, programs[program].code, kind, module, task))
+            pills = _pills(
+                lambda k, prog=program, knd=kind, mod=module, tsk=task: make_task_id(
+                    k, programs[prog].code, knd, mod, tsk
+                )
+            )
             rows.append(f'<div class="row"><span class="kind">{kinds[kind]} {task}</span>'
                         f'<span class="txt">{escape(title)}</span>{pills}</div>')
     return f'{TOC_CSS}<div class="toc">{"".join(rows)}</div><br><hr>'
