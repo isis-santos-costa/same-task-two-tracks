@@ -1,20 +1,19 @@
 # config.py -----------------------------------------------------------------------------------------------
 
-# --- libraries: authored ---
-from identity import TRACKS
-
 # --- libraries: standard ---
+import pandas as pd
 import warnings
-import pandas      as pd
-from   enum        import Enum
-from   pathlib     import Path
 from   collections import Counter
 from   dataclasses import dataclass
+from   enum        import Enum
+
+# --- libraries: authored ---
+from identity import TRACKS
 
 # development flags .......................................................................................
 
 @dataclass
-class DevFlags:
+class _DevFlags:
     max_rows                : int  = 200
     chart_dpi               : int  = 150
     record_version          : bool = False
@@ -22,18 +21,13 @@ class DevFlags:
     export_zip              : bool = True
     render_md               : bool = False
 
-DEV = DevFlags()
+DEV = _DevFlags()
 
 # overall .................................................................................................
 
 LOW_CARDIN_THRESH = 10
 CORE_DISTRIBUTION = [0, 0.25, 0.5, 0.75, 1]
 STAT_ALIASES      = {'median': 'q50', 'min': 'q0', 'max': 'q100'}
-
-reports = {}
-
-PATH_SNIPPETS = Path('snippets')
-OUTPUT_EXT    = 'png'
 
 PROFILE_LEGEND = {
     'RCV': 'robust coefficient of variation <a href="#ref-3">[1]</a>',
@@ -59,33 +53,33 @@ LOADERS = {
 
 VERSION_NOTES = {   # function -> {version: (snippet id of the cell that showcases it, note)}
     'get_data_profile': {
-        1: ('a_task_1_1_data_profiling', 'baseline: dtype, mean, median, min, max, nulls, null %'),
-        2: ('a_task_1_2_data_profiling', 'with a « Core profile » tailored to column field type'),
-        3: ('a_job_task_1_1_data_profiling', 'with an extended « Core profile » monitoring outliers'),
+        1: ('a_cr_t_1_1_data_profiling', 'baseline: dtype, mean, median, min, max, nulls, null %'),
+        2: ('a_cr_t_1_2_data_profiling', 'with a « Core profile » tailored to column field type'),
+        3: ('a_cr_j_1_1_data_profiling', 'with an extended « Core profile » monitoring outliers'),
     },
     'get_dq_tests_result': {
-        1: ('a_task_1_1_data_quality_tests', 'baseline: result, affected rows, class, code'),
-        2: ('a_task_1_2_data_quality_tests', 'with details and relevance for each rule'),
+        1: ('a_cr_t_1_1_data_quality_tests', 'baseline: result, affected rows, class, code'),
+        2: ('a_cr_t_1_2_data_quality_tests', 'with details and relevance for each rule'),
     },
 }
 
 # toc & comparison ........................................................................................
 
 @dataclass(frozen=True)
-class ProgramSpec:
+class _ProgramSpec:
     code  : str
     title : str
     url   : str
 
 RECORDED_TRACKS = ('a',)
 
-DQ = 'Data Quality'
-CR_LINK  = 'https://www.coursera.org/specializations/data-quality-analyst-validation-debugging-and-monitoring'
-DK_LINK = 'https://datakitchen.io/certifications/data-observability-and-data-quality-testing/'
+_DQ = 'Data Quality'
+_CR_LINK  = 'https://www.coursera.org/specializations/data-quality-analyst-validation-debugging-and-monitoring'
+_DK_LINK = 'https://datakitchen.io/certifications/data-observability-and-data-quality-testing/'
 
-PROGRAMS: dict[str, ProgramSpec] = {   # key used in the Tracks comparison registry -> (full name, link)
-    'Coursera'   : ProgramSpec('cr', f'{DQ} Specialization · Coursera'                                 , CR_LINK),
-    'DataKitchen': ProgramSpec('dk', f'Data Observability and {DQ} Testing Certification · DataKitchen', DK_LINK),
+PROGRAMS: dict[str, _ProgramSpec] = {   # key used in the Tracks comparison registry -> (full name, link)
+    'Coursera'   : _ProgramSpec('cr', f'{_DQ} Specialization · Coursera'                                 , _CR_LINK),
+    'DataKitchen': _ProgramSpec('dk', f'Data Observability and {_DQ} Testing Certification · DataKitchen', _DK_LINK),
 }
 
 _MODULES_TREE = {
@@ -102,37 +96,37 @@ KINDS = {
     'skill_assessment': 'Skill Assessment'
 }
 
-class Act(str, Enum):
+class _Act(str, Enum):
     PROFILE           = 'Data Profiling'
-    TEST              = f'{DQ} Tests'
+    TEST              = f'{_DQ} Tests'
     RECONCILE         = 'Data Reconciliation'
     MISS              = 'Missing Data'
     IMPUTE_CAUTIOUSLY = 'Data Imputation (\u26a0\ufe0e use with caution)'
     DEDUPE            = 'Uniqueness'
 
-ACTION_TYPES = tuple(a.value for a in Act)
+_ACTION_TYPES = tuple(a.value for a in _Act)
 NO_ACTION    = None
 
 _TASK_TREE = {
     ('Coursera', 1): {
         'task': [
-            (1, 'Profile a dataset and surface quality risks', [Act.PROFILE, Act.TEST]),
-            (2, 'Run validation checks and flag errors',       [Act.PROFILE, Act.TEST]),
-            (3, 'Reconcile data across systems',               [Act.RECONCILE]),
+            (1, 'Profile a dataset and surface quality risks', [_Act.PROFILE, _Act.TEST]),
+            (2, 'Run validation checks and flag errors',       [_Act.PROFILE, _Act.TEST]),
+            (3, 'Reconcile data across systems',               [_Act.RECONCILE]),
         ],
         'job_task': [
-            (1, 'Profile a dataset and surface quality risks', [Act.PROFILE]),
-            (2, 'Run validation checks and flag errors',       [Act.PROFILE, Act.TEST]),
-            (3, 'Reconcile data across systems',               [Act.RECONCILE]),
+            (1, 'Profile a dataset and surface quality risks', [_Act.PROFILE]),
+            (2, 'Run validation checks and flag errors',       [_Act.PROFILE, _Act.TEST]),
+            (3, 'Reconcile data across systems',               [_Act.RECONCILE]),
         ],
     },
     ('Coursera', 2): {
         'skill_assessment': [
-            (1, 'Profile a dataset and surface quality risks', [Act.PROFILE]),
+            (1, 'Profile a dataset and surface quality risks', [_Act.PROFILE]),
         ],
         'job_task': [
-            (1, 'Analyze missing data',                        [Act.PROFILE, Act.MISS, Act.IMPUTE_CAUTIOUSLY]),
-            (2, 'Ensure data uniqueness',                      [Act.PROFILE, Act.DEDUPE]),
+            (1, 'Analyze missing data',                        [_Act.PROFILE, _Act.MISS, _Act.IMPUTE_CAUTIOUSLY]),
+            (2, 'Ensure data uniqueness',                      [_Act.PROFILE, _Act.DEDUPE]),
         ],
     },
 }
@@ -140,7 +134,7 @@ _TASK_TREE = {
 TOOLS = {'a': 'pandas', 'b': 'dbt · SQL'}
 
 MODULES = {
-    (prog, num): f'{DQ} · {title}'
+    (prog, num): f'{_DQ} · {title}'
     for prog, modules in _MODULES_TREE.items()
     for num, title in modules.items()
 }
@@ -152,7 +146,7 @@ TASKS = [
     for task, title, _     in tasks
 ]
 
-TASK_IDS = [f'{PROGRAMS[p].code}_{k[0]}_{m}_{t}' for p, k, m, t, _ in TASKS]
+_TASK_IDS = [f'{PROGRAMS[p].code}_{k[0]}_{m}_{t}' for p, k, m, t, _ in TASKS]
 
 ACTIONS = {
     (prog, kind, mod, task): actions
@@ -207,7 +201,7 @@ class CellSpec:
         assert  self.kind                  in KINDS   ,    f'Not in KINDS registry:  {self.kind}'
         assert (self.program, self.module) in MODULES ,  f'Not in MODULES registry: {(self.program, self.module)}'
         assert  self.task_key              in ACTIONS ,  f'Not in ACTIONS registry:  {self.task_key}'
-        assert  self.action in ACTION_TYPES or self.action == NO_ACTION, f'Unknown action: {self.action}'
+        assert  self.action in _ACTION_TYPES or self.action == NO_ACTION, f'Unknown action: {self.action}'
 
     @property
     def task_key(self) -> tuple[str, str, int, int]:
@@ -233,30 +227,30 @@ assert len(_ids) == len(set(_ids)), (
 
 assert len(KINDS) == len({k[0] for k in KINDS}), 'KINDS keys must have unique first letters'
 
-assert len(TASK_IDS) == len(set(TASK_IDS)), f'Duplicate TASK_IDS found: {[k for k, v in Counter(TASK_IDS).items() if v > 1]}'
+assert len(_TASK_IDS) == len(set(_TASK_IDS)), f'Duplicate _TASK_IDS found: {[k for k, v in Counter(_TASK_IDS).items() if v > 1]}'
 
 # --- integrity assertions: referential ---
 
 assert len({p.code for p in PROGRAMS.values()}) == len(PROGRAMS), 'Duplicate program codes in PROGRAMS'
 
-missing_programs = {prog for prog, _ in MODULES} - PROGRAMS.keys()
-assert not missing_programs, f'Programs in MODULES not in the PROGRAMS registry: {missing_programs}'
+_missing_programs_mod = {prog for prog, _ in MODULES} - PROGRAMS.keys()
+assert not _missing_programs_mod, f'Programs in MODULES not in the PROGRAMS registry: {_missing_programs_mod}'
 
-missing_programs = {prog for prog, *_ in TASKS} - PROGRAMS.keys()
-assert not missing_programs, f'Programs in TASKS not in the PROGRAMS registry: {missing_programs}'
+_missing_programs_tasks = {prog for prog, *_ in TASKS} - PROGRAMS.keys()
+assert not _missing_programs_tasks, f'Programs in TASKS not in the PROGRAMS registry: {_missing_programs_tasks}'
 
-missing_modules = {(prog, mod) for prog, _, mod, _, _ in TASKS} - MODULES.keys()
-assert not missing_modules, f'(Program, module) pairs in TASKS not listed in the MODULES registry: {missing_modules}'
+_missing_modules = {(prog, mod) for prog, _, mod, _, _ in TASKS} - MODULES.keys()
+assert not _missing_modules, f'(Program, module) pairs in TASKS not listed in the MODULES registry: {_missing_modules}'
 
-missing_input_id = [tid[0:8] for tid in INPUT_FILES if tid[0:8] not in TASK_IDS]
-assert missing_input_id == [], f'Not in TASK_IDS registry: {missing_input_id}'
+_missing_input_id = [tid[0:8] for tid in INPUT_FILES if tid[0:8] not in _TASK_IDS]
+assert _missing_input_id == [], f'Not in _TASK_IDS registry: {_missing_input_id}'
 
-missing_output_id = [tid[0:8] for tid in OUTPUT_FILES if tid[0:8] not in TASK_IDS]
-assert missing_output_id == [], f'Not in TASK_IDS registry: {missing_output_id}'
+_missing_output_id = [tid[0:8] for tid in OUTPUT_FILES if tid[0:8] not in _TASK_IDS]
+assert _missing_output_id == [], f'Not in _TASK_IDS registry: {_missing_output_id}'
 
 # comparison ..............................................................................................
 
-WIDTHS = dict(task=12, action=10, a=39, b=39)   # preferred share, %
+WIDTHS = {'task': 12, 'action': 10, 'a': 39, 'b': 39}   # preferred share, %
 assert sum(WIDTHS.values()) == 100
 
 COMPARISON = [
@@ -267,12 +261,12 @@ COMPARISON = [
 
 # --- integrity assertions: referential ---
 
-valid_actions = set(ACTION_TYPES)
-bad_actions = {a for acts in ACTIONS.values() for a in acts} - valid_actions
-assert not bad_actions, f'Unregistered ACTION_TYPES used in ACTIONS: {bad_actions}'
+_valid_actions = set(_ACTION_TYPES)
+_bad_actions = {a for acts in ACTIONS.values() for a in acts} - _valid_actions
+assert not _bad_actions, f'Unregistered _ACTION_TYPES used in ACTIONS: {_bad_actions}'
 
-bad_kinds = {kind for _, kind, _, _, _ in TASKS} - KINDS.keys()
-assert not bad_kinds, f'Unregistered KINDS used in TASKS: {bad_kinds}'
+_bad_kinds = {kind for _, kind, _, _, _ in TASKS} - KINDS.keys()
+assert not _bad_kinds, f'Unregistered KINDS used in TASKS: {_bad_kinds}'
 
 # code cells ..............................................................................................
 
@@ -350,10 +344,10 @@ and P&L calculations reflect true operational reality.
 
 # --- task 1.1 ---
 
-MIN_AGE =  18
-MAX_AGE = 120
+_MIN_AGE =  18
+_MAX_AGE = 120
 
-STATE_DOMAIN = [
+_STATE_DOMAIN = [
     'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA',
     'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD',
     'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NV', 'NH', 'NJ',
@@ -361,7 +355,7 @@ STATE_DOMAIN = [
     'SD', 'TN', 'TX', 'UT', 'VT', 'VA', 'WA', 'WV', 'WI', 'WY'
 ]
 
-TIER_DOMAIN = [
+_TIER_DOMAIN = [
       'Bronze'
     , 'Silver'
     , 'Gold'
@@ -394,12 +388,12 @@ RULES_CONFIG = [
           'key'       : 'r03'
         , 'dim'       : 'Validity'
         , 'field'     : 'age'
-        , 'rule'      : f'[{MIN_AGE}, {MAX_AGE}]'
+        , 'rule'      : f'[{_MIN_AGE}, {_MAX_AGE}]'
         , 'relevance' : ('Non-valid values can distort non-robust summarizing metrics, like'
                        ' the mean.')
         , 'class'     : 'RANGE'
         , 'noun'      : 'out-of-range age'
-        , 'eval_fn'   : lambda df: df.loc[df['age'] < MIN_AGE, 'age'].tolist() + df.loc[df['age'] > MAX_AGE, 'age'].tolist()
+        , 'eval_fn'   : lambda df: df.loc[df['age'] < _MIN_AGE, 'age'].tolist() + df.loc[df['age'] > _MAX_AGE, 'age'].tolist()
     },
     {
           'key'       : 'r04'
@@ -419,7 +413,7 @@ RULES_CONFIG = [
         , 'relevance' : 'Valid category options are essential for accurate group reporting.'
         , 'class'     : 'DOMAIN'
         , 'noun'      : 'invalid state'
-        , 'eval_fn'   : lambda df: df.loc[~df['state'].isin(STATE_DOMAIN), 'state'].tolist()
+        , 'eval_fn'   : lambda df: df.loc[~df['state'].isin(_STATE_DOMAIN), 'state'].tolist()
     },
     {
           'key'       : 'r06'
@@ -439,7 +433,7 @@ RULES_CONFIG = [
         , 'relevance' : 'Valid category options are essential for accurate group reporting.'
         , 'class'     : 'DOMAIN'
         , 'noun'      : 'invalid loyalty tier'
-        , 'eval_fn'   : lambda df: df.loc[~df['loyalty_tier'].isin(TIER_DOMAIN), 'loyalty_tier'].tolist()
+        , 'eval_fn'   : lambda df: df.loc[~df['loyalty_tier'].isin(_TIER_DOMAIN), 'loyalty_tier'].tolist()
     },
 ]
 
@@ -465,7 +459,7 @@ RULES_CONFIG_SERVICE_TICKETS = [
         , 'relevance' : 'Valid category options are essential for accurate group reporting.'
         , 'class'     : 'RANGE'
         , 'noun'      : 'invalid priority value'
-        , 'eval_fn'   : lambda df: df.loc[~(lambda s: s.between(1, 5) & (s % 1 == 0))(pd.to_numeric(df['priority'], errors='coerce')), 'priority'].tolist()
+        , 'eval_fn'   : lambda df: (pd.to_numeric(df['priority'], errors='coerce').pipe(lambda s: df.loc[~(s.between(1, 5) & (s % 1 == 0)), 'priority'].tolist()))
     },
     {
           'key'       : 'r03'
@@ -491,10 +485,10 @@ RULES_CONFIG_SERVICE_TICKETS = [
 
 # --- assertions ---
 
-DQ_TESTS_CLASSES = {'NULL', 'UNIQUE', 'RANGE', 'DOMAIN', 'FORMAT'}
+_DQ_TESTS_CLASSES = {'NULL', 'UNIQUE', 'RANGE', 'DOMAIN', 'FORMAT'}
 
 for _rules in (RULES_CONFIG, RULES_CONFIG_SERVICE_TICKETS):
-    _bad = {r['class'] for r in _rules} - DQ_TESTS_CLASSES
+    _bad = {r['class'] for r in _rules} - _DQ_TESTS_CLASSES
     assert not _bad, f'Unregistered rule classes: {_bad}'
 
 
