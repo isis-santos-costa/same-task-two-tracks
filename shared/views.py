@@ -9,8 +9,8 @@ from operator  import itemgetter
 from pathlib   import Path
 
 # --- libraries: authored ---
-from id_convention import make_task_id, make_snippet_id, parse_action
-from identity      import TRACKS, IX, TRACK_CSS
+from id_convention import make_snippet_id, make_task_id, parse_action
+from identity      import IX, TRACK_CSS, TRACKS
 
 # toc .....................................................................................................
 
@@ -123,24 +123,6 @@ COMPARISON_CSS = TRACK_CSS + '<style>.cmp-wrap,.cmp-prog{' + ''.join(
 </style>"""
 
 
-def _snippet(sid, cfg):
-    f, o = cfg['snippets'] / f'{sid}.py', cfg['outputs'] / f'{sid}.html'
-    code = escape(f.read_text(encoding='utf-8').rstrip()) if f.exists() else '[Code]'
-    out  = o.read_text(encoding='utf-8') if o.exists() else '[Output]'
-    return (f'<details><summary>Code</summary><pre><code>{code}</code></pre></details>'
-            f'<details><summary>Output</summary><div class="out">{out}</div></details>')
-
-
-def _group_sizes(rows, key):
-    """{index of the first row of each group: group size}, for rowspans."""
-    sizes, i = {}, 0
-    for _, grp in groupby(rows, key=key):
-        n = sum(1 for _ in grp)
-        sizes[i] = n
-        i += n
-    return sizes
-
-
 def render_comparison(comparison, kinds, titles, modules, programs, cfg, widths):
     parts = [COMPARISON_CSS]
     for program, p_rows in groupby(comparison, key=itemgetter(0)):
@@ -182,6 +164,25 @@ def _comparison_table(programs, rows, kinds, titles, modules, cfg, widths):
     return (f'<div class="cmp-wrap"><table class="cmp"><colgroup>{cols}</colgroup>'
             f'{head}<tbody>{"".join(trs)}</tbody></table></div>')
 
+
+def _group_sizes(rows, key):
+    """{index of the first row of each group: group size}, for rowspans."""
+    sizes, i = {}, 0
+    for _, grp in groupby(rows, key=key):
+        n = sum(1 for _ in grp)
+        sizes[i] = n
+        i += n
+    return sizes
+
+
+def _snippet(sid, cfg):
+    f, o = cfg['snippets'] / f'{sid}.py', cfg['outputs'] / f'{sid}.html'
+    code = escape(f.read_text(encoding='utf-8').rstrip()) if f.exists() else '[Code]'
+    out  = o.read_text(encoding='utf-8') if o.exists() else '[Output]'
+    return (f'<details><summary>Code</summary><pre><code>{code}</code></pre></details>'
+            f'<details><summary>Output</summary><div class="out">{out}</div></details>')
+
+
 FIT_TIP = 'Tip: for the best fit, close the left and right menus, or zoom out with Ctrl/Cmd + minus.'
 
 # appendix ................................................................................................
@@ -206,16 +207,6 @@ APPENDIX_CSS = TRACK_CSS + '<style>' + """
 .apx th{background:var(--hbg);color:var(--hfg);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .apx :is(th,td){text-align:left!important}
 </style>"""
-
-
-def _imported_libs(tree):
-    libs = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            libs |= {a.name.split('.')[0] for a in node.names}
-        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-            libs.add(node.module.split('.')[0])
-    return libs
     
 
 def render_appendix(files, extra=None):
@@ -252,3 +243,13 @@ def render_appendix(files, extra=None):
             f'<table><thead><tr><th>Kind</th><th>Library</th><th>Used in</th></tr></thead><tbody>{rows}</tbody></table></details>')
 
     return f'{APPENDIX_CSS}<div class="apx t-n">{libs}{"".join(blocks)}</div>'
+
+
+def _imported_libs(tree):
+    libs = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            libs |= {a.name.split('.')[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            libs.add(node.module.split('.')[0])
+    return libs
