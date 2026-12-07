@@ -9,7 +9,7 @@ from operator  import itemgetter
 from pathlib   import Path
 
 # --- libraries: authored ---
-from id_convention import *
+from id_convention import make_task_id, make_snippet_id, parse_action
 from identity      import TRACKS, IX, TRACK_CSS
 
 # toc .....................................................................................................
