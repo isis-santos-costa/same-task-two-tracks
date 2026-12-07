@@ -1,9 +1,11 @@
 # cell_recorder.py ----------------------------------------------------------------------------------------------
 
 """Record every cell that starts with `# snippet: <id>` as snippets/<id>.py and outputs/<id>.html."""
+
 import re
 from html import escape
 from pathlib import Path
+
 from IPython import get_ipython
 
 __all__ = ['install_cell_recorder']
