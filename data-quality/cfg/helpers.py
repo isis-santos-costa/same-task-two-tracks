@@ -1111,19 +1111,19 @@ def get_dq_tests(df, rules_config, version=None):
 def get_dq_tests_result_v1(df, rules_config):
     """Evaluate df against Data Quality rules."""
     dq_test_data = []
-    for i, cfg in enumerate(rules_config, start=1):
-        failed_dq_test_rows = cfg['eval_fn'](df)
+    for i, rule in enumerate(rules_config, start=1):
+        failed_dq_test_rows = rule['eval_fn'](df)
         cnt = len(failed_dq_test_rows)
         dq_test_data.append({
               'ID'        : f"Rule {i:02d}"
-            , 'Dimension' : cfg['dim']
-            , 'Field'     : cfg['field']
-            , 'Rule'      : cfg['rule']
+            , 'Dimension' : rule['dim']
+            , 'Field'     : rule['field']
+            , 'Rule'      : rule['rule']
             , 'Result'    : '✅&nbsp;Passed' if cnt == 0 else '❌&nbsp;Failed'
-            , 'Affected'  : cnt
+            , 'Affected'  : rule
             , '%'         : f'{cnt / len(df):.1%}'
-            , 'Class'     : cfg['class']
-            , 'Code' : get_code_from_eval(cfg['eval_fn'])
+            , 'Class'     : rule['class']
+            , 'Code' : get_code_from_eval(rule['eval_fn'])
         })
     return dq_test_data
 
@@ -1135,21 +1135,21 @@ def get_dq_tests_result_v2(df, rules_config):
     v2 Adds 'Details' and 'Relevance'
     """
     dq_test_data = []
-    for i, cfg in enumerate(rules_config, start=1):
-        bad_items = cfg['eval_fn'](df)
-        cnt, msg  = get_dq_test_findings(bad_items, cfg['noun'])
+    for i, rule in enumerate(rules_config, start=1):
+        bad_items = rule['eval_fn'](df)
+        cnt, msg  = get_dq_test_findings(bad_items, rule['noun'])
         dq_test_data.append({
               'ID'        : f"Rule {i:02d}"
-            , 'Dimension' : cfg['dim']
-            , 'Field'     : cfg['field']
-            , 'Rule'      : cfg['rule']
+            , 'Dimension' : rule['dim']
+            , 'Field'     : rule['field']
+            , 'Rule'      : rule['rule']
             , 'Result'    : '✅&nbsp;Passed' if cnt == 0 else '❌&nbsp;Failed'
             , 'Affected'  : cnt
             , '%'         : f'{cnt / len(df):.1%}'
-            , 'Class'     : cfg['class']
-            , 'Code' : get_code_from_eval(cfg['eval_fn'])
+            , 'Class'     : rule['class']
+            , 'Code' : get_code_from_eval(rule['eval_fn'])
             , 'Details'   : msg
-            , 'Relevance' : cfg['relevance']
+            , 'Relevance' : rule['relevance']
         })
     return dq_test_data
     
@@ -1163,7 +1163,6 @@ def get_dq_tests_report(dq_tests_df):
     """
 
     df_eval     = dq_tests_df.reset_index()
-    # col_mapping = {c.lower().strip(): c for c in df_eval.columns}
     res_col   = _find_col(df_eval, 'result')
     class_col = _find_col(df_eval, 'class')
     total_tests = len(df_eval)
@@ -1188,7 +1187,7 @@ The overall quality of raw data is mixed, and some fields require cleaning.
         classes_found = df_eval[class_col].unique().tolist()
         class_str = ", ".join(str(c).strip() for c in classes_found)
         class_context = f"The test covers checks for the following classes: {class_str}."
-    except Exception:
+    except (AttributeError, TypeError, ValueError):
        class_context = "Tests span completeness, uniqueness, and validity dimensions."
     
     report_paragraph = cfg.AUDIT_ANALYSIS_TEMPLATE.format(
