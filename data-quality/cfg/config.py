@@ -187,7 +187,7 @@ TASKS = [
     for task, title, _     in tasks
 ]
 
-_TASK_IDS = [f'{PROGRAMS[p].code}_{k[0]}_{m}_{t}' for p, k, m, t, _ in TASKS]
+TASK_IDS = [f'{PROGRAMS[p].code}_{k[0]}_{m}_{t}' for p, k, m, t, _ in TASKS]
 
 ACTIONS = {
     (prog, kind, mod, task): actions
@@ -268,7 +268,7 @@ assert len(_ids) == len(set(_ids)), (
 
 assert len(KINDS) == len({k[0] for k in KINDS}), 'KINDS keys must have unique first letters'
 
-assert len(_TASK_IDS) == len(set(_TASK_IDS)), f'Duplicate _TASK_IDS found: {[k for k, v in Counter(_TASK_IDS).items() if v > 1]}'
+assert len(TASK_IDS) == len(set(TASK_IDS)), f'Duplicate TASK_IDS found: {[k for k, v in Counter(TASK_IDS).items() if v > 1]}'
 
 # --- integrity assertions: referential ---
 
@@ -283,11 +283,11 @@ assert not _missing_programs_tasks, f'Programs in TASKS not in the PROGRAMS regi
 _missing_modules = {(prog, mod) for prog, _, mod, _, _ in TASKS} - MODULES.keys()
 assert not _missing_modules, f'(Program, module) pairs in TASKS not listed in the MODULES registry: {_missing_modules}'
 
-_missing_input_id = [tid[0:8] for tid in INPUT_FILES if tid[0:8] not in _TASK_IDS]
-assert _missing_input_id == [], f'Not in _TASK_IDS registry: {_missing_input_id}'
+_missing_input_id = [tid[0:8] for tid in INPUT_FILES if tid[0:8] not in TASK_IDS]
+assert _missing_input_id == [], f'Not in TASK_IDS registry: {_missing_input_id}'
 
-_missing_output_id = [tid[0:8] for tid in OUTPUT_FILES if tid[0:8] not in _TASK_IDS]
-assert _missing_output_id == [], f'Not in _TASK_IDS registry: {_missing_output_id}'
+_missing_output_id = [tid[0:8] for tid in OUTPUT_FILES if tid[0:8] not in TASK_IDS]
+assert _missing_output_id == [], f'Not in TASK_IDS registry: {_missing_output_id}'
 
 # comparison ..............................................................................................
 
