@@ -8,20 +8,20 @@
 # config --------------------------------------------------------------------------------------------------
 
 spec = cfg.CellSpec('A', 'Coursera', 'job_task', 2, 1, action='Data Profiling', table_label='transaction_data_profile')
-meta = get_cell_meta(PATH_OUT_REPORTS, spec)
+meta = hlp.get_cell_meta(PATH_OUT_REPORTS, spec)
 
 
 # load ----------------------------------------------------------------------------------------------------
 
-df = load_input(PATH_IN_FILES, spec)
+df = hlp.load_input(PATH_IN_FILES, spec)
 
 
 # main ----------------------------------------------------------------------------------------------------
 
-profile = use('get_data_profile', 3)(df, spec.track)
+profile = hlp.use('get_data_profile', 3)(df, spec.track)
 
 
 # report --------------------------------------------------------------------------------------------------
 
-report_text = build_report_text(spec, act_res=profile)
-finish_cell(spec, meta, report_text)
+report_text = hlp.build_report_text(spec, act_res=profile)
+hlp.finish_cell(spec, meta, report_text)

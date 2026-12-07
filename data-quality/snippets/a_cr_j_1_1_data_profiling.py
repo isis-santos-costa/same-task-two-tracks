@@ -18,25 +18,25 @@ _s_label = 'Profile · Raw'
 _t_label = 'profile_raw'
 
 spec = cfg.CellSpec('A', 'Coursera', 'job_task', 1, 1, action=_act, section_label=_s_label, table_label=_t_label)
-meta = get_cell_meta(PATH_OUT_REPORTS, spec)
+meta = hlp.get_cell_meta(PATH_OUT_REPORTS, spec)
 
 
 # load ----------------------------------------------------------------------------------------------------
 
-df = load_input(PATH_IN_FILES, spec, suffix='inv')
+df = hlp.load_input(PATH_IN_FILES, spec, suffix='inv')
 
 
 # main ----------------------------------------------------------------------------------------------------
 
 # --- profile • raw ---
 
-profile_raw = use('get_data_profile', 3)(df, spec.track)
+profile_raw = hlp.use('get_data_profile', 3)(df, spec.track)
 
 
 # --- processed: dates, negative price, profile ---
 
-processed_df      = df.query('price >= 0').pipe(get_iso_date, 'date_added')
-profile_processed = use('get_data_profile', 3)(processed_df, spec.track)
+processed_df      = df.query('price >= 0').pipe(hlp.get_iso_date, 'date_added')
+profile_processed = hlp.use('get_data_profile', 3)(processed_df, spec.track)
 
 
 # --- price mean ---
@@ -48,7 +48,7 @@ proc_s = processed_df['stock_quantity']
     avg_stock_cnt_raw, 
     avg_stock_cnt_processed, 
     avg_stock_cnt_pct_diff
-) = get_metric_shift(raw_s, proc_s, lambda s: s.mean())
+) = hlp.get_metric_shift(raw_s, proc_s, lambda s: s.mean())
 
 
 # observational insights ----------------------------------------------------------------------------------
@@ -84,5 +84,5 @@ Eliminating duplicate items is important for all metrics.
 _title    = '### Profile · Processed (negative price removed)'
 _insights = '\n\n'.join((_title, '`profile_processed`', *profile_processed.sections(), observational_insights))
 
-report_text = build_report_text(spec, act_res=profile_raw, insights=_insights)
-finish_cell(spec, meta, report_text)
+report_text = hlp.build_report_text(spec, act_res=profile_raw, insights=_insights)
+hlp.finish_cell(spec, meta, report_text)

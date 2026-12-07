@@ -9,20 +9,20 @@
 # config --------------------------------------------------------------------------------------------------
 
 spec = cfg.CellSpec('A', 'Coursera', 'task', 1, 1, action='Data Quality Tests', table_label='dq_tests')
-meta = get_cell_meta(PATH_OUT_REPORTS, spec)
+meta = hlp.get_cell_meta(PATH_OUT_REPORTS, spec)
 
 
 # load ----------------------------------------------------------------------------------------------------
 
-df = load_input(PATH_IN_FILES, spec)
+df = hlp.load_input(PATH_IN_FILES, spec)
 
 
 # dq rules ------------------------------------------------------------------------------------------------
 
-tests = get_dq_tests(df, cfg.RULES_CONFIG, version=1)
+tests = hlp.get_dq_tests(df, cfg.RULES_CONFIG, version=1)
 
 
 # report --------------------------------------------------------------------------------------------------
 
-report_text = build_report_text(spec, df, tests)
-finish_cell(spec, meta, report_text)
+report_text = hlp.build_report_text(spec, df, tests)
+hlp.finish_cell(spec, meta, report_text)

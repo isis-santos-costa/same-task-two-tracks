@@ -9,19 +9,19 @@
 
 target_col = 'Gender'
 spec = cfg.CellSpec('A', 'Coursera', 'job_task', 2, 1, action='Missing Data', table_label=f'missing_rates_{target_col.lower()}')
-meta = get_cell_meta(PATH_OUT_REPORTS, spec)
+meta = hlp.get_cell_meta(PATH_OUT_REPORTS, spec)
 
 
 # load ----------------------------------------------------------------------------------------------------
 
-df = load_input(PATH_IN_FILES, spec)
+df = hlp.load_input(PATH_IN_FILES, spec)
 
 
 # main ----------------------------------------------------------------------------------------------------
 
 # --- missing data ---
 
-rate_by_col_group, overall_missingness = get_missing_rates(df, target_col)
+rate_by_col_group, overall_missingness = hlp.get_missing_rates(df, target_col)
 
 # --- observational insights ---
 
@@ -42,6 +42,6 @@ People buying at Smith Group seem to be more than glad to tell their gender.
 
 # report --------------------------------------------------------------------------------------------------
 
-rendered = build_missing_rates(target_col, rate_by_col_group, overall_missingness, observational_insights, spec.track)
-report_text = build_report_text(spec, artifact=rendered)
-finish_cell(spec, meta, report_text)
+rendered = hlp.build_missing_rates(target_col, rate_by_col_group, overall_missingness, observational_insights, spec.track)
+report_text = hlp.build_report_text(spec, artifact=rendered)
+hlp.finish_cell(spec, meta, report_text)

@@ -9,20 +9,20 @@
 # config --------------------------------------------------------------------------------------------------
 
 spec = cfg.CellSpec('A', 'Coursera', 'task', 1, 1, action='Data Profiling', table_label='customer_data_profile')
-meta = get_cell_meta(PATH_OUT_REPORTS, spec)
+meta = hlp.get_cell_meta(PATH_OUT_REPORTS, spec)
 
 
 # load ----------------------------------------------------------------------------------------------------
 
-df = load_input(PATH_IN_FILES, spec)
+df = hlp.load_input(PATH_IN_FILES, spec)
 
 
 # main ----------------------------------------------------------------------------------------------------
 
-profile = use('get_data_profile', 1)(df)
+profile = hlp.use('get_data_profile', 1)(df)
 
 
 # report --------------------------------------------------------------------------------------------------
 
-report_text = build_report_text(spec, act_res=profile, right_cols=('Mean', 'Median', 'Min', 'Max'))
-finish_cell(spec, meta, report_text)
+report_text = hlp.build_report_text(spec, act_res=profile, right_cols=('Mean', 'Median', 'Min', 'Max'))
+hlp.finish_cell(spec, meta, report_text)

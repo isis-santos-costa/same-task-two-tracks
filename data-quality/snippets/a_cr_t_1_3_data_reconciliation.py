@@ -5,7 +5,7 @@
 # config --------------------------------------------------------------------------------------------------
 
 spec = cfg.CellSpec('A', 'Coursera', 'task', 1, 3, action='Data Reconciliation', table_label='data_reconciliation')
-meta = get_cell_meta(PATH_OUT_REPORTS, spec, show_title=True)
+meta = hlp.get_cell_meta(PATH_OUT_REPORTS, spec, show_title=True)
 
 
 # load ----------------------------------------------------------------------------------------------------
@@ -39,5 +39,5 @@ the corresponding IDs in the source. »
 <br>
 """
 
-report_text = build_report_text(spec, df, formats=fmt, intro=intro)
-finish_cell(spec, meta, report_text)
+report_text = hlp.build_report_text(spec, df, formats=fmt, intro=intro)
+hlp.finish_cell(spec, meta, report_text)
