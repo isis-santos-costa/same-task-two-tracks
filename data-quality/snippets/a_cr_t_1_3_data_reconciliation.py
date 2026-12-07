@@ -4,7 +4,7 @@
 
 # config --------------------------------------------------------------------------------------------------
 
-spec = CellSpec('A', 'Coursera', 'task', 1, 3, action='Data Reconciliation', table_label='data_reconciliation')
+spec = cfg.CellSpec('A', 'Coursera', 'task', 1, 3, action='Data Reconciliation', table_label='data_reconciliation')
 meta = get_cell_meta(PATH_OUT_REPORTS, spec, show_title=True)
 
 

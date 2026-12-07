@@ -13,7 +13,7 @@
 
 # config --------------------------------------------------------------------------------------------------
 
-spec = CellSpec('A', 'Coursera', 'job_task', 1, 2, action='Data Profiling', table_label='customer_data_profile')
+spec = cfg.CellSpec('A', 'Coursera', 'job_task', 1, 2, action='Data Profiling', table_label='customer_data_profile')
 meta = get_cell_meta(PATH_OUT_REPORTS, spec)
 
 

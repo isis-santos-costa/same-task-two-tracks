@@ -5,7 +5,7 @@
 
 # config --------------------------------------------------------------------------------------------------
 
-spec = CellSpec('A', 'Coursera', 'skill_assessment', 2, 1, action='Data Profiling', table_label='profile_raw')
+spec = cfg.CellSpec('A', 'Coursera', 'skill_assessment', 2, 1, action='Data Profiling', table_label='profile_raw')
 meta = get_cell_meta(PATH_OUT_REPORTS, spec)
 
 
@@ -48,7 +48,7 @@ rcv_val, avg_val, med_val = get_core_profile_stat(
 # observational insights ----------------------------------------------------------------------------------
 
 observational_insights = f"""
-{SMOOTH_HR}
+{cfg.SMOOTH_HR}
 \n ### Observational Insights
 
 <br>
@@ -64,7 +64,7 @@ The Core Profile for actual vs target shows:
 
 # report --------------------------------------------------------------------------------------------------
 
-_title    = SMOOTH_HR + '<h3> Profile · Actual vs Target</h3>'
+_title    = cfg.SMOOTH_HR + '<h3> Profile · Actual vs Target</h3>'
 _insights = '\n\n'.join((_title, '`profile_actual_vs_target`', *profile_actual_vs_target.sections(), observational_insights))
 
 report_text = build_report_text(spec, act_res=profile_raw, insights=_insights)

@@ -2,7 +2,7 @@
 
 # config --------------------------------------------------------------------------------------------------
 
-spec = CellSpec('A', 'Coursera', 'job_task', 1, 3, action='Data Reconciliation', table_label='target_table')
+spec = cfg.CellSpec('A', 'Coursera', 'job_task', 1, 3, action='Data Reconciliation', table_label='target_table')
 meta = get_cell_meta(PATH_OUT_REPORTS, spec)
 
 

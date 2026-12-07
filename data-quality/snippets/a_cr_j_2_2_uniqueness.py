@@ -3,7 +3,7 @@
 
 # config --------------------------------------------------------------------------------------------------
 
-spec = CellSpec('A', 'Coursera', 'job_task', 2, 2, action='Uniqueness', table_label='[PLACEHOLDER]')
+spec = cfg.CellSpec('A', 'Coursera', 'job_task', 2, 2, action='Uniqueness', table_label='[PLACEHOLDER]')
 meta = get_cell_meta(PATH_OUT_REPORTS, spec)
 
 

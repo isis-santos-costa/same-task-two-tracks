@@ -17,7 +17,7 @@ _act     = 'Data Profiling'
 _s_label = 'Profile · Raw'
 _t_label = 'profile_raw'
 
-spec = CellSpec('A', 'Coursera', 'job_task', 1, 1, action=_act, section_label=_s_label, table_label=_t_label)
+spec = cfg.CellSpec('A', 'Coursera', 'job_task', 1, 1, action=_act, section_label=_s_label, table_label=_t_label)
 meta = get_cell_meta(PATH_OUT_REPORTS, spec)
 
 

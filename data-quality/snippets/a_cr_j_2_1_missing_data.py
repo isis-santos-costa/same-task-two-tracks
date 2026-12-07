@@ -8,7 +8,7 @@
 # config --------------------------------------------------------------------------------------------------
 
 target_col = 'Gender'
-spec = CellSpec('A', 'Coursera', 'job_task', 2, 1, action='Missing Data', table_label=f'missing_rates_{target_col.lower()}')
+spec = cfg.CellSpec('A', 'Coursera', 'job_task', 2, 1, action='Missing Data', table_label=f'missing_rates_{target_col.lower()}')
 meta = get_cell_meta(PATH_OUT_REPORTS, spec)
 
 

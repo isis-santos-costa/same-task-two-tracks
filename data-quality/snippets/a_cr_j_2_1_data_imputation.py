@@ -11,7 +11,7 @@ MIN_GROUP_GAP = 0.05
 MIN_EFFECT    = 0.03
 
 target_col = 'Gender'
-spec = CellSpec('A', 'Coursera', 'job_task', 2, 1, action='Data Imputation (⚠︎ use with caution)')
+spec = cfg.CellSpec('A', 'Coursera', 'job_task', 2, 1, action='Data Imputation (⚠︎ use with caution)')
 meta = get_cell_meta(PATH_OUT_REPORTS, spec)
 
 

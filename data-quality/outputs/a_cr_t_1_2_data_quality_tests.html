@@ -5,7 +5,7 @@
 <h3>Data Quality Tests</h3>
 <p><code>dq_tests</code></p>
 <div style="container-type:inline-size; overflow:auto; max-width:100%; max-height:360px; border:1px solid #CBD5E1; border-radius:8px; box-shadow:0 1px 3px rgba(15,23,42,.10); background:#F8FAFC;"><style type="text/css">
-#T_fdbb7  {
+#T_18100  {
   border-collapse: separate;
   border-spacing: 0;
   width: 100%;
@@ -14,14 +14,14 @@
   font-size: clamp(10px, 2.4cqw, 13px);
   min-width: 44rem;
 }
-#T_fdbb7 caption {
+#T_18100 caption {
   caption-side: top;
   text-align: left;
   padding: 0 0 .6em;
   color: #475569;
   font-weight: 600;
 }
-#T_fdbb7 thead th {
+#T_18100 thead th {
   background-color: #EEF2F7;
   color: #475569;
   position: sticky;
@@ -37,7 +37,7 @@
   overflow-wrap: break-word;
   white-space: normal;
 }
-#T_fdbb7 tbody td {
+#T_18100 tbody td {
   background-color: #F8FAFC;
   color: #1E293B;
   padding: .6em .9em;
@@ -46,7 +46,7 @@
   overflow-wrap: break-word;
   white-space: normal;
 }
-#T_fdbb7 tbody th {
+#T_18100 tbody th {
   background-color: #F8FAFC;
   color: #1E293B;
   padding: .6em .9em;
@@ -55,101 +55,95 @@
   overflow-wrap: break-word;
   white-space: normal;
 }
-#T_fdbb7 tbody tr:nth-child(even) td {
+#T_18100 tbody tr:nth-child(even) td {
   background-color: #F1F5F9;
 }
-#T_fdbb7 tbody tr:nth-child(even) th {
+#T_18100 tbody tr:nth-child(even) th {
   background-color: #F1F5F9;
 }
-#T_fdbb7 tbody tr:hover td {
+#T_18100 tbody tr:hover td {
   background-color: #E2E8F0;
 }
-#T_fdbb7 tbody tr:hover th {
+#T_18100 tbody tr:hover th {
   background-color: #E2E8F0;
 }
-#T_fdbb7 tbody td:first-child {
+#T_18100 tbody td:first-child {
   position: sticky;
   left: 0;
   z-index: 1;
   max-width: 11rem;
   box-shadow: 1px 0 0 #E2E8F0;
 }
-#T_fdbb7 thead th:first-child {
+#T_18100 thead th:first-child {
   left: 0;
   z-index: 4;
 }
-#T_fdbb7 thead th:nth-child(2) {
-  text-align: right;
-}
-#T_fdbb7 tbody td:nth-child(2) {
-  text-align: right;
-}
 </style>
-<table id="T_fdbb7">
+<table id="T_18100">
   <thead>
     <tr>
-      <th id="T_fdbb7_level0_col0" class="col_heading level0 col0" >Result</th>
-      <th id="T_fdbb7_level0_col1" class="col_heading level0 col1" >Affected</th>
-      <th id="T_fdbb7_level0_col2" class="col_heading level0 col2" >%</th>
-      <th id="T_fdbb7_level0_col3" class="col_heading level0 col3" >Class</th>
-      <th id="T_fdbb7_level0_col4" class="col_heading level0 col4" >Code</th>
+      <th id="T_18100_level0_col0" class="col_heading level0 col0" >Result</th>
+      <th id="T_18100_level0_col1" class="col_heading level0 col1" >Affected</th>
+      <th id="T_18100_level0_col2" class="col_heading level0 col2" >%</th>
+      <th id="T_18100_level0_col3" class="col_heading level0 col3" >Class</th>
+      <th id="T_18100_level0_col4" class="col_heading level0 col4" >Code</th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <td id="T_fdbb7_row0_col0" class="data row0 col0" >❌&nbsp;Failed</td>
-      <td id="T_fdbb7_row0_col1" class="data row0 col1" >1</td>
-      <td id="T_fdbb7_row0_col2" class="data row0 col2" >1.7%</td>
-      <td id="T_fdbb7_row0_col3" class="data row0 col3" >NULL</td>
-      <td id="T_fdbb7_row0_col4" class="data row0 col4" >df.loc[df['customer_id'].isna(), 'customer_id'].tolist()</td>
+      <td id="T_18100_row0_col0" class="data row0 col0" >❌&nbsp;Failed</td>
+      <td id="T_18100_row0_col1" class="data row0 col1" >{'key': 'r01', 'dim': 'Completeness', 'field': 'customer_id', 'rule': 'Non-nullable', 'relevance': 'Entity integrity is crucial for cross-table analyses (JOIN).', 'class': 'NULL', 'noun': 'NULL value', 'eval_fn': <function <lambda> at 0x7b256be149a0>}</td>
+      <td id="T_18100_row0_col2" class="data row0 col2" >1.7%</td>
+      <td id="T_18100_row0_col3" class="data row0 col3" >NULL</td>
+      <td id="T_18100_row0_col4" class="data row0 col4" >df.loc[df['customer_id'].isna(), 'customer_id'].tolist()</td>
     </tr>
     <tr>
-      <td id="T_fdbb7_row1_col0" class="data row1 col0" >❌&nbsp;Failed</td>
-      <td id="T_fdbb7_row1_col1" class="data row1 col1" >2</td>
-      <td id="T_fdbb7_row1_col2" class="data row1 col2" >3.3%</td>
-      <td id="T_fdbb7_row1_col3" class="data row1 col3" >UNIQUE</td>
-      <td id="T_fdbb7_row1_col4" class="data row1 col4" >df[df['customer_id'].duplicated()]['customer_id'].tolist()</td>
+      <td id="T_18100_row1_col0" class="data row1 col0" >❌&nbsp;Failed</td>
+      <td id="T_18100_row1_col1" class="data row1 col1" >{'key': 'r02', 'dim': 'Uniqueness', 'field': 'customer_id', 'rule': 'Index', 'relevance': 'Entity integrity is crucial for cross-table analyses (JOIN).', 'class': 'UNIQUE', 'noun': 'duplicate ID', 'eval_fn': <function <lambda> at 0x7b256be15260>}</td>
+      <td id="T_18100_row1_col2" class="data row1 col2" >3.3%</td>
+      <td id="T_18100_row1_col3" class="data row1 col3" >UNIQUE</td>
+      <td id="T_18100_row1_col4" class="data row1 col4" >df[df['customer_id'].duplicated()]['customer_id'].tolist()</td>
     </tr>
     <tr>
-      <td id="T_fdbb7_row2_col0" class="data row2 col0" >❌&nbsp;Failed</td>
-      <td id="T_fdbb7_row2_col1" class="data row2 col1" >2</td>
-      <td id="T_fdbb7_row2_col2" class="data row2 col2" >3.3%</td>
-      <td id="T_fdbb7_row2_col3" class="data row2 col3" >RANGE</td>
-      <td id="T_fdbb7_row2_col4" class="data row2 col4" >df.loc[df['age'] < MIN_AGE, 'age'].tolist() + df.loc[df['age'] > MAX_AGE, 'age'].tolist()</td>
+      <td id="T_18100_row2_col0" class="data row2 col0" >❌&nbsp;Failed</td>
+      <td id="T_18100_row2_col1" class="data row2 col1" >{'key': 'r03', 'dim': 'Validity', 'field': 'age', 'rule': '[18, 120]', 'relevance': 'Non-valid values can distort non-robust summarizing metrics, like the mean.', 'class': 'RANGE', 'noun': 'out-of-range age', 'eval_fn': <function <lambda> at 0x7b256be14e00>}</td>
+      <td id="T_18100_row2_col2" class="data row2 col2" >3.3%</td>
+      <td id="T_18100_row2_col3" class="data row2 col3" >RANGE</td>
+      <td id="T_18100_row2_col4" class="data row2 col4" >df.loc[df['age'] < _MIN_AGE, 'age'].tolist() + df.loc[df['age'] > _MAX_AGE, 'age'].tolist()</td>
     </tr>
     <tr>
-      <td id="T_fdbb7_row3_col0" class="data row3 col0" >❌&nbsp;Failed</td>
-      <td id="T_fdbb7_row3_col1" class="data row3 col1" >1</td>
-      <td id="T_fdbb7_row3_col2" class="data row3 col2" >1.7%</td>
-      <td id="T_fdbb7_row3_col3" class="data row3 col3" >FORMAT</td>
-      <td id="T_fdbb7_row3_col4" class="data row3 col4" >df.loc[~df['email'].str.contains('@', na=False), 'email'].tolist()</td>
+      <td id="T_18100_row3_col0" class="data row3 col0" >❌&nbsp;Failed</td>
+      <td id="T_18100_row3_col1" class="data row3 col1" >{'key': 'r04', 'dim': 'Validity', 'field': 'email', 'rule': 'Must have an "@"', 'relevance': 'Email without an @ is not directly actionable via machine.', 'class': 'FORMAT', 'noun': 'invalid email', 'eval_fn': <function <lambda> at 0x7b256be15300>}</td>
+      <td id="T_18100_row3_col2" class="data row3 col2" >1.7%</td>
+      <td id="T_18100_row3_col3" class="data row3 col3" >FORMAT</td>
+      <td id="T_18100_row3_col4" class="data row3 col4" >df.loc[~df['email'].str.contains('@', na=False), 'email'].tolist()</td>
     </tr>
     <tr>
-      <td id="T_fdbb7_row4_col0" class="data row4 col0" >❌&nbsp;Failed</td>
-      <td id="T_fdbb7_row4_col1" class="data row4 col1" >8</td>
-      <td id="T_fdbb7_row4_col2" class="data row4 col2" >13.3%</td>
-      <td id="T_fdbb7_row4_col3" class="data row4 col3" >DOMAIN</td>
-      <td id="T_fdbb7_row4_col4" class="data row4 col4" >df.loc[~df['state'].isin(STATE_DOMAIN), 'state'].tolist()</td>
+      <td id="T_18100_row4_col0" class="data row4 col0" >❌&nbsp;Failed</td>
+      <td id="T_18100_row4_col1" class="data row4 col1" >{'key': 'r05', 'dim': 'Validity', 'field': 'state', 'rule': 'Must be within domain', 'relevance': 'Valid category options are essential for accurate group reporting.', 'class': 'DOMAIN', 'noun': 'invalid state', 'eval_fn': <function <lambda> at 0x7b256be153a0>}</td>
+      <td id="T_18100_row4_col2" class="data row4 col2" >13.3%</td>
+      <td id="T_18100_row4_col3" class="data row4 col3" >DOMAIN</td>
+      <td id="T_18100_row4_col4" class="data row4 col4" >df.loc[~df['state'].isin(_STATE_DOMAIN), 'state'].tolist()</td>
     </tr>
     <tr>
-      <td id="T_fdbb7_row5_col0" class="data row5 col0" >❌&nbsp;Failed</td>
-      <td id="T_fdbb7_row5_col1" class="data row5 col1" >1</td>
-      <td id="T_fdbb7_row5_col2" class="data row5 col2" >1.7%</td>
-      <td id="T_fdbb7_row5_col3" class="data row5 col3" >RANGE</td>
-      <td id="T_fdbb7_row5_col4" class="data row5 col4" >df.loc[df['purchase_amount'] < 0, 'purchase_amount'].tolist()</td>
+      <td id="T_18100_row5_col0" class="data row5 col0" >❌&nbsp;Failed</td>
+      <td id="T_18100_row5_col1" class="data row5 col1" >{'key': 'r06', 'dim': 'Validity', 'field': 'purchase_amount', 'rule': 'Must be ≥ 0', 'relevance': 'Non-negative purchases are required for P&L accuracy.', 'class': 'RANGE', 'noun': 'negative purchase', 'eval_fn': <function <lambda> at 0x7b256be15440>}</td>
+      <td id="T_18100_row5_col2" class="data row5 col2" >1.7%</td>
+      <td id="T_18100_row5_col3" class="data row5 col3" >RANGE</td>
+      <td id="T_18100_row5_col4" class="data row5 col4" >df.loc[df['purchase_amount'] < 0, 'purchase_amount'].tolist()</td>
     </tr>
     <tr>
-      <td id="T_fdbb7_row6_col0" class="data row6 col0" >❌&nbsp;Failed</td>
-      <td id="T_fdbb7_row6_col1" class="data row6 col1" >2</td>
-      <td id="T_fdbb7_row6_col2" class="data row6 col2" >3.3%</td>
-      <td id="T_fdbb7_row6_col3" class="data row6 col3" >DOMAIN</td>
-      <td id="T_fdbb7_row6_col4" class="data row6 col4" >df.loc[~df['loyalty_tier'].isin(TIER_DOMAIN), 'loyalty_tier'].tolist()</td>
+      <td id="T_18100_row6_col0" class="data row6 col0" >❌&nbsp;Failed</td>
+      <td id="T_18100_row6_col1" class="data row6 col1" >{'key': 'r07', 'dim': 'Validity', 'field': 'loyalty_tier', 'rule': 'Must be within domain', 'relevance': 'Valid category options are essential for accurate group reporting.', 'class': 'DOMAIN', 'noun': 'invalid loyalty tier', 'eval_fn': <function <lambda> at 0x7b256be154e0>}</td>
+      <td id="T_18100_row6_col2" class="data row6 col2" >3.3%</td>
+      <td id="T_18100_row6_col3" class="data row6 col3" >DOMAIN</td>
+      <td id="T_18100_row6_col4" class="data row6 col4" >df.loc[~df['loyalty_tier'].isin(_TIER_DOMAIN), 'loyalty_tier'].tolist()</td>
     </tr>
   </tbody>
 </table>
 </div>
 <p class="legend"><b>Legend</b> · <b>Affected</b>: rows affected · <b>%</b>: share of rows affected</p>
-<p class="legend"><strong>See also · <a href="#a_task_1_2_data_quality_tests">Data Quality Tests v2</a></strong>, with details and relevance for each rule.</p>
+<p class="legend"><strong>See also · <a href="#a_cr_t_1_2_data_quality_tests">Data Quality Tests v2</a></strong>, with details and relevance for each rule.</p>
 <br>
 <p><strong>Data Quality validation checks</strong> were performed against <strong>7 rules</strong>, assessing overall <em>accuracy</em>,
 <em>completeness</em>, and <em>plausibility</em> of data according to defined domains. The test covers checks for the following classes: NULL, UNIQUE, RANGE, FORMAT, DOMAIN.</p>
