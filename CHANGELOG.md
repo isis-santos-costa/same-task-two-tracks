@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `repo`     : `.gitignore` for Python bytecode caches.
 
 ### Changed
+- `config`   : Marked internals non-public (prefixed with '_')
+- `config`   : Importing explicitly from authored modules
+- `helpers`  : Importing explicitly from authored modules
+- `cells`    : Importing explicitly from authored modules
 - `cells`    : Every cell runs cleaner through `CellSpec`.
 - `cells`    : Task and snippet IDs now include the program, e.g. `a_cr_t_1_3_data_reconciliation` (recorded files renamed).
 
