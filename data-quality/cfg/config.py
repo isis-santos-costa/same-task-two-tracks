@@ -1,15 +1,14 @@
 # config.py -----------------------------------------------------------------------------------------------
 
-# --- libraries: authored ---
-from identity import TRACKS
-
 # --- libraries: standard ---
+import pandas as pd
 import warnings
-import pandas      as pd
-from   enum        import Enum
-from   pathlib     import Path
 from   collections import Counter
 from   dataclasses import dataclass
+from   enum        import Enum
+
+# --- libraries: authored ---
+from identity import TRACKS
 
 # development flags .......................................................................................
 
@@ -251,7 +250,7 @@ assert _missing_output_id == [], f'Not in _TASK_IDS registry: {_missing_output_i
 
 # comparison ..............................................................................................
 
-WIDTHS = dict(task=12, action=10, a=39, b=39)   # preferred share, %
+WIDTHS = {'task': 12, 'action': 10, 'a': 39, 'b': 39}   # preferred share, %
 assert sum(WIDTHS.values()) == 100
 
 COMPARISON = [
@@ -460,7 +459,7 @@ RULES_CONFIG_SERVICE_TICKETS = [
         , 'relevance' : 'Valid category options are essential for accurate group reporting.'
         , 'class'     : 'RANGE'
         , 'noun'      : 'invalid priority value'
-        , 'eval_fn'   : lambda df: df.loc[~(lambda s: s.between(1, 5) & (s % 1 == 0))(pd.to_numeric(df['priority'], errors='coerce')), 'priority'].tolist()
+        , 'eval_fn'   : lambda df: (pd.to_numeric(df['priority'], errors='coerce').pipe(lambda s: df.loc[~(s.between(1, 5) & (s % 1 == 0)), 'priority'].tolist()))
     },
     {
           'key'       : 'r03'
