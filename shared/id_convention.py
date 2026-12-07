@@ -2,6 +2,7 @@
 
 import re
 
+
 def make_task_id(track, program_code, kind, module, task):
     return f'{track}_{program_code}_{kind[0]}_{module}_{task}'.lower()   # a_cr_t_1_1 · b_dk_j_1_1
 
