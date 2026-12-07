@@ -1,5 +1,32 @@
 # helpers.py ----------------------------------------------------------------------------------------------
 
+__all__ = (
+    'build_dq_tests_labels',
+    'build_missing_rates',
+    'build_reconciliation_report',
+    'build_report_text',
+    'check_snippets',
+    'extract_outlier_thresholds',
+    'finish_cell',
+    'fmt_signed_usd',
+    'get_cell_meta',
+    'get_core_profile_stat',
+    'get_commit_label',
+    'get_dq_tests',
+    'get_imputation_report',
+    'get_iso_date',
+    'get_metric_shift',
+    'get_missing_rates',
+    'get_missing_summary',
+    'get_rules_from_file',
+    'load_input',
+    'parse_us_address',
+    'reconcile_tables',
+    'record_zip',
+    'style_table',
+    'use',
+)
+
 # --- libraries • standard ---
 import base64
 import inspect
@@ -12,13 +39,19 @@ import warnings
 import zipfile
 from html         import escape
 from pathlib      import Path
-from rich.console import Console
 from typing       import NamedTuple
+
+# --- libraries • authored ---
+import config as cfg
 
 # --- libraries • third-party ---
 import matplotlib.pyplot as plt
 import numpy             as np
 import pandas            as pd
+
+# --- libraries • authored ---
+from id_convention import make_task_id, make_snippet_id, slugify, parse_action
+from identity      import FONT, THEMES, TRACK_CSS
 
 # --- libraries • display ---
 from IPython.display   import FileLink
@@ -29,18 +62,21 @@ from pandas.api.types  import is_numeric_dtype as is_num
 from pandas.api.types  import is_integer_dtype as is_int
 from pandas.api.types  import is_float_dtype   as is_float
 from pandas.api.types  import is_bool_dtype    as is_bool
+from rich.console      import Console
 from rich.markdown     import Markdown
-
-# --- libraries • authored ---
-import config as cfg
-from id_convention import make_task_id, make_snippet_id, slugify, parse_action
-from identity      import FONT, THEMES, TRACK_CSS
 
 # authored functions versioning ...........................................................................
 
+
 _REGISTRY = {}
 
-def versioned(name, version):
+
+def use(name, version=None):
+    versions = _REGISTRY[name]
+    return versions[max(versions) if version is None else version]
+
+
+def _versioned(name, version):
     def wrap(fn):
         versions = _REGISTRY.setdefault(name, {})
         assert cfg.DEV.allow_version_overwrite or version not in versions, f'{name} v{version} already registered'
@@ -50,12 +86,7 @@ def versioned(name, version):
     return wrap
 
 
-def use(name, version=None):
-    versions = _REGISTRY[name]
-    return versions[max(versions) if version is None else version]
-
-
-def build_see_also(name, current, function_title):
+def _build_see_also(name, current, function_title):
     versions = cfg.VERSION_NOTES[name]
     latest = max(versions)
     if current == latest:
@@ -97,15 +128,14 @@ def build_report_text(spec, df=None, act_res=None, artifact=None, intro=None, in
     formats  = {**(getattr(act_res, 'formats' , None) or {}), **act_kw.get('formats', {}), **style_kw.pop('formats', {})}
     style_kw = {**act_kw, **style_kw, **({'formats': formats} if formats else {})}
     
+    if formats:
+        style_kw['formats'] = formats
+    
     name, note  = parse_action(spec.action)
     action_html = escape(name) + (f' <span class="pill">{escape(note)}</span>' if note else '')
 
     section_label = spec.section_label or action_html or 'Raw Data'
     target_df     = act_res.table if act_res is not None else df
-
-    formats = {**(getattr(act_res, 'formats', None) or {}), **style_kw.pop('formats', {})}
-    if formats:
-        style_kw['formats'] = formats
 
     label     = f'`{spec.table_label or slugify(section_label)}`' if target_df is not None else ''
     styled_df = style_table(target_df, spec.track, **style_kw)    if target_df is not None else ''
@@ -219,7 +249,7 @@ def style_table(
             f'border:1px solid {outer}; border-radius:8px; box-shadow:{shadow}; background:{bg};">{html}</div>')
 
 
-def fig_to_img_html(fig, alt, dpi=None, transparent=True, width=None, fill=False, tight=False):
+def _fig_to_img_html(fig, alt, dpi=None, transparent=True, width=None, fill=False, tight=False):
     buf = io.BytesIO()
     fig.savefig(buf, format='png', transparent=transparent, dpi=dpi or cfg.DEV.chart_dpi, 
                 bbox_inches='tight' if tight else None,
@@ -230,7 +260,7 @@ def fig_to_img_html(fig, alt, dpi=None, transparent=True, width=None, fill=False
     return f'<img src="data:image/png;base64,{img}" alt="{alt}" style="{width}height:auto" />'
 
 
-def get_code_from_eval(eval_fn):
+def _get_code_from_eval(eval_fn):
   """
   Extract the code string from an eval function or lambda.
   Cleans up dictionary keys and multiline wrappers.
@@ -251,30 +281,26 @@ def get_code_from_eval(eval_fn):
     return 'lambda'
 
 
-def display_txt_as_md(file_path):
+def _display_txt_as_md(file_path):
     console = Console()
-    
     try:
-        text_content   = read_from_md(file_path)
+        text_content   = _read_from_md(file_path)
         formatted_text = re.sub(r"(?=R\d{2}_)", "\n", text_content)
         formatted_text = formatted_text.lstrip("\n")
         
         md = Markdown(formatted_text)
         console.print(md)
-    
     except FileNotFoundError:
         print(f"Error: The file '{file_path}' was not found.")
 
-    return
 
-
-def read_from_md(file_path):
+def _read_from_md(file_path):
   """Reads and returns the report content from the markdown file."""
   with open(file_path, "r", encoding="utf-8") as f:
     return f.read()
 
 
-def save_to_md(content, file_path):
+def _save_to_md(content, file_path):
     """
     Saves the compiled report string to a markdown file,
     automatically creating parent directories if they don't exist.
@@ -285,7 +311,7 @@ def save_to_md(content, file_path):
     return file_path
 
 
-def is_date(df_col):
+def _is_date(df_col):
     
     if pd.api.types.is_datetime64_any_dtype(df_col):
         return True
@@ -304,18 +330,14 @@ def is_date(df_col):
         try:
             parsed = pd.to_datetime(sample, errors='coerce')
             return parsed.notnull().mean() > 0.5
-        except Exception:
+        except (TypeError, ValueError, AttributeError):
             return False
             
     return False
 
 
-def to_dt(s: pd.Series) -> pd.Series:
+def _to_dt(s: pd.Series) -> pd.Series:
     return pd.to_datetime(s, format='mixed')
-
-
-def to_iso_dt(dt):
-    return dt.strftime('%Y-%m-%d')
 
 
 def record_zip(root, name='recorded.zip'):
@@ -328,7 +350,7 @@ def record_zip(root, name='recorded.zip'):
     return FileLink(name)
 
 
-def build_legend(items):
+def _build_legend(items):
     """items: {term: meaning} -> one themed legend line."""
     body = ' · '.join(f'<b>{k}</b>: {v}' for k, v in items.items())
     return f'<p class="legend"><b>Legend</b> · {body}</p>'
@@ -337,7 +359,7 @@ def build_legend(items):
 def get_commit_label(repo_dir):
     """'v0.2.0' on an exact tag, else the short SHA (plus '+' if ahead of the last tag)."""
     def git(*args):
-        r = subprocess.run(['git', '-C', str(repo_dir), *args], capture_output=True, text=True)
+        r = subprocess.run(['git', '-C', str(repo_dir), *args], check=False, capture_output=True, text=True)
         return r.stdout.strip() if r.returncode == 0 else ''
     sha = git('rev-parse', '--short', 'HEAD')
     tag = git('describe', '--tags', '--exact-match')
@@ -347,15 +369,9 @@ def get_commit_label(repo_dir):
     return f'{last}+ · {sha}' if last else sha
 
 
-def sort_cat(col_name, cat_order):
+def _sort_cat(col_name, cat_order):
     """Sort categorical"""
     return lambda df: df[col_name].astype(CategoricalDtype(categories=cat_order, ordered=True))
-
-
-def get_clean_dict(d):
-    """Return a dictionary without string quotation marks on keys."""
-    content = ", ".join(f"{k}: {v}" for k, v in d.items())
-    return f"{{{content}}}"
 
 
 def get_metric_shift(raw_series, proc_series, func):
@@ -420,7 +436,7 @@ def fmt_signed_usd(val: float) -> str:
 
 # code cells ..............................................................................................
 
-class CellMeta(NamedTuple):
+class _CellMeta(NamedTuple):
     task_id:    str
     task_title: str
     path_out:   Path | None
@@ -433,23 +449,23 @@ def get_cell_meta(path_out_reports, spec: cfg.CellSpec, show_title=False):
     )
     tid   = make_task_id(spec.track, cfg.PROGRAMS[spec.program].code, spec.kind, spec.module, spec.task)
     title = f'<h3>{cfg.KINDS[spec.kind]} {spec.module}.{spec.task}: {cfg.TASK_TITLES[spec.task_key]}</h3>' if show_title else ''
-    return CellMeta(tid, title, path_out_reports.get(tid))
+    return _CellMeta(tid, title, path_out_reports.get(tid))
 
 
-def finish_cell(spec: cfg.CellSpec, meta: CellMeta, report_text, dev_render_md=None):
+def finish_cell(spec: cfg.CellSpec, meta: _CellMeta, report_text, dev_render_md=None):
     """Close a task cell: show the report, save it, and (in dev mode) read it back."""
     if dev_render_md is None:
         dev_render_md = cfg.DEV.render_md
-    render_cell(spec, meta, report_text)
+    _render_cell(spec, meta, report_text)
     if not meta.path_out:
         return
-    save_to_md(report_text, meta.path_out)
+    _save_to_md(report_text, meta.path_out)
     if dev_render_md:
-        display_txt_as_md(meta.path_out)
+        _display_txt_as_md(meta.path_out)
     return
 
 
-def render_cell(spec: cfg.CellSpec, meta: CellMeta, report_text):
+def _render_cell(spec: cfg.CellSpec, meta: _CellMeta, report_text):
     anchors = f"<a id='{meta.task_id}'></a>" if spec.is_first_action_in_task else ''
     if spec.action != cfg.NO_ACTION:
         anchors += f"<a id='{make_snippet_id(meta.task_id, spec.action)}'></a>"
@@ -462,7 +478,7 @@ def render_cell(spec: cfg.CellSpec, meta: CellMeta, report_text):
 
 # Data Profiling ..............................................................................
 
-class ProfileResult(NamedTuple):
+class _ProfileResult(NamedTuple):
     table         : object
     legend        : str    = ''
     report        : str    = ''
@@ -481,8 +497,8 @@ class ProfileResult(NamedTuple):
 
 # --- versions ---
 
-@versioned('get_data_profile', 1)
-def get_data_profile_v1(df):
+@_versioned('get_data_profile', 1)
+def _get_data_profile(df):
 
     total_rows = len(df)
     
@@ -539,16 +555,16 @@ def get_data_profile_v1(df):
         }
     )
 
-    profile_see_also = build_see_also('get_data_profile', 1, 'Data Profiling')
+    profile_see_also = _build_see_also('get_data_profile', 1, 'Data Profiling')
 
-    return ProfileResult(
+    return _ProfileResult(
         table    = profile_df, 
         see_also = profile_see_also
     )
 
 
-@versioned('get_data_profile', 2)
-def get_data_profile_v2(df):
+@_versioned('get_data_profile', 2)
+def _get_data_profile(df):
 
     
     def _fmt_value(x, kind, is_pct=False):
@@ -591,9 +607,9 @@ def get_data_profile_v2(df):
         
         if f_class == 'num':
             
-            is_dt  = is_date(df[col])
+            is_dt  = _is_date(df[col])
             kind   = 'date' if is_dt else ('int' if is_int(df[col]) else 'float')
-            series = to_dt(df[col]) if is_dt else df[col]
+            series = _to_dt(df[col]) if is_dt else df[col]
 
             prefix = ('[rcv]-' if not is_dt else '') + '[mean]-[q0-25-50-75-100]]⸺'
             
@@ -612,7 +628,7 @@ def get_data_profile_v2(df):
 
                 txt = prefix + str(payload).replace("'", "")
             
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError) as e:
                 txt += f'error ({type(e).__name__})'
                 
         else:
@@ -636,8 +652,8 @@ def get_data_profile_v2(df):
             ascending=False,
         )
         .assign(
-            field_class   =sort_cat('field_class'   , cfg.PROFILE_CLASS_ORDER   ),
-            field_subclass=sort_cat('field_subclass', cfg.PROFILE_SUBCLASS_ORDER),
+            field_class   =_sort_cat('field_class'   , cfg.PROFILE_CLASS_ORDER   ),
+            field_subclass=_sort_cat('field_subclass', cfg.PROFILE_SUBCLASS_ORDER),
         )
         .reset_index(drop=True)
     )
@@ -654,12 +670,12 @@ def get_data_profile_v2(df):
         }
     )
 
-    profile_legend = build_legend(cfg.PROFILE_LEGEND)
-    profile_report, profile_report_help = get_profile_report(profile_data)
+    profile_legend = _build_legend(cfg.PROFILE_LEGEND)
+    profile_report, profile_report_help = _get_profile_report(profile_data)
 
-    profile_see_also = build_see_also('get_data_profile', 2, 'Data Profiling')
+    profile_see_also = _build_see_also('get_data_profile', 2, 'Data Profiling')
 
-    return ProfileResult(
+    return _ProfileResult(
         table       = profile_df, 
         legend      = profile_legend, 
         report      = profile_report,
@@ -668,8 +684,8 @@ def get_data_profile_v2(df):
     )
 
 
-@versioned('get_data_profile', 3)   # current
-def get_data_profile_v3(df, track):
+@_versioned('get_data_profile', 3)   # current
+def _get_data_profile(df, track):
 
     warnings.filterwarnings('ignore', message='.*Parsing dates.*', category=UserWarning)
 
@@ -712,12 +728,12 @@ def get_data_profile_v3(df, track):
         
         if f_class == 'num':
             
-            is_dt  = is_date(df[col])
+            is_dt  = _is_date(df[col])
             kind   = 'date' if is_dt else ('int' if is_int(df[col]) else 'float')
 
             with warnings.catch_warnings(record=True) as w:
                 warnings.simplefilter('always')
-                series = to_dt(df[col]) if is_dt else df[col]
+                series = _to_dt(df[col]) if is_dt else df[col]
             
             if is_dt:
                 parsing_warnings = [str(warn.message) for warn in w if 'Parsing dates' in str(warn.message)]
@@ -744,7 +760,7 @@ def get_data_profile_v3(df, track):
                 txt = ( '-'.join(f'[{n}]' for n, _ in parts) + '⸺['
                      + ', '.join(f'[{v}]' for _, v in parts) + ']')
 
-            except Exception as e:
+            except (TypeError, ValueError, AttributeError) as e:
                 txt = f'error ({type(e).__name__})'
                 
         else:
@@ -774,8 +790,8 @@ def get_data_profile_v3(df, track):
             ascending=False,
         )
         .assign(
-            field_class   =sort_cat('field_class'   , cfg.PROFILE_CLASS_ORDER   ),
-            field_subclass=sort_cat('field_subclass', cfg.PROFILE_SUBCLASS_ORDER),
+            field_class   =_sort_cat('field_class'   , cfg.PROFILE_CLASS_ORDER   ),
+            field_subclass=_sort_cat('field_subclass', cfg.PROFILE_SUBCLASS_ORDER),
         )
         .reset_index(drop=True)
     )
@@ -792,15 +808,15 @@ def get_data_profile_v3(df, track):
         }
     )
 
-    profile_legend = build_legend(cfg.PROFILE_LEGEND)
-    profile_report, profile_report_help = get_profile_report(profile_data, date_assessment)
-    profile_distributions = get_distributions_html(df, track, show_box_plot=True)
+    profile_legend = _build_legend(cfg.PROFILE_LEGEND)
+    profile_report, profile_report_help = _get_profile_report(profile_data, date_assessment)
+    profile_distributions = _get_distributions_html(df, track, show_box_plot=True)
 
-    profile_styled = style_profile_table(profile_df, track)
+    profile_styled = _style_profile_table(profile_df, track)
 
-    profile_see_also = build_see_also('get_data_profile', 3, 'Data Profiling')
+    profile_see_also = _build_see_also('get_data_profile', 3, 'Data Profiling')
 
-    return ProfileResult(
+    return _ProfileResult(
         table         = profile_df,
         legend        = profile_legend,
         report        = profile_report,
@@ -815,7 +831,7 @@ def get_data_profile_v3(df, track):
 
 # --- helpers ---
 
-def get_profile_report(df, date_assessment=''):
+def _get_profile_report(df, date_assessment=''):
     
     total_records = int(df['non_null_cnt'].max())
 
@@ -869,15 +885,15 @@ def get_profile_report(df, date_assessment=''):
     return profiling_analysis, profiling_analysis_help
 
 
-@versioned('get_field_subclass', 1)
-def get_field_subclass_v1(df_col):
+@_versioned('get_field_subclass', 1)
+def _get_field_subclass(df_col):
     try:
         if use('get_field_class', 1)(df_col)=='cat':
             if df_col.nunique()<=cfg.LOW_CARDIN_THRESH:
                 field_subclass = 'low-cardinality'
             else:
                 field_subclass = 'high-cardinality'
-        elif is_date (df_col): field_subclass = 'date'
+        elif _is_date (df_col): field_subclass = 'date'
         elif is_int  (df_col): field_subclass = 'integer'
         elif is_float(df_col): field_subclass = 'float'
         else: return 'unknown'
@@ -886,18 +902,16 @@ def get_field_subclass_v1(df_col):
         return 'unknown field_class'
 
 
-@versioned('get_field_class', 1)
-def get_field_class_v1(df_col):
-    if (not is_num(df_col) and not is_date(df_col)):
-        field_class = 'cat'
-    elif df_col.dtype=='bool':
+@_versioned('get_field_class', 1)
+def _get_field_class(df_col):
+    if (not is_num(df_col) and not _is_date(df_col)) or df_col.dtype=='bool':
         field_class = 'cat'
     else:
         field_class = 'num'
     return field_class
     
     
-def get_distributions_html(df, track, show_box_plot=False, max_per_row=6):
+def _get_distributions_html(df, track, show_box_plot=False, max_per_row=6):
     """Histogram per numerical field, plus box plots below them if show_box_plot."""
     
     t = THEMES[track.lower()]
@@ -915,11 +929,15 @@ def get_distributions_html(df, track, show_box_plot=False, max_per_row=6):
 
     def draw_box(ax, data):
         ax.boxplot(data, vert=False, widths=0.6, patch_artist=True,
-                   boxprops=dict(facecolor=t['rule'], edgecolor=t['body_fg']),
-                   medianprops=dict(color=t['body_bg'], linewidth=2),
-                   whiskerprops=dict(color=t['body_fg']), capprops=dict(color=t['body_fg']),
-                   flierprops=dict(marker='o', markerfacecolor=t['body_fg'],
-                                   markeredgecolor=t['body_fg'], markersize=4))
+                   boxprops={'facecolor': t['rule'], 'edgecolor': t['body_fg']},
+                   medianprops={'color': t['body_bg'], 'linewidth': 2},
+                   whiskerprops={'color': t['body_fg']}, capprops={'color': t['body_fg']},
+                   flierprops={
+                       'marker': 'o',
+                       'markerfacecolor': t['body_fg'],
+                       'markeredgecolor': t['body_fg'],
+                       'markersize': 4,}
+                  )
         ax.set_yticks([])
 
     def make_img(col):
@@ -942,7 +960,7 @@ def get_distributions_html(df, track, show_box_plot=False, max_per_row=6):
             ax.patch.set_alpha(0)
         fig.subplots_adjust(left=0.2, right=0.96, bottom=0.14, top=0.86)
         fig.patch.set_alpha(0)
-        return fig_to_img_html(fig, col)
+        return _fig_to_img_html(fig, col)
 
 
     def make_rows(items):
@@ -976,10 +994,16 @@ def get_missing_summary(df, target_col, group_col, top_n=cfg.LOW_CARDIN_THRESH):
     )
     if top_n:
         summary = summary.head(top_n)
-    return get_clean_dict(summary.to_dict())
+    return _get_clean_dict(summary.to_dict())
 
 
-def extract_outlier_thresholds(profile: ProfileResult | pd.DataFrame, col: str) -> tuple[float | None, float | None]:
+def _get_clean_dict(d):
+    """Return a dictionary without string quotation marks on keys."""
+    content = ", ".join(f"{k}: {v}" for k, v in d.items())
+    return f"{{{content}}}"
+
+
+def extract_outlier_thresholds(profile: _ProfileResult | pd.DataFrame, col: str) -> tuple[float | None, float | None]:
     """Parse lower and upper Tukey fence thresholds from a column's Core Profile."""
     
     out_val = get_core_profile_stat(profile, col, 'out')
@@ -1000,7 +1024,7 @@ def extract_outlier_thresholds(profile: ProfileResult | pd.DataFrame, col: str) 
 
 
 def get_core_profile_stat(
-    profile: ProfileResult | pd.DataFrame,
+    profile: _ProfileResult | pd.DataFrame,
     column: str,
     *elements: str,
 ) -> float | str | None | tuple[float | str | None, ...]:
@@ -1009,7 +1033,7 @@ def get_core_profile_stat(
     tbl = profile.table if hasattr(profile, 'table') else profile
     row = tbl.loc[tbl['Column'] == column, 'Core profile']
     assert not row.empty, f'Column {column!r} not found. Available: {tbl["Column"].tolist()}'
-    stats = parse_core_profile(row.iloc[0])
+    stats = _parse_core_profile(row.iloc[0])
 
     def _resolve(el: str) -> float | str | None:
         key = el if el in stats else cfg.STAT_ALIASES.get(el, el)
@@ -1020,7 +1044,7 @@ def get_core_profile_stat(
     return values[0] if len(values) == 1 else values
 
 
-def parse_core_profile(core_str: str) -> dict[str, float | str | None]:
+def _parse_core_profile(core_str: str) -> dict[str, float | str | None]:
     """Parse '[k1]-[k2]⸺[[v1], [v2]]' into a flat dict with typed numeric values."""
     assert '⸺' in core_str, f'Invalid Core profile format: {core_str!r}'
     schema_part, values_part = core_str.split('⸺', 1)
@@ -1051,7 +1075,7 @@ def parse_core_profile(core_str: str) -> dict[str, float | str | None]:
     return parsed
 
 
-def style_profile_table(table, track, **kw):
+def _style_profile_table(table, track, **kw):
     defaults = {
         'right_cols' : cfg.PROFILE_RIGHT_COLS,
         'nowrap_cols': ('Core profile',),
@@ -1062,7 +1086,7 @@ def style_profile_table(table, track, **kw):
 
 # Data Quality Tests ..........................................................................
 
-class TestsResult(NamedTuple):
+class _TestsResult(NamedTuple):
     table         : object
     legend        : str  = ''
     report        : str  = ''
@@ -1078,7 +1102,7 @@ def get_rules_from_file(file_path, track='a', header_shift=3):
   Reads the Rules Markdown file, normalizes headings, restores rule-level line breaks,
   and wraps it in a card themed by the track.
   """
-  text_content   = read_from_md(file_path)
+  text_content   = _read_from_md(file_path)
   formatted_text = re.sub(r'(?=\bR\d{2}_)', '\n', text_content)
 
   def shift_header(match):
@@ -1097,18 +1121,18 @@ def get_dq_tests(df, rules_config, version=None):
     rows      = use(name, version)(df, rules_config)
     shown     = version or max(_REGISTRY[name])
     table     = pd.DataFrame(rows).set_index(['ID', 'Dimension', 'Field', 'Rule'])
-    return TestsResult(
+    return _TestsResult(
         table    = table,
-        legend   = build_legend(cfg.DQ_TESTS_LEGEND),
-        report   = get_dq_tests_report(table),
-        see_also = build_see_also(name, shown, 'Data Quality Tests'),
+        legend   = _build_legend(cfg.DQ_TESTS_LEGEND),
+        report   = _get_dq_tests_report(table),
+        see_also = _build_see_also(name, shown, 'Data Quality Tests'),
     )
 
 
 # --- versions ---
 
-@versioned('get_dq_tests_result', 1)
-def get_dq_tests_result_v1(df, rules_config):
+@_versioned('get_dq_tests_result', 1)
+def _get_dq_tests_result(df, rules_config):
     """Evaluate df against Data Quality rules."""
     dq_test_data = []
     for i, rule in enumerate(rules_config, start=1):
@@ -1123,13 +1147,13 @@ def get_dq_tests_result_v1(df, rules_config):
             , 'Affected'  : rule
             , '%'         : f'{cnt / len(df):.1%}'
             , 'Class'     : rule['class']
-            , 'Code' : get_code_from_eval(rule['eval_fn'])
+            , 'Code' : _get_code_from_eval(rule['eval_fn'])
         })
     return dq_test_data
 
 
-@versioned('get_dq_tests_result', 2)
-def get_dq_tests_result_v2(df, rules_config):
+@_versioned('get_dq_tests_result', 2)
+def _get_dq_tests_result(df, rules_config):
     """
     Evaluate df against Data Quality rules.
     v2 Adds 'Details' and 'Relevance'
@@ -1137,7 +1161,7 @@ def get_dq_tests_result_v2(df, rules_config):
     dq_test_data = []
     for i, rule in enumerate(rules_config, start=1):
         bad_items = rule['eval_fn'](df)
-        cnt, msg  = get_dq_test_findings(bad_items, rule['noun'])
+        cnt, msg  = _get_dq_test_findings(bad_items, rule['noun'])
         dq_test_data.append({
               'ID'        : f"Rule {i:02d}"
             , 'Dimension' : rule['dim']
@@ -1147,7 +1171,7 @@ def get_dq_tests_result_v2(df, rules_config):
             , 'Affected'  : cnt
             , '%'         : f'{cnt / len(df):.1%}'
             , 'Class'     : rule['class']
-            , 'Code' : get_code_from_eval(rule['eval_fn'])
+            , 'Code' : _get_code_from_eval(rule['eval_fn'])
             , 'Details'   : msg
             , 'Relevance' : rule['relevance']
         })
@@ -1156,7 +1180,7 @@ def get_dq_tests_result_v2(df, rules_config):
 
 # --- report ---
 
-def get_dq_tests_report(dq_tests_df):
+def _get_dq_tests_report(dq_tests_df):
     """
     Generates a dynamic narrative summary from the Data Quality tests DataFrame,
     evaluating overall accuracy, completeness, plausibility, and test outcomes.
@@ -1201,7 +1225,7 @@ The overall quality of raw data is mixed, and some fields require cleaning.
 
 # --- helpers ---
 
-def get_dq_test_findings(items, noun='value'):
+def _get_dq_test_findings(items, noun='value'):
     """
     For each Data Quality test:
     Calculates count and returns a clean, pluralized detail string.
@@ -1234,7 +1258,7 @@ def build_dq_tests_labels(df):
 
 # Data Reconciliation .........................................................................
 
-class ReconcileResult(NamedTuple):
+class _ReconcileResult(NamedTuple):
     reconciled : bool
     notes      : list
     mismatches : object = None
@@ -1263,7 +1287,7 @@ def reconcile_tables(source_df, target_df):
         reconciled = True
         notes = 'Reconciled: Target is identical to source.'
         mismatch_df = None
-        return ReconcileResult(reconciled, notes, mismatch_df)
+        return _ReconcileResult(reconciled, notes, mismatch_df)
 
     reconciled = False
     notes = []
@@ -1333,7 +1357,7 @@ def reconcile_tables(source_df, target_df):
     else:
         notes.append('Differences found:<br><br>')
     
-    return ReconcileResult(reconciled, notes, mismatch_df)
+    return _ReconcileResult(reconciled, notes, mismatch_df)
 
 
 # Missing Data ................................................................................
@@ -1366,7 +1390,7 @@ def build_missing_rates(target, rates, overall, observations, track, min_effect=
     )
 
     missingness_summary_table = style_table(summary_df, track)
-    missingness_summary_chart = get_missing_rates_chart(rates, overall, target, track, min_effect)
+    missingness_summary_chart = _get_missing_rates_chart(rates, overall, target, track, min_effect)
 
     num_fmt = {
             'n'           : '{:,}',
@@ -1377,7 +1401,7 @@ def build_missing_rates(target, rates, overall, observations, track, min_effect=
     full_missingness_table = style_table(
         rates, track,
         formats=num_fmt,
-        row_styles=[make_lift_row_style(track, min_effect)],
+        row_styles=[_make_lift_row_style(track, min_effect)],
         max_height='360px',
     )
 
@@ -1403,7 +1427,7 @@ def build_missing_rates(target, rates, overall, observations, track, min_effect=
             spine.set_edgecolor(t['muted_fg'])
 
     plt.xlabel(f'% {target} missing (dashed = overall {overall:.0%})', color=t['muted_fg'])
-    full_missingness_chart = fig_to_img_html(fig, alt)
+    full_missingness_chart = _fig_to_img_html(fig, alt)
 
     missing_rates = f"""
 Overall missing `{target}`: **{overall:.1%}**<br><br>
@@ -1418,17 +1442,7 @@ Overall missing `{target}`: **{overall:.1%}**<br><br>
     return missing_rates
 
 
-def make_lift_style(track, min_effect=0.25):
-        t = THEMES[track.lower()]
-        def fn(v):
-            if pd.isna(v) or abs(v) < min_effect:
-                return ''
-            c, bg = (t['warn'], t['warn_bg']) if v > 0 else (t['ok'], t['ok_bg'])
-            return f'color:{c} !important;background-color:{bg} !important;font-weight:600;'
-        return fn
-
-
-def make_lift_row_style(track, min_effect, col='lift'):
+def _make_lift_row_style(track, min_effect, col='lift'):
     t = THEMES[track.lower()]
     def fn(row):
         v = row[col]
@@ -1440,7 +1454,7 @@ def make_lift_row_style(track, min_effect, col='lift'):
     return fn
 
 
-def get_missing_rates_chart(rates, overall, target, track, min_effect=0.10, top=15, min_n=100):
+def _get_missing_rates_chart(rates, overall, target, track, min_effect=0.10, top=15, min_n=100):
     t = THEMES[track.lower()]
     d = rates[rates['n'] >= min_n]
     d = d.loc[d['lift'].abs().sort_values(ascending=False).index].head(top).sort_values('lift')
@@ -1457,7 +1471,7 @@ def get_missing_rates_chart(rates, overall, target, track, min_effect=0.10, top=
     for s in ('left', 'bottom'):
         ax.spines[s].set_color(t['line'])
     fig.patch.set_alpha(0); ax.patch.set_alpha(0)
-    return fig_to_img_html(fig, f'Missing {target} by group')
+    return _fig_to_img_html(fig, f'Missing {target} by group')
 
 
 def get_missing_rates(df, target, n_buckets=5):
@@ -1531,37 +1545,37 @@ def get_imputation_report(
 
     # --- data imputation (⚠ use with caution) ---
     
-    dist_df, _ = get_missing_col_distribution_by_other_cols_group(df, target_col)
+    dist_df, _ = _get_missing_col_distribution_by_other_cols_group(df, target_col)
     
-    group_col, max_group_shift = select_conditioner_col(dist_df, min_group_gap)
+    group_col, max_group_shift = _select_conditioner_col(dist_df, min_group_gap)
     
     imputed_dfs = {}
-    imputed_dfs['prop'] = impute_by_group_dist(df, target_col, dist_df, group_col=group_col)
-    imputed_dfs['mode'] = impute_by_mode      (df, target_col)
+    imputed_dfs['prop'] = _impute_by_group_dist(df, target_col, dist_df, group_col=group_col)
+    imputed_dfs['mode'] = _impute_by_mode      (df, target_col)
     
     raw_dist, prop_dist, mode_dist = [
-        get_ratio_dist(d, target_col) for d in (df, *imputed_dfs.values())]
+        _get_ratio_dist(d, target_col) for d in (df, *imputed_dfs.values())]
     
-    raw_miss_cnt, remaining_miss_cnt = (get_missing_cnt(d, target_col) for d in (df, imputed_dfs['prop']))
+    raw_miss_cnt, remaining_miss_cnt = (_get_missing_cnt(d, target_col) for d in (df, imputed_dfs['prop']))
     
-    imputation_summary_table = build_imputation_summary_table(
+    imputation_summary_table = _build_imputation_summary_table(
         target_col, raw_dist, prop_dist, mode_dist, spec.track, min_effect)
     
-    imputation_proportional, imputation_naive_mode = [build_imputation_before_after(
+    imputation_proportional, imputation_naive_mode = [_build_imputation_before_after(
         df, df_imputed, target_col, spec.track, group_col=group_col) for df_imputed in imputed_dfs.values()]
     
-    audit_df, cat_cols = build_full_imputation_audit(df, imputed_dfs['prop'], imputed_dfs['mode'], target_col)
+    audit_df, cat_cols = _build_full_imputation_audit(df, imputed_dfs['prop'], imputed_dfs['mode'], target_col)
     cats               = raw_dist.index
     
-    audit_table = build_imputation_audit_table(audit_df, cat_cols, target_col, spec.track, min_effect)
-    dist_table  = build_imputation_dist_table ( dist_df,     cats, target_col, spec.track, min_effect)
+    audit_table = _build_imputation_audit_table(audit_df, cat_cols, target_col, spec.track, min_effect)
+    dist_table  = _build_imputation_dist_table ( dist_df,     cats, target_col, spec.track, min_effect)
     
     # --- imputation analysis ---
     
-    prop_drift = calc_max_drift(prop_dist, raw_dist)
-    mode_drift = calc_max_drift(mode_dist, raw_dist)
+    prop_drift = _calc_max_drift(prop_dist, raw_dist)
+    mode_drift = _calc_max_drift(mode_dist, raw_dist)
     
-    kpis = build_kpi_strip([
+    kpis = _build_kpi_strip([
         ('Remaining missing',                           f'{remaining_miss_cnt:,}', f'from {raw_miss_cnt:,}'),
         ('Max overall drift · proportional imputation', f'{prop_drift:.2%}',       'vs observed'),
         ('Max overall drift · mode imputation',         f'{mode_drift:.2%}',       'vs observed'),
@@ -1582,13 +1596,13 @@ def get_imputation_report(
     return imputation_report
 
 
-def build_imputation_audit_table(df, cat_cols, target_col, track, min_effect) -> str:
+def _build_imputation_audit_table(df, cat_cols, target_col, track, min_effect) -> str:
     fmt = {'n (before)': '{:,.0f}', 'n (after)': '{:,.0f}', 'imputation_drift': '{:.2%}', 'naive_imputation_drift': '{:.2%}'}
     for c in cat_cols:
         fmt[f'{c} (before)'] = '{:.1%}'
         fmt[f'{c} (after)']  = '{:.1%}'
     caption = f'Full cross-column imputation distribution audit · {target_col}'
-    cell_styles={'naive_imputation_drift': make_lift_style(track, min_effect)}
+    cell_styles={'naive_imputation_drift': _make_lift_style(track, min_effect)}
     return style_table(
         df          = df,
         track       = track,
@@ -1597,11 +1611,22 @@ def build_imputation_audit_table(df, cat_cols, target_col, track, min_effect) ->
         cell_styles = cell_styles,
         max_height  = '420px',
         )
+
+
+def _make_lift_style(track, min_effect=0.25):
+        t = THEMES[track.lower()]
+        def fn(v):
+            if pd.isna(v) or abs(v) < min_effect:
+                return ''
+            c, bg = (t['warn'], t['warn_bg']) if v > 0 else (t['ok'], t['ok_bg'])
+            return f'color:{c} !important;background-color:{bg} !important;font-weight:600;'
+        return fn
+
     
-def build_imputation_dist_table(df, cats, target_col, track, min_effect) -> str:
+def _build_imputation_dist_table(df, cats, target_col, track, min_effect) -> str:
     fmt = {'n': '{:,}', **{c: '{:.1%}' for c in cats}}
     caption = f'Pre-imputation distributions · {target_col}'
-    row_styles=[make_lift_row_style(track, min_effect, col='max_group_gap')]
+    row_styles=[_make_lift_row_style(track, min_effect, col='max_group_gap')]
     right_cols=['dominant_gap']
     hide_cols=['max_group_gap']
     return style_table(
@@ -1616,19 +1641,19 @@ def build_imputation_dist_table(df, cats, target_col, track, min_effect) -> str:
         )
 
 
-def impute_by_mode(df: pd.DataFrame, target_col: str) -> pd.DataFrame:
+def _impute_by_mode(df: pd.DataFrame, target_col: str) -> pd.DataFrame:
     mode_val = df[target_col].mode().iloc[0]
     return df.assign(**{target_col: df[target_col].fillna(mode_val)})
 
 
-def get_ratio_dist(df: pd.DataFrame, col: str) -> pd.Series:
+def _get_ratio_dist(df: pd.DataFrame, col: str) -> pd.Series:
     return df[col].value_counts(normalize=True)
 
 
-def get_missing_cnt(df: pd.DataFrame, col: str) -> int:
+def _get_missing_cnt(df: pd.DataFrame, col: str) -> int:
     return df[col].isna().sum()
 
-def select_conditioner_col(df, min_gap) -> tuple[str | None, float]:
+def _select_conditioner_col(df, min_gap) -> tuple[str | None, float]:
     groups_df       = df[df['column'] != 'OVERALL']
     top_row         = groups_df.iloc[0]
     group_col       = top_row['column'] if top_row['max_group_gap'] >= min_gap else None
@@ -1636,18 +1661,18 @@ def select_conditioner_col(df, min_gap) -> tuple[str | None, float]:
     return group_col, max_group_shift
 
 
-def calc_max_drift(imputed_dist, raw_dist) -> float:
+def _calc_max_drift(imputed_dist, raw_dist) -> float:
     return float((imputed_dist.reindex(raw_dist.index, fill_value=0) - raw_dist).abs().max())
 
 
-def build_full_imputation_audit(df_before, df_after, df_mode, target, n_buckets=5, max_cats=5):
+def _build_full_imputation_audit(df_before, df_after, df_mode, target, n_buckets=5, max_cats=5):
     """
     Compare observed vs. post-imputation `target` distributions across EVERY column and group,
     alongside Naive Mode drift as a baseline reference.
     """
-    before_dist, _ = get_missing_col_distribution_by_other_cols_group(df_before, target, n_buckets, max_cats)
-    after_dist, _  = get_missing_col_distribution_by_other_cols_group(df_after,  target, n_buckets, max_cats)
-    mode_dist, _   = get_missing_col_distribution_by_other_cols_group(df_mode,   target, n_buckets, max_cats)
+    before_dist, _ = _get_missing_col_distribution_by_other_cols_group(df_before, target, n_buckets, max_cats)
+    after_dist, _  = _get_missing_col_distribution_by_other_cols_group(df_after,  target, n_buckets, max_cats)
+    mode_dist, _   = _get_missing_col_distribution_by_other_cols_group(df_mode,   target, n_buckets, max_cats)
 
     cat_cols = [
         c for c in before_dist.columns
@@ -1690,7 +1715,7 @@ def build_full_imputation_audit(df_before, df_after, df_mode, target, n_buckets=
     return out, cat_cols
 
 
-def get_missing_col_distribution_by_other_cols_group(df, target, n_buckets=5, max_cats=5):
+def _get_missing_col_distribution_by_other_cols_group(df, target, n_buckets=5, max_cats=5):
     """ distribution of `target` per group across every other column."""
     from pandas.api.types import is_datetime64_any_dtype as is_dt
     from pandas.api.types import is_numeric_dtype        as is_num
@@ -1767,7 +1792,7 @@ def get_missing_col_distribution_by_other_cols_group(df, target, n_buckets=5, ma
     return out, overall
 
 
-def build_imputation_before_after(
+def _build_imputation_before_after(
     df_before, df_after, target, track, group_col=None, n_buckets=5, max_cats=5
 ):
     """
@@ -1835,11 +1860,11 @@ def build_imputation_before_after(
     fig.patch.set_alpha(0)
     fig.tight_layout(rect=(0, 0.08, 1, 1))
 
-    return fig_to_img_html(fig, alt=f'{target} distribution before vs after imputation',
+    return _fig_to_img_html(fig, alt=f'{target} distribution before vs after imputation',
                        dpi=max(cfg.DEV.chart_dpi, 100), transparent=False, width='80%')
 
 
-def impute_by_group_dist(df, target, dist_df, group_col=None, n_buckets=5, max_cats=5, seed=42):
+def _impute_by_group_dist(df, target, dist_df, group_col=None, n_buckets=5, max_cats=5, seed=42):
     """
     Impute missing values in `target` by sampling from the observed distribution
     of `group_col` (or 'OVERALL' if `group_col` is None or a group has 0 observed rows).
@@ -1913,7 +1938,7 @@ def _make_groups(s, n_buckets=5, max_cats=5):
     return groups.where(s.notna(), 'missing')
 
 
-def build_imputation_summary_table(target, raw_dist, prop_dist, mode_dist, track, min_effect=0.03):
+def _build_imputation_summary_table(target, raw_dist, prop_dist, mode_dist, track, min_effect=0.03):
     """
     Build summary DataFrame on distributions of field with missingness:
     Raw vs. Proportional vs. Naive Mode.
@@ -1955,12 +1980,12 @@ def build_imputation_summary_table(target, raw_dist, prop_dist, mode_dist, track
         caption=f'Imputation method comparison · {target}',
         bold_first_col=True,
         formats=fmt,
-        row_styles=[make_lift_row_style(track, min_effect, col='max_overall_drift')],
+        row_styles=[_make_lift_row_style(track, min_effect, col='max_overall_drift')],
     )
     return summary_table_html
 
 
-def build_kpi_strip(items):
+def _build_kpi_strip(items):
     """Row of KPI tiles. items: list of (label, value, note)."""
     tiles = ''.join(f'<div class="kpi"><small>{l}</small><b>{v}</b><span>{n}</span></div>' for l, v, n in items)
     return f'<div class="kpis">{tiles}</div>'
