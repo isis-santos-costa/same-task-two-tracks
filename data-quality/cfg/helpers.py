@@ -32,7 +32,36 @@ from pandas.api.types  import is_bool_dtype    as is_bool
 from rich.markdown     import Markdown
 
 # --- libraries • authored ---
-from config        import *
+from config import (
+    ACTIONS,
+    AUDIT_ANALYSIS_TEMPLATE,
+    CellSpec,
+    CODE_HEADER,
+    COMPARISON,
+    CORE_DISTRIBUTION,
+    DEV,
+    DQ_TESTS_LEGEND,
+    IMPUTATION_REPORT,
+    KINDS,
+    LOADERS,
+    LOW_CARDIN_THRESH,
+    NO_ACTION,
+    OUTPUT_FILES,
+    PROFILE_ANALYSIS_HELP_TEMPLATE,
+    PROFILE_ANALYSIS_TEMPLATE,
+    PROFILE_CLASS_ORDER,
+    PROFILE_FMT,
+    PROFILE_LEGEND,
+    PROFILE_RIGHT_COLS,
+    PROFILE_SUBCLASS_ORDER,
+    PROFILE_TABLE_KW,
+    PROGRAMS,
+    RECORDED_TRACKS,
+    SMOOTH_HR,
+    STAT_ALIASES,
+    TASK_TITLES,
+    VERSION_NOTES,
+)
 from id_convention import make_task_id, make_snippet_id, slugify, parse_action
 from identity      import FONT, THEMES, TRACK_CSS
 
