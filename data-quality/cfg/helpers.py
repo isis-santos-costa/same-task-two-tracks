@@ -33,7 +33,7 @@ from rich.markdown     import Markdown
 
 # --- libraries • authored ---
 from config        import *
-from id_convention import *
+from id_convention import make_task_id, make_snippet_id, slugify, parse_action
 from identity      import FONT, THEMES, TRACK_CSS
 
 # authored functions versioning ...........................................................................
