@@ -1,24 +1,14 @@
 # TODO
 
-_Last updated: 2026-12-07 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 140h_
+_Last updated: 2026-12-08 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 144h_
 
 
 ## Latest
-   - Updated snippets to the new id convention `a_cr_t_1_3_data_reconciliation`
-   - Turned imports explicit: 
-      - `identity.py`
-      - `id_convention.py`
-      - `views.py` (notebook only)
-      - `config.py`
-      - `helpers.py`
-   - Added F821 to `pre-commit` checks by Ruff
-
+   - refactor: display task prompts (currently added as comments)
+      - First step: review all the task prompts commented out for full readability.
+      - Done when: all tasks display a prompt first thing after their titles, before Raw Data display; task_prompts.py is in Appendix A.
 
 ## In progress
-
-**refactor: display task prompts (currently added as comments)**
-   - First step: review all the task prompts commented out for full readability.
-   - Done when: all tasks display a prompt first thing after their titles, before Raw Data display.
 
 
 ## Next (in order)
@@ -33,7 +23,8 @@ _Last updated: 2026-12-07 · Release: v0.2.0+  (with unreleased changes) · Trac
    - Done when: the cell records a snippet and output, and the table row shows both pills.
 
 
-## Parked.
+## Parked
+- `build_report_text`: remove `intro` if confirmed unnecessary due to `task_prompts.py`
 - `reconcile_tables`: duplicate target keys, `key_col` parameter, dtype note.
 - Snippets-full; Track B (+add it to RECORDED_TRACKS).
 - `build_reconciliation_report`: format numbers
