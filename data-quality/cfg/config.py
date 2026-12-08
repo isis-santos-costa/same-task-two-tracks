@@ -41,9 +41,9 @@ __all__ = (
 
 # --- libraries: standard ---
 import warnings
-from   collections import Counter
-from   dataclasses import dataclass
-from   enum        import Enum
+from collections import Counter
+from dataclasses import dataclass
+from enum import Enum
 
 # --- libraries: authored ---
 from identity import TRACKS
@@ -316,6 +316,9 @@ CODE_HEADER = """
 <div class="bn t-{track}">
 <div class='bn-eb'>Track {TRACK}{eyebrow_suffix}</div>
 {task_title}
+{task_prompt}
+
+{smooth_hr}
 
 {report}
 
