@@ -9,10 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- `shared`   : `id_convention.py`, centralizing ID helpers previously in `views.py`.
-- `snippets` : `check_snippets`, comparing snippet files on disk with registry entries.
-- `config`   : `RECORDED_TRACKS`.
-- `repo`     : `.gitignore` for Python bytecode caches.
+- `task_prompts` : ID-keyed registry of task prompts, validated against the task registry at import.
+- `shared`       : `id_convention.py`, centralizing ID helpers previously in `views.py`.
+- `snippets`     : `check_snippets`, comparing snippet files on disk with registry entries.
+- `config`       : `RECORDED_TRACKS`.
+- `repo`         : `.gitignore` for Python bytecode caches.
 
 ### Changed
 - `config`   : Marked internals non-public (prefixed with '_')
@@ -21,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `cells`    : Importing explicitly from authored modules
 - `cells`    : Every cell runs cleaner through `CellSpec`.
 - `cells`    : Task and snippet IDs now include the program, e.g. `a_cr_t_1_3_data_reconciliation` (recorded files renamed).
+- `cells`    : Display each task's prompt right after its title, before Raw Data (previously kept as code comments).
 
 
 ## [0.2.0] - 2026-11-18
