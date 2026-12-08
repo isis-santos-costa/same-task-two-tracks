@@ -41,9 +41,9 @@ __all__ = (
 
 # --- libraries: standard ---
 import warnings
-from   collections import Counter
-from   dataclasses import dataclass
-from   enum        import Enum
+from collections import Counter
+from dataclasses import dataclass
+from enum import Enum
 
 # --- libraries: authored ---
 from identity import TRACKS
@@ -55,11 +55,11 @@ import pandas as pd
 
 @dataclass
 class _DevFlags:
-    max_rows                : int  = 200
-    chart_dpi               : int  = 150
-    record_version          : bool = False
     allow_version_overwrite : bool = True
+    chart_dpi               : int  = 150
     export_zip              : bool = True
+    max_rows                : int  = 200
+    record_version          : bool = False
     render_md               : bool = False
 
 DEV = _DevFlags()
@@ -316,6 +316,9 @@ CODE_HEADER = """
 <div class="bn t-{track}">
 <div class='bn-eb'>Track {TRACK}{eyebrow_suffix}</div>
 {task_title}
+{task_prompt}
+
+{smooth_hr}
 
 {report}
 
