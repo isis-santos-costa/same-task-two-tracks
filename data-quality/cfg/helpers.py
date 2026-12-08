@@ -37,36 +37,35 @@ import re
 import subprocess
 import warnings
 import zipfile
-from html         import escape
-from pathlib      import Path
-from typing       import NamedTuple
+from html import escape
+from pathlib import Path
+from typing import NamedTuple
 
 # --- libraries • authored ---
 import config as cfg
 
 # --- libraries • third-party ---
 import matplotlib.pyplot as plt
-import numpy             as np
-import pandas            as pd
+import numpy as np
+import pandas as pd
 
 # --- libraries • authored ---
 from id_convention import make_task_id, make_snippet_id, slugify, parse_action
-from identity      import FONT, THEMES, TRACK_CSS
+from identity import FONT, THEMES, TRACK_CSS
+from task_prompts  import PROMPTS
 
 # --- libraries • display ---
-from IPython.display   import FileLink
-from IPython.display   import display_markdown
+from IPython.display import FileLink, display_markdown
 from matplotlib.ticker import FuncFormatter
-from pandas.api.types  import CategoricalDtype
-from pandas.api.types  import is_numeric_dtype as is_num
-from pandas.api.types  import is_integer_dtype as is_int
-from pandas.api.types  import is_float_dtype   as is_float
-from pandas.api.types  import is_bool_dtype    as is_bool
-from rich.console      import Console
-from rich.markdown     import Markdown
+from pandas.api.types import CategoricalDtype
+from pandas.api.types import is_numeric_dtype as is_num
+from pandas.api.types import is_integer_dtype as is_int
+from pandas.api.types import is_float_dtype   as is_float
+from pandas.api.types import is_bool_dtype    as is_bool
+from rich.console import Console
+from rich.markdown import Markdown
 
 # authored functions versioning ...........................................................................
-
 
 _REGISTRY = {}
 
@@ -437,9 +436,10 @@ def fmt_signed_usd(val: float) -> str:
 # code cells ..............................................................................................
 
 class _CellMeta(NamedTuple):
-    task_id:    str
-    task_title: str
-    path_out:   Path | None
+    task_id     : str
+    task_title  : str
+    task_prompt : str
+    path_out    : Path | None
 
 
 def get_cell_meta(path_out_reports, spec: cfg.CellSpec, show_title=False):
@@ -447,9 +447,19 @@ def get_cell_meta(path_out_reports, spec: cfg.CellSpec, show_title=False):
     assert spec.action == cfg.NO_ACTION or spec.action in cfg.ACTIONS[spec.task_key], (
         f'{spec.action!r} is not registered for {spec.program} {spec.kind} {spec.module}.{spec.task}'
     )
-    tid   = make_task_id(spec.track, cfg.PROGRAMS[spec.program].code, spec.kind, spec.module, spec.task)
-    title = f'<h3>{cfg.KINDS[spec.kind]} {spec.module}.{spec.task}: {cfg.TASK_TITLES[spec.task_key]}</h3>' if show_title else ''
-    return _CellMeta(tid, title, path_out_reports.get(tid))
+    tid = make_task_id(spec.track, cfg.PROGRAMS[spec.program].code, spec.kind, spec.module, spec.task)
+    t = THEMES[spec.track.lower()]
+    color = t['warn']
+    title = (
+        f'<h3 style="color: {color} !important;">'
+        f'{cfg.KINDS[spec.kind]} {spec.module}.{spec.task}: {cfg.TASK_TITLES[spec.task_key]}'
+        f'</h3>'
+        if show_title else ''
+    )
+    prompt = (
+        PROMPTS[tid.split('_', 1)[1]]
+    )
+    return _CellMeta(tid, title, prompt, path_out_reports.get(tid))
 
 
 def finish_cell(spec: cfg.CellSpec, meta: _CellMeta, report_text, dev_render_md=None):
@@ -471,9 +481,10 @@ def _render_cell(spec: cfg.CellSpec, meta: _CellMeta, report_text):
         anchors += f"<a id='{make_snippet_id(meta.task_id, spec.action)}'></a>"
     eyebrow_suffix = f' · {cfg.KINDS[spec.kind]} {spec.module}.{spec.task}' if not meta.task_title else ''
     title_html  = f'{meta.task_title}'
+    prompt_html = f'{meta.task_prompt}'
     display_markdown(cfg.CODE_HEADER.format(
         anchors=anchors, track=spec.track.lower(), TRACK=spec.track.upper(), eyebrow_suffix=eyebrow_suffix,
-        task_title=title_html, report=report_text), raw=True)
+        task_title=title_html, task_prompt=prompt_html, smooth_hr=cfg.SMOOTH_HR, report=report_text), raw=True)
 
 
 # Data Profiling ..............................................................................
