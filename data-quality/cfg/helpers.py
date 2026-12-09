@@ -10,8 +10,8 @@ __all__ = (
     'finish_cell',
     'fmt_signed_usd',
     'get_cell_meta',
-    'get_core_profile_stat',
     'get_commit_label',
+    'get_core_profile_stat',
     'get_dq_tests',
     'get_imputation_report',
     'get_iso_date',
@@ -50,20 +50,20 @@ import numpy as np
 import pandas as pd
 
 # --- libraries • authored ---
-from id_convention import make_task_id, make_snippet_id, slugify, parse_action
+from id_convention import make_snippet_id, make_task_id, parse_action, slugify
 from identity import FONT, THEMES, TRACK_CSS
-from task_prompts  import PROMPTS
 
 # --- libraries • display ---
 from IPython.display import FileLink, display_markdown
 from matplotlib.ticker import FuncFormatter
 from pandas.api.types import CategoricalDtype
-from pandas.api.types import is_numeric_dtype as is_num
+from pandas.api.types import is_bool_dtype as is_bool
+from pandas.api.types import is_float_dtype as is_float
 from pandas.api.types import is_integer_dtype as is_int
-from pandas.api.types import is_float_dtype   as is_float
-from pandas.api.types import is_bool_dtype    as is_bool
+from pandas.api.types import is_numeric_dtype as is_num
 from rich.console import Console
 from rich.markdown import Markdown
+from task_prompts import PROMPTS
 
 # authored functions versioning ...........................................................................
 
@@ -448,17 +448,10 @@ def get_cell_meta(path_out_reports, spec: cfg.CellSpec, show_title=False):
         f'{spec.action!r} is not registered for {spec.program} {spec.kind} {spec.module}.{spec.task}'
     )
     tid = make_task_id(spec.track, cfg.PROGRAMS[spec.program].code, spec.kind, spec.module, spec.task)
-    t = THEMES[spec.track.lower()]
-    color = t['warn']
-    title = (
-        f'<h3 style="color: {color} !important;">'
-        f'{cfg.KINDS[spec.kind]} {spec.module}.{spec.task}: {cfg.TASK_TITLES[spec.task_key]}'
-        f'</h3>'
-        if show_title else ''
-    )
-    prompt = (
-        PROMPTS[tid.split('_', 1)[1]]
-    )
+    title = (f'<h3 class="tt">{cfg.KINDS[spec.kind]} {spec.module}.{spec.task} · '
+             f'{cfg.TASK_TITLES[spec.task_key]}</h3>') if show_title else ''
+    text   = PROMPTS.get(spec.default_file_id, '')
+    prompt = f'<div class="prompt">\n\n{text}\n\n</div>' if show_title and text else ''
     return _CellMeta(tid, title, prompt, path_out_reports.get(tid))
 
 
@@ -1492,8 +1485,8 @@ def get_missing_rates(df, target, n_buckets=5):
     """
 
     from pandas.api.types import is_datetime64_any_dtype as is_dt
-    from pandas.api.types import is_numeric_dtype        as is_num
-    from pandas.api.types import is_integer_dtype        as is_int
+    from pandas.api.types import is_integer_dtype as is_int
+    from pandas.api.types import is_numeric_dtype as is_num
 
     miss    = df[target].isna()
     overall = miss.mean()
@@ -1729,8 +1722,8 @@ def _build_full_imputation_audit(df_before, df_after, df_mode, target, n_buckets
 def _get_missing_col_distribution_by_other_cols_group(df, target, n_buckets=5, max_cats=5):
     """ distribution of `target` per group across every other column."""
     from pandas.api.types import is_datetime64_any_dtype as is_dt
-    from pandas.api.types import is_numeric_dtype        as is_num
-    from pandas.api.types import is_integer_dtype        as is_int
+    from pandas.api.types import is_integer_dtype as is_int
+    from pandas.api.types import is_numeric_dtype as is_num
 
     obs = df[target].notna()
     y   = df.loc[obs, target]
@@ -1918,8 +1911,8 @@ def _impute_by_group_dist(df, target, dist_df, group_col=None, n_buckets=5, max_
 def _make_groups(s, n_buckets=5, max_cats=5):
     """Consistent bucketing for dates, numeric quantiles, and top categories."""
     from pandas.api.types import is_datetime64_any_dtype as is_dt
-    from pandas.api.types import is_numeric_dtype        as is_num
-    from pandas.api.types import is_integer_dtype        as is_int
+    from pandas.api.types import is_integer_dtype as is_int
+    from pandas.api.types import is_numeric_dtype as is_num
 
     if not is_dt(s) and not is_num(s) and s.dtype == 'object':
         parsed = pd.to_datetime(s, format='%Y-%m-%d', errors='coerce')
