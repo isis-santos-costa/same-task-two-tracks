@@ -84,8 +84,8 @@ Generate an output file with `mean`, `median`, `N_missing`
 
 
 'cr_j_2_1': """
-Characterize the missing data.
-Create a bar chart of missing values.
+Characterize the missing data.<br>
+Create a bar chart of missing values.<br>
 Optional: Create additional visualizations.
 """,
 
