@@ -344,7 +344,7 @@ PROFILE_ANALYSIS_TEMPLATE = """
 <br>
 
 The Data Profiling reviewed **{total_records:,} records** on completeness and quality. 
-{completeness_text} {outlier_text} {date_assessment}
+{completeness_text} {uniqueness_text} {outlier_text} {date_assessment}
     """
 
 NUM_BULLET = (
