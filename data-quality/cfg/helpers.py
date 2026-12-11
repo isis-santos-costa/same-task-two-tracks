@@ -681,7 +681,7 @@ def _get_data_profile(df):
 
     profile_legend_items = _get_profile_legend_items(cfg.PROFILE_LEGEND, profile_df)
     profile_legend = _build_legend(profile_legend_items)
-    profile_report, profile_report_help = _get_profile_report(profile_data, cfg)
+    profile_report, profile_report_help = _get_profile_report(cfg, profile_data)
 
     profile_see_also = _build_see_also('get_data_profile', 2, 'Data Profiling')
 
@@ -820,7 +820,7 @@ def _get_data_profile(df, track):
 
     profile_legend_items = _get_profile_legend_items(cfg.PROFILE_LEGEND, profile_df)
     profile_legend = _build_legend(profile_legend_items)
-    profile_report, profile_report_help = _get_profile_report(profile_data, cfg, date_assessment)
+    profile_report, profile_report_help = _get_profile_report(cfg, profile_data, date_assessment)
     profile_distributions = _get_distributions_html(df, track, show_box_plot=True)
 
     profile_styled = _style_profile_table(profile_df, track)
@@ -969,9 +969,11 @@ def _get_data_profile(df, track):
         }
     )
 
+    duplicate_rows = df.duplicated().sum()
+
     profile_legend_items = _get_profile_legend_items(cfg.PROFILE_LEGEND, profile_df)
     profile_legend = _build_legend(profile_legend_items)
-    profile_report, profile_report_help = _get_profile_report(profile_data, cfg, date_assessment)
+    profile_report, profile_report_help = _get_profile_report(cfg, profile_data, date_assessment, duplicate_rows)
     profile_distributions = _get_distributions_html(df, track, show_box_plot=True)
 
     profile_styled = _style_profile_table(profile_df, track)
@@ -1005,12 +1007,17 @@ def _get_profile_legend_items(
     return {k: v for k, v in legend.items() if k.lower() in tokens}
 
 
-def _get_profile_report(df: pd.DataFrame, cfg: ModuleType, date_assessment: str = ''):
+def _get_profile_report(
+    cfg: ModuleType,
+    df: pd.DataFrame,
+    date_assessment: str = '',
+    duplicate_rows: int | None = None,
+):
     total_records = int(df['non_null_cnt'].max())
     incomplete_rows = df[df['non_null_cnt'] < total_records]
     if incomplete_rows.empty:
         completeness_text = (
-            "**No missing values** found across any of the fields."
+            '**No missing values** found across any of the fields.'
         )
     else:
         missing_summary = ", ".join(
@@ -1019,7 +1026,20 @@ def _get_profile_report(df: pd.DataFrame, cfg: ModuleType, date_assessment: str 
         completeness_text = (
             f"**Missing values** were detected in: {missing_summary}."
         )
-
+    uniqueness_text = ''
+    if duplicate_rows is not None:
+        if duplicate_rows == 0:
+            uniqueness_text = (
+                '**No duplicate values** found across the combination of all fields: '
+                '100% uniqueness verified.'
+            )
+        else:
+            noun = 'pair' if duplicate_rows == 1 else 'pairs'
+            uniqueness_text = (
+                f'<span class="warn">'
+                f'<strong>Duplicates found</strong>: '
+                f'{duplicate_rows:,} {noun} of identical rows.</span>'
+            )
     counts   = df['outlier_cnt'] if 'outlier_cnt' in df.columns else pd.Series(0, index=df.index)
     out_cols = df.loc[counts > 0, 'column_name']
     outlier_text = '**No outliers** found.' if out_cols.empty else (
@@ -1030,6 +1050,7 @@ def _get_profile_report(df: pd.DataFrame, cfg: ModuleType, date_assessment: str 
         total_records      = total_records,
         date_assessment    = date_assessment,
         completeness_text  = completeness_text,
+        uniqueness_text    = uniqueness_text,
         outlier_text       = outlier_text,
     ).strip()
 

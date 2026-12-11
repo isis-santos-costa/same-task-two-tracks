@@ -1,42 +1,42 @@
 # config.py -----------------------------------------------------------------------------------------------
 
 __all__ = (
-	'ACTIONS',
-	'AUDIT_ANALYSIS_TEMPLATE',
-	'CellSpec',
-	'CODE_HEADER',
-	'COMPARISON',
-	'CORE_DISTRIBUTION',
-	'DQ_TESTS_LEGEND',
-	'DEV',
-	'IMPUTATION_REPORT',
-	'INPUT_FILES',
-	'KINDS',
-	'LOADERS',
-	'LOW_CARDIN_THRESH',
-	'MODULES',
-	'NO_ACTION',
-	'OUTPUT_FILES',
-	'PROFILE_ANALYSIS_HELP_TEMPLATE',
-	'PROFILE_ANALYSIS_TEMPLATE',
-	'PROFILE_CLASS_ORDER',
-	'PROFILE_FMT',
-	'PROFILE_LEGEND',
-	'PROFILE_RIGHT_COLS',
-	'PROFILE_SUBCLASS_ORDER',
-	'PROFILE_TABLE_KW',
-	'PROGRAMS',
-	'RECORDED_TRACKS',
-	'RULES_CONFIG',
-	'RULES_CONFIG_SERVICE_TICKETS',
-	'SMOOTH_HR',
-	'STAT_ALIASES',
-	'TASKS',
-	'TASK_IDS',
-	'TASK_TITLES',
-	'TOOLS',
-	'VERSION_NOTES',
-	'WIDTHS',
+    'ACTIONS',
+    'AUDIT_ANALYSIS_TEMPLATE',
+    'CODE_HEADER',
+    'COMPARISON',
+    'CORE_DISTRIBUTION',
+    'DEV',
+    'DQ_TESTS_LEGEND',
+    'IMPUTATION_REPORT',
+    'INPUT_FILES',
+    'KINDS',
+    'LOADERS',
+    'LOW_CARDIN_THRESH',
+    'MODULES',
+    'NO_ACTION',
+    'OUTPUT_FILES',
+    'PROFILE_ANALYSIS_HELP_TEMPLATE',
+    'PROFILE_ANALYSIS_TEMPLATE',
+    'PROFILE_CLASS_ORDER',
+    'PROFILE_FMT',
+    'PROFILE_LEGEND',
+    'PROFILE_RIGHT_COLS',
+    'PROFILE_SUBCLASS_ORDER',
+    'PROFILE_TABLE_KW',
+    'PROGRAMS',
+    'RECORDED_TRACKS',
+    'RULES_CONFIG',
+    'RULES_CONFIG_SERVICE_TICKETS',
+    'SMOOTH_HR',
+    'STAT_ALIASES',
+    'TASKS',
+    'TASK_IDS',
+    'TASK_TITLES',
+    'TOOLS',
+    'VERSION_NOTES',
+    'WIDTHS',
+    'CellSpec',
 )
 
 # --- libraries: standard ---
@@ -45,11 +45,11 @@ from collections import Counter
 from dataclasses import dataclass
 from enum import Enum
 
-# --- libraries: authored ---
-from identity import TRACKS
-
 # --- libraries: third-party ---
 import pandas as pd
+
+# --- libraries: authored ---
+from identity import TRACKS
 
 # development flags .......................................................................................
 
@@ -344,7 +344,7 @@ PROFILE_ANALYSIS_TEMPLATE = """
 <br>
 
 The Data Profiling reviewed **{total_records:,} records** on completeness and quality. 
-{completeness_text} {outlier_text} {date_assessment}
+{completeness_text} {uniqueness_text} {outlier_text} {date_assessment}
     """
 
 NUM_BULLET = (

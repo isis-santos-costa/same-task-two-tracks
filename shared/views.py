@@ -3,14 +3,14 @@
 # --- libraries: standard ---
 import ast
 import sys
-from html      import escape
+from html import escape
 from itertools import groupby
-from operator  import itemgetter
-from pathlib   import Path
+from operator import itemgetter
+from pathlib import Path
 
 # --- libraries: authored ---
 from id_convention import make_snippet_id, make_task_id, parse_action
-from identity      import IX, TRACK_CSS, TRACKS
+from identity import IX, TRACK_CSS, TRACKS
 
 # toc .....................................................................................................
 
