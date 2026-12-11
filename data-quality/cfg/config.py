@@ -72,8 +72,8 @@ STAT_ALIASES      = {'median': 'q50', 'min': 'q0', 'max': 'q100'}
 
 PROFILE_LEGEND = {
     'RCV': 'robust coefficient of variation <a href="#ref-3">[1]</a>',
-    'nNulls': 'non-null count', 'Null': 'null percentage', 'num': 'numerical',
-    'cat': 'categorical', 'dtype': 'data type'
+    'Unique': '% uniqueness', 'Null': '% null', 'nNulls': 'non-null count',
+    'num': 'numerical', 'cat': 'categorical', 'dtype': 'data type'
 }
 
 DQ_TESTS_LEGEND  = {'Affected': 'rows affected', '%': 'share of rows affected'}
@@ -97,6 +97,7 @@ VERSION_NOTES = {   # function -> {version: (snippet id of the cell that showcas
         1: ('a_cr_t_1_1_data_profiling', 'baseline: dtype, mean, median, min, max, nulls, null %'),
         2: ('a_cr_t_1_2_data_profiling', 'with a « Core profile » tailored to column field type'),
         3: ('a_cr_j_1_1_data_profiling', 'with an extended « Core profile » monitoring outliers'),
+        4: ('a_cr_j_1_1_data_profiling', 'with % uniqueness check for all columns'),
     },
     'get_dq_tests_result': {
         1: ('a_cr_t_1_1_data_quality_tests', 'baseline: result, affected rows, class, code'),
@@ -249,11 +250,11 @@ class CellSpec:
         return (self.program, self.kind, self.module, self.task)
 
     @property
-    def default_file_id(self) -> str:
+    def master_task_id(self) -> str:
         return f'{PROGRAMS[self.program].code}_{self.kind[0]}_{self.module}_{self.task}'
 
     def file_id(self, suffix: str = '') -> str:
-        return f'{self.default_file_id}_{suffix}' if suffix else self.default_file_id    
+        return f'{self.master_task_id}_{suffix}' if suffix else self.master_task_id    
 
     @property
     def is_first_action_in_task(self) -> bool:
@@ -327,7 +328,7 @@ CODE_HEADER = """
 
 # Data Profiling ..........................................................................................
 
-PROFILE_FMT = {'Null': '{:.1%}', 'nNulls': '{:,}'}
+PROFILE_FMT = {'Unique': '{:.0%}', 'Null': '{:.1%}', 'nNulls': '{:,}'}
 PROFILE_RIGHT_COLS = ('Null', 'nNulls') if DEV.record_version else ('Core profile', 'Null', 'nNulls')
 
 PROFILE_CLASS_ORDER    = ['num', 'cat']
@@ -342,31 +343,39 @@ PROFILE_TABLE_KW = {
 PROFILE_ANALYSIS_TEMPLATE = """
 <br>
 
-The Data Profiling reviewed **{total_records:,} customer records** on completeness and quality. 
+The Data Profiling reviewed **{total_records:,} records** on completeness and quality. 
 {completeness_text} {outlier_text} {date_assessment}
     """
 
+NUM_BULLET = (
+    "- For **numerical** fields ({cols}), it informs on central tendency and dispersion via core distribution\n"
+    "(min/max: q0/100, median: q50, interquartile ends: q25/75), average, and—for **non-date fields**—outliers range and count,\n"
+    "plus, in the Data Profiling v3+, a robust coefficient of variation [[1]](#ref-3)."
+)
+
+LOW_CARD_BULLET = (
+    "- For **low-cardinality** fields ({cols})—with up to {thresh} categories—\n"
+    "it breaks down the values count for each category, shedding light onto consistency, distribution, and balance."
+)
+
+HIGH_CARD_BULLET = (
+    "- For **high-cardinality** fields ({cols}), the `Core profile` is given by uniqueness,\n"
+    "as a measure of distinctiveness across entities and of identifier integrity.\n"
+    "Primary identifiers (IDs) are expected to be 100% unique. Business identifiers may tolerate a limited % of reuse, e.g.,\n"
+    "phone number. There are also high-cardinality fields for which uniqueness is expected to be lower, like state."
+)
+
 PROFILE_ANALYSIS_HELP_TEMPLATE = """
 
-`Core profile` boils down field information by class:  
- 
-* For **numerical** fields ({num_str}), it informs on central tendency and dispersion via core distribution
-(min/max: q0/100, median: q50, interquartile ends: q25/75), average, and—for **non-date fields**—outliers range and count,
-plus, in the Data Profiling v3+, a robust coefficient of variation [[1]](#ref-3).
+`Core profile` boils down field information by class:
 
-* For **low-cardinality** fields ({low_cardin_str})—with up to {low_cardin_thresh} categories—
-it breaks down the values count for each category, shedding light onto consistency, distribution, and balance.  
+{class_bullets}
 
-* For **high-cardinality** fields ({high_cardin_str}), the `Core profile` is given by uniqueness, 
-as a measure of distinctiveness across entities and of identifier integrity. 
-Primary identifiers (IDs) are expected to be 100% unique. Business identifiers may tolerate a limited % of reuse, e.g., 
-phone number. There are also high-cardinality fields for which uniqueness is expected to be lower, like state. 
-
-The `Core profile` supports anomaly detection such as out-of-bound values or invalid ages or dates.  
+The `Core profile` supports anomaly detection such as out-of-bound values or invalid ages or dates.
 Numerical field distributions (in v3+) complement this.
 
 <br>
-    """
+"""
 
 # Data Quality Tests ......................................................................................
 

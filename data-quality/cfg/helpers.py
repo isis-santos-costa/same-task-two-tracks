@@ -39,6 +39,7 @@ import warnings
 import zipfile
 from html import escape
 from pathlib import Path
+from types import ModuleType
 from typing import NamedTuple
 
 # --- libraries • authored ---
@@ -63,6 +64,8 @@ from pandas.api.types import is_integer_dtype as is_int
 from pandas.api.types import is_numeric_dtype as is_num
 from rich.console import Console
 from rich.markdown import Markdown
+
+# --- libraries • authored ---
 from task_prompts import PROMPTS
 
 # authored functions versioning ...........................................................................
@@ -79,6 +82,8 @@ def _versioned(name, version):
     def wrap(fn):
         versions = _REGISTRY.setdefault(name, {})
         assert cfg.DEV.allow_version_overwrite or version not in versions, f'{name} v{version} already registered'
+        assert version in cfg.VERSION_NOTES.get(name, {}), (
+            f"{name} v{version} has no entry in VERSION_NOTES")
         versions[version] = fn
         fn.__version__ = version
         return fn
@@ -450,7 +455,7 @@ def get_cell_meta(path_out_reports, spec: cfg.CellSpec, show_title=False):
     tid = make_task_id(spec.track, cfg.PROGRAMS[spec.program].code, spec.kind, spec.module, spec.task)
     title = (f'<h3 class="tt">{cfg.KINDS[spec.kind]} {spec.module}.{spec.task} · '
              f'{cfg.TASK_TITLES[spec.task_key]}</h3>') if show_title else ''
-    text   = PROMPTS.get(spec.default_file_id, '')
+    text   = PROMPTS.get(spec.master_task_id, '')
     prompt = f'<div class="prompt">\n\n{text}\n\n</div>' if show_title and text else ''
     return _CellMeta(tid, title, prompt, path_out_reports.get(tid))
 
@@ -601,8 +606,8 @@ def _get_data_profile(df):
         p['column_name']   .append(c)
         p['non_null_cnt']  .append(non_null_cnt)
         p['null_pct']      .append(f"{(1 - non_null_cnt / len(df)):.1%}")
-        p['field_subclass'].append(use('get_field_subclass', 1)(df[c]))
-        p['field_class']   .append(use('get_field_class'   , 1)(df[c]))
+        p['field_subclass'].append(_get_field_subclass(df[c]))
+        p['field_class']   .append(_get_field_class(df[c]))
         p['data_type']     .append(str(df[c].dtype))    
    
     for col, f_class, f_subclass in zip(df.columns, p['field_class'], p['field_subclass']):
@@ -674,8 +679,9 @@ def _get_data_profile(df):
         }
     )
 
-    profile_legend = _build_legend(cfg.PROFILE_LEGEND)
-    profile_report, profile_report_help = _get_profile_report(profile_data)
+    profile_legend_items = _get_profile_legend_items(cfg.PROFILE_LEGEND, profile_df)
+    profile_legend = _build_legend(profile_legend_items)
+    profile_report, profile_report_help = _get_profile_report(profile_data, cfg)
 
     profile_see_also = _build_see_also('get_data_profile', 2, 'Data Profiling')
 
@@ -688,7 +694,7 @@ def _get_data_profile(df):
     )
 
 
-@_versioned('get_data_profile', 3)   # current
+@_versioned('get_data_profile', 3)
 def _get_data_profile(df, track):
 
     warnings.filterwarnings('ignore', message='.*Parsing dates.*', category=UserWarning)
@@ -720,8 +726,8 @@ def _get_data_profile(df, track):
         p['column_name']   .append(c)
         p['non_null_cnt']  .append(non_null_cnt)
         p['null_pct']      .append(1 - int(non_null_cnt) / len(df))
-        p['field_subclass'].append(use('get_field_subclass', 1)(df[c]))
-        p['field_class']   .append(use('get_field_class'   , 1)(df[c]))
+        p['field_subclass'].append(_get_field_subclass(df[c]))
+        p['field_class']   .append(_get_field_class(df[c]))
         p['data_type']     .append(str(df[c].dtype))
     
     date_fmt_warn_cols = []
@@ -812,8 +818,9 @@ def _get_data_profile(df, track):
         }
     )
 
-    profile_legend = _build_legend(cfg.PROFILE_LEGEND)
-    profile_report, profile_report_help = _get_profile_report(profile_data, date_assessment)
+    profile_legend_items = _get_profile_legend_items(cfg.PROFILE_LEGEND, profile_df)
+    profile_legend = _build_legend(profile_legend_items)
+    profile_report, profile_report_help = _get_profile_report(profile_data, cfg, date_assessment)
     profile_distributions = _get_distributions_html(df, track, show_box_plot=True)
 
     profile_styled = _style_profile_table(profile_df, track)
@@ -833,12 +840,173 @@ def _get_data_profile(df, track):
     )
 
 
+@_versioned('get_data_profile', 4)   # current
+def _get_data_profile(df, track):
+
+    warnings.filterwarnings('ignore', message='.*Parsing dates.*', category=UserWarning)
+
+
+    def _fmt_value(x, kind):
+        if kind == 'date':
+            return x.date().isoformat()
+        x = float(x)
+        if kind == 'int':
+            return f'{int(x):,}' if x.is_integer() else f'{x:,.1f}'
+        return f'{x:,.2f}'
+
+
+    p = {
+        'column_name'    : [],
+        'core_profile'   : [],
+        'unique_pct'     : [],
+        'null_pct'       : [],
+        'non_null_cnt'   : [],
+        'field_subclass' : [],
+        'field_class'    : [],
+        'data_type'      : [],
+        'outlier_cnt'    : [],
+    }
+    
+    for c in df:
+
+        unique_cnt = df[c].nunique()
+        non_null_cnt = df[c].notnull().sum()
+
+        p['column_name']   .append(c)
+        p['unique_pct']    .append(unique_cnt / len(df))
+        p['null_pct']      .append(1 - non_null_cnt / len(df))
+        p['non_null_cnt']  .append(non_null_cnt)
+        p['field_subclass'].append(_get_field_subclass(df[c]))
+        p['field_class']   .append(_get_field_class(df[c]))
+        p['data_type']     .append(str(df[c].dtype))
+
+    date_fmt_warn_cols = []
+
+    for col, f_class, f_subclass in zip(df.columns, p['field_class'], p['field_subclass']):
+
+        txt, n_out = '', 0
+
+        if f_class == 'num':
+
+            is_dt  = _is_date(df[col])
+            kind   = 'date' if is_dt else ('int' if is_int(df[col]) else 'float')
+
+            with warnings.catch_warnings(record=True) as w:
+                warnings.simplefilter('always')
+                series = _to_dt(df[col]) if is_dt else df[col]
+
+            if is_dt:
+                parsing_warnings = [str(warn.message) for warn in w if 'Parsing dates' in str(warn.message)]
+                if parsing_warnings:
+                    date_fmt_warn_cols.append(f'{col}: {parsing_warnings}')
+
+            try:
+                q     = series.quantile(cfg.CORE_DISTRIBUTION)
+                parts = [('mean', _fmt_value(series.mean(), kind)),
+                         ('q0-25-50-75-100', ', '.join(str(_fmt_value(v, kind)) for v in q))]
+
+                if not is_dt:
+                    q1, med, q3 = q.iloc[1], q.iloc[2], q.iloc[3]
+                    iqr    = q3 - q1
+                    lo, hi = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+                    n_lo, n_hi = int((series < lo).sum()), int((series > hi).sum())
+                    n_out = n_lo + n_hi
+                    out = ', '.join(s for s in (
+                        f'<{_fmt_value(lo, kind)}: {n_lo:,}' if n_lo else '',
+                        f'>{_fmt_value(hi, kind)}: {n_hi:,}' if n_hi else '') if s) or 'none'
+                    parts.insert(0, ('out', out))
+                    parts.insert(0, ('rcv', f'{0.75 * iqr / med:,.0%}' if med else 'n/a'))
+
+                txt = ( '-'.join(f'[{n}]' for n, _ in parts) + '⸺['
+                     + ', '.join(f'[{v}]' for _, v in parts) + ']')
+
+            except (TypeError, ValueError, AttributeError) as e:
+                txt = f'error ({type(e).__name__})'
+
+        else:
+            if f_subclass == 'high-cardinality':
+                pct_unique = int(100.0 * df[col].nunique() / len(df[col]))
+                txt += f'% unique: {pct_unique}'
+
+            elif f_subclass == 'low-cardinality':
+                freq_pct = (df[col].value_counts() / df[col].notnull().sum()).map(lambda x: f"{x:.0%}")
+                txt += str(freq_pct.to_dict()).replace("'", "")
+
+            else:
+                txt += 'error'
+
+        p['core_profile'].append(txt)
+        p['outlier_cnt'] .append(n_out)
+
+    if date_fmt_warn_cols:
+        date_assessment = (f'**Date format** warnings found, further inspection recommended (columns: {date_fmt_warn_cols}).')
+    else:
+        date_assessment = '**Date format** was confirmed consistent for the entire dataset.'
+
+    profile_data = (
+        pd.DataFrame(p)
+        .sort_values(
+            by=['field_class', 'field_subclass'],
+            ascending=False,
+        )
+        .assign(
+            field_class   =_sort_cat('field_class'   , cfg.PROFILE_CLASS_ORDER   ),
+            field_subclass=_sort_cat('field_subclass', cfg.PROFILE_SUBCLASS_ORDER),
+        )
+        .reset_index(drop=True)
+    )
+
+    profile_df = profile_data.drop(columns='outlier_cnt').rename(
+        columns={
+              'column_name'    : 'Column'
+            , 'core_profile'   : 'Core profile'
+            , 'unique_pct'     : 'Unique'
+            , 'null_pct'       : 'Null'
+            , 'non_null_cnt'   : 'nNulls'
+            , 'field_subclass' : 'Subclass'
+            , 'field_class'    : 'Class'
+            , 'data_type'      : 'dType'
+        }
+    )
+
+    profile_legend_items = _get_profile_legend_items(cfg.PROFILE_LEGEND, profile_df)
+    profile_legend = _build_legend(profile_legend_items)
+    profile_report, profile_report_help = _get_profile_report(profile_data, cfg, date_assessment)
+    profile_distributions = _get_distributions_html(df, track, show_box_plot=True)
+
+    profile_styled = _style_profile_table(profile_df, track)
+
+    profile_see_also = _build_see_also('get_data_profile', 4, 'Data Profiling')
+
+    return _ProfileResult(
+        table         = profile_df,
+        legend        = profile_legend,
+        report        = profile_report,
+        report_help   = profile_report_help,
+        distributions = profile_distributions,
+        styled        = profile_styled,
+        see_also      = profile_see_also,
+        formats       = cfg.PROFILE_FMT,
+        table_kw      = cfg.PROFILE_TABLE_KW,
+    )
+
+
 # --- helpers ---
 
-def _get_profile_report(df, date_assessment=''):
-    
-    total_records = int(df['non_null_cnt'].max())
+def _get_profile_legend_items(
+    legend: dict[str, str],
+    profile_df: pd.DataFrame,
+) -> dict[str, str]:
+    tokens = {c.lower() for c in profile_df.columns}                  # Null, Unique, dType...
+    tokens |= {str(v).lower() for v in profile_df['Class'].unique()}  # num, cat
+    for s in profile_df['Core profile'].astype(str):                  # rcv, out, mean...
+        if '⸺' in s:
+            tokens.update(k.lower() for k in re.findall(r'\[([^\[\]]+)\]', s.split('⸺')[0]))
+    return {k: v for k, v in legend.items() if k.lower() in tokens}
 
+
+def _get_profile_report(df: pd.DataFrame, cfg: ModuleType, date_assessment: str = ''):
+    total_records = int(df['non_null_cnt'].max())
     incomplete_rows = df[df['non_null_cnt'] < total_records]
     if incomplete_rows.empty:
         completeness_text = (
@@ -851,20 +1019,6 @@ def _get_profile_report(df, date_assessment=''):
         completeness_text = (
             f"**Missing values** were detected in: {missing_summary}."
         )
-    
-    high_card_cols = df[df['field_subclass'] == 'high-cardinality'][
-      'column_name'
-    ].tolist()
-    low_card_cols = df[df['field_subclass'] == 'low-cardinality'][
-      'column_name'
-    ].tolist()
-    num_cols = df[df['field_subclass'].isin(['integer', 'float', 'date'])][
-      'column_name'
-    ].tolist()
-    
-    high_cardin_str = "`" + "`, `".join(high_card_cols) + "`"
-    low_cardin_str  = "`" + "`, `".join( low_card_cols) + "`"
-    num_str         = "`" + "`, `".join(      num_cols) + "`"
 
     counts   = df['outlier_cnt'] if 'outlier_cnt' in df.columns else pd.Series(0, index=df.index)
     out_cols = df.loc[counts > 0, 'column_name']
@@ -872,27 +1026,21 @@ def _get_profile_report(df, date_assessment=''):
         ' **Outliers** (beyond 1.5×IQR from the quartiles) were flagged in: '
         + ', '.join(f'`{c}`' for c in out_cols) + '.')
     
-    profiling_analysis = cfg.PROFILE_ANALYSIS_TEMPLATE.format(
+    profile_analysis = cfg.PROFILE_ANALYSIS_TEMPLATE.format(
         total_records      = total_records,
         date_assessment    = date_assessment,
         completeness_text  = completeness_text,
         outlier_text       = outlier_text,
     ).strip()
 
-    profiling_analysis_help = cfg.PROFILE_ANALYSIS_HELP_TEMPLATE.format(
-        num_str            = num_str,
-        low_cardin_thresh  = cfg.LOW_CARDIN_THRESH,
-        low_cardin_str     = low_cardin_str,
-        high_cardin_str    = high_cardin_str,
-    ).strip()
+    profile_analysis_help = _render_profile_analysis_help(df, cfg).strip()
     
-    return profiling_analysis, profiling_analysis_help
+    return profile_analysis, profile_analysis_help
 
 
-@_versioned('get_field_subclass', 1)
 def _get_field_subclass(df_col):
     try:
-        if use('get_field_class', 1)(df_col)=='cat':
+        if _get_field_class(df_col)=='cat':
             if df_col.nunique()<=cfg.LOW_CARDIN_THRESH:
                 field_subclass = 'low-cardinality'
             else:
@@ -906,7 +1054,6 @@ def _get_field_subclass(df_col):
         return 'unknown field_class'
 
 
-@_versioned('get_field_class', 1)
 def _get_field_class(df_col):
     if (not is_num(df_col) and not _is_date(df_col)) or df_col.dtype=='bool':
         field_class = 'cat'
@@ -1086,6 +1233,36 @@ def _style_profile_table(table, track, **kw):
         'formats'    : cfg.PROFILE_FMT,
     }
     return style_table(table, track, **{**defaults, **kw})
+
+
+def _render_profile_analysis_help(
+    table: pd.DataFrame,
+    cfg: ModuleType,
+    fmt_cols=lambda cols: ', '.join(cols),
+) -> str:
+    assert {'field_class', 'field_subclass', 'column_name'} <= set(table.columns), (
+        f'Expected internal profile columns, got {list(table.columns)}')
+    num_cols         = table.loc[table['field_class'] == 'num', 'column_name'].tolist()
+    low_cardin_cols  = table.loc[table['field_subclass'] == 'low-cardinality', 'column_name'].tolist()
+    high_cardin_cols = table.loc[
+        (table['field_class'] == 'cat') & (table['field_subclass'] != 'low-cardinality'),
+        'column_name',
+    ].tolist()
+    bullets: list[str] = []
+    if num_cols:
+        bullets.append(cfg.NUM_BULLET.format(cols=fmt_cols(num_cols)))
+    if low_cardin_cols:
+        bullets.append(
+            cfg.LOW_CARD_BULLET.format(
+                cols=fmt_cols(low_cardin_cols),
+                thresh=cfg.LOW_CARDIN_THRESH,
+            )
+        )
+    if high_cardin_cols:
+        bullets.append(cfg.HIGH_CARD_BULLET.format(cols=fmt_cols(high_cardin_cols)))
+
+    class_bullets = '\n'.join(bullets) if bullets else '- *No profiled fields in this table.*'
+    return cfg.PROFILE_ANALYSIS_HELP_TEMPLATE.format(class_bullets=class_bullets)
 
 
 # Data Quality Tests ..........................................................................
@@ -1414,6 +1591,8 @@ def build_missing_rates(target, rates, overall, observations, track, min_effect=
     cols = rates['column'].unique()
     fig, axes = plt.subplots(len(cols), 1, figsize=(6, 1.1 * len(cols)), sharex=True)
 
+    fig.subplots_adjust(left=0.3)
+
     for ax, col in zip(np.atleast_1d(axes), cols):
         r = rates[rates['column'] == col].sort_values(by=rate_col_name)
 
@@ -1431,7 +1610,7 @@ def build_missing_rates(target, rates, overall, observations, track, min_effect=
             spine.set_edgecolor(t['muted_fg'])
 
     plt.xlabel(f'% {target} missing (dashed = overall {overall:.0%})', color=t['muted_fg'])
-    full_missingness_chart = _fig_to_img_html(fig, alt)
+    full_missingness_chart = _fig_to_img_html(fig, alt, dpi=max(cfg.DEV.chart_dpi, 100), fill=True, tight=True)
 
     missing_rates = f"""
 Overall missing `{target}`: **{overall:.1%}**<br><br>
@@ -1464,7 +1643,7 @@ def _get_missing_rates_chart(rates, overall, target, track, min_effect=0.10, top
     d = d.loc[d['lift'].abs().sort_values(ascending=False).index].head(top).sort_values('lift')
     if d.empty:
         return ''
-    fig, ax = plt.subplots(figsize=(6, 0.34 * len(d) + 1))
+    fig, ax = plt.subplots(figsize=(8, 0.34 * len(d) + 1))
     ax.barh(d['column'] + ' · ' + d['group'], d['lift'] * 100,
             color=[t['warn'] if v >= min_effect else (t['ok'] if v <= -min_effect else '#aaa') for v in d['lift']])
     ax.axvline(0, color=t['body_fg'], lw=1)
@@ -1475,7 +1654,7 @@ def _get_missing_rates_chart(rates, overall, target, track, min_effect=0.10, top
     for s in ('left', 'bottom'):
         ax.spines[s].set_color(t['line'])
     fig.patch.set_alpha(0); ax.patch.set_alpha(0)
-    return _fig_to_img_html(fig, f'Missing {target} by group')
+    return _fig_to_img_html(fig, f'Missing {target} by group', dpi=max(cfg.DEV.chart_dpi, 100), fill=True, tight=True)
 
 
 def get_missing_rates(df, target, n_buckets=5):
