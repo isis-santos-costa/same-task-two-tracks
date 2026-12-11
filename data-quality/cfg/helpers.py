@@ -1008,11 +1008,11 @@ def _get_profile_legend_items(
 
 
 def _get_profile_report(
-    cfg: ModuleType, 
-    df: pd.DataFrame, 
-    date_assessment: str = '', 
-    duplicate_rows: int = None,
-    track=''
+    cfg: ModuleType,
+    df: pd.DataFrame,
+    date_assessment: str = '',
+    duplicate_rows: int | None = None,
+    track='',
 ):
     total_records = int(df['non_null_cnt'].max())
     incomplete_rows = df[df['non_null_cnt'] < total_records]
@@ -1037,7 +1037,6 @@ def _get_profile_report(
         else:
             if track:
                 t = THEMES[track.lower()]
-                warn = t['warn']
                 noun = 'pair' if duplicate_rows == 1 else 'pairs'
             uniqueness_text = (
                 f'<span class="warn">'
