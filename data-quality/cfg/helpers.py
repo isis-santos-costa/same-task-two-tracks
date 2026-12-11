@@ -973,7 +973,7 @@ def _get_data_profile(df, track):
 
     profile_legend_items = _get_profile_legend_items(cfg.PROFILE_LEGEND, profile_df)
     profile_legend = _build_legend(profile_legend_items)
-    profile_report, profile_report_help = _get_profile_report(cfg, profile_data, date_assessment, duplicate_rows, track)
+    profile_report, profile_report_help = _get_profile_report(cfg, profile_data, date_assessment, duplicate_rows)
     profile_distributions = _get_distributions_html(df, track, show_box_plot=True)
 
     profile_styled = _style_profile_table(profile_df, track)
@@ -1012,7 +1012,6 @@ def _get_profile_report(
     df: pd.DataFrame,
     date_assessment: str = '',
     duplicate_rows: int | None = None,
-    track='',
 ):
     total_records = int(df['non_null_cnt'].max())
     incomplete_rows = df[df['non_null_cnt'] < total_records]
@@ -1035,9 +1034,7 @@ def _get_profile_report(
                 '100% uniqueness verified.'
             )
         else:
-            if track:
-                t = THEMES[track.lower()]
-                noun = 'pair' if duplicate_rows == 1 else 'pairs'
+            noun = 'pair' if duplicate_rows == 1 else 'pairs'
             uniqueness_text = (
                 f'<span class="warn">'
                 f'<strong>Duplicates found</strong>: '
