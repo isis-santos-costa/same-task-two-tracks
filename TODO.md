@@ -1,6 +1,6 @@
 # TODO
 
-_Last updated: 2026-12-11 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 155h_
+_Last updated: 2026-12-12 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 156h_
 
 
 ## Latest
@@ -11,6 +11,12 @@ _Last updated: 2026-12-11 · Release: v0.2.0+  (with unreleased changes) · Trac
 
 
 ## In progress
+
+- **Data Profiling Card Enhancements**
+   - [ ] Add optional `std` support (`include_std: bool = False`) to numerical profile metrics, formatting, and legend (ddof, S/P)
+   - [ ] Convert top-level quick summary prose into structured bullets (completeness, uniqueness, outliers, formatting)
+   - [ ] Replace generic `Core profile` boilerplate with data-driven insights generated from actual column & category metrics
+   - [ ] Add unit tests covering small/empty DataFrames, optional `std`, and generated insight text
 
 - **Coursera program**
    - First step: resume it.
