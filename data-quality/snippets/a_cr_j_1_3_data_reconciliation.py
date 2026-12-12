@@ -3,7 +3,7 @@
 # config --------------------------------------------------------------------------------------------------
 
 spec = cfg.CellSpec('A', 'Coursera', 'job_task', 1, 3, action='Data Reconciliation', table_label='target_table')
-meta = hlp.get_cell_meta(PATH_OUT_REPORTS, spec)
+meta = hlp.get_cell_meta(PATH_OUT_REPORTS, spec, show_title=True)
 
 
 # load ----------------------------------------------------------------------------------------------------

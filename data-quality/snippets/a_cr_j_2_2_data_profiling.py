@@ -14,7 +14,7 @@ df = hlp.load_input(PATH_IN_FILES, spec)
 
 # main ----------------------------------------------------------------------------------------------------
 
-profile = hlp.use('get_data_profile', 3)(df, spec.track)
+profile = hlp.use('get_data_profile', 4)(df, spec.track)
 
 
 # report --------------------------------------------------------------------------------------------------

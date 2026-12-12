@@ -1,16 +1,3 @@
-# TRACK A • Job Task 1.1
-
-# Data Profiling
-# 1. After loading product_inventory.csv, what is the mean (average) of the stock_quantity column? Round to one decimal point. ✓
-# 2. Which product category has the highest frequency (i.e., is the mode) in the dataset? ✓
-# 3. Select ALL of the data quality issues that are present in this dataset. ✓
-#    ☑ The date_added column has inconsistent date formats.
-#    ☐ All values in the stock_quantity column are missing (null).
-#    ☑ The price column contains negative values.
-#    ☑ The product_id column contains duplicate values. 
-# 4. For the issues you found, it's important to explain how you found them and what their business impact is. ✓
-
-
 # config --------------------------------------------------------------------------------------------------
 
 _act     = 'Data Profiling'
