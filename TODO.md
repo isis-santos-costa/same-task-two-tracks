@@ -1,26 +1,26 @@
 # TODO
 
-_Last updated: 2026-12-10 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 151h_
+_Last updated: 2026-12-11 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 155h_
 
 
 ## Latest
    - refactor: displayed task prompts (currently added as comments)
    - chore(git): added `commit-msg` global hook (Conventional Commits, 50/72)
    - Data Profiling: added `% UNIQUE`
+   - **feat(dq): add Uniqueness check**
 
 
 ## In progress
 
-- **feat(dq): add Uniqueness check**
-   - First step: write `get_uniqueness_report(df, key_cols)` and one test table.
-   - Done when: the cell records a snippet and output, and the table row shows both pills.
+- **Coursera program**
+   - First step: resume it.
+   - Done when: certificate is issued and all tasks are solved in the notebook.
 
 
 ## Next (in order)
 
-1. Resume and finish the Coursera program. DoD: Certificate + all tasks solved in the NB.
-2. Take the DataKitchen course. DoD (v1): Certificate + ONE task solved in the NB.
-3. Snippets-full; Track B (+add it to RECORDED_TRACKS).
+1. Take the DataKitchen course. DoD (v1): Certificate + ONE task solved in the NB.
+2. Snippets-full; Track B (+add it to RECORDED_TRACKS).
 
 
 ## Parked

@@ -102,6 +102,13 @@ def _build_see_also(name, current, function_title):
 # overall .................................................................................................
 
 def check_snippets(snippet_dir, strict):
+    """Check recorded snippet files against registry entries.
+
+    Args:
+        snippet_dir: Directory containing `.py` snippet files.
+        strict: Raise AssertionError if missing or orphan snippets exist;
+            otherwise print a warning.
+    """
     expected = {
         make_snippet_id(make_task_id(trk, cfg.PROGRAMS[prog].code, kind, mod, task), action)
         for prog, kind, mod, task, action in cfg.COMPARISON for trk in cfg.RECORDED_TRACKS
@@ -436,6 +443,10 @@ def load_input(path_in_files: dict, spec: cfg.CellSpec, suffix: str = '', **kwar
 
 def fmt_signed_usd(val: float) -> str:
     return f'{"+" if val > 0 else "-" if val < 0 else ''}${abs(val):,.2f}'
+
+
+def fmt_floor_pct(v: float) -> str:
+    return f'{math.floor(v * 1000) / 10:.1f}%'
 
 
 # code cells ..............................................................................................
@@ -969,11 +980,11 @@ def _get_data_profile(df, track):
         }
     )
 
-    duplicate_rows = df.duplicated().sum()
+    duplicate_row_cnt = df.duplicated().sum()
 
     profile_legend_items = _get_profile_legend_items(cfg.PROFILE_LEGEND, profile_df)
     profile_legend = _build_legend(profile_legend_items)
-    profile_report, profile_report_help = _get_profile_report(cfg, profile_data, date_assessment, duplicate_rows)
+    profile_report, profile_report_help = _get_profile_report(cfg, profile_data, date_assessment, duplicate_row_cnt)
     profile_distributions = _get_distributions_html(df, track, show_box_plot=True)
 
     profile_styled = _style_profile_table(profile_df, track)
@@ -1011,7 +1022,7 @@ def _get_profile_report(
     cfg: ModuleType,
     df: pd.DataFrame,
     date_assessment: str = '',
-    duplicate_rows: int | None = None,
+    duplicate_row_cnt: int | None = None,
 ):
     total_records = int(df['non_null_cnt'].max())
     incomplete_rows = df[df['non_null_cnt'] < total_records]
@@ -1027,19 +1038,21 @@ def _get_profile_report(
             f"**Missing values** were detected in: {missing_summary}."
         )
     uniqueness_text = ''
-    if duplicate_rows is not None:
-        if duplicate_rows == 0:
+    if duplicate_row_cnt is not None:
+        if duplicate_row_cnt == 0:
             uniqueness_text = (
                 '**No duplicate values** found across the combination of all fields: '
                 '100% uniqueness verified.'
             )
         else:
-            noun = 'pair' if duplicate_rows == 1 else 'pairs'
+            plural = '' if duplicate_row_cnt == 1 else 's'
             uniqueness_text = (
                 f'<span class="warn">'
                 f'<strong>Duplicates found</strong>: '
-                f'{duplicate_rows:,} {noun} of identical rows.</span>'
+                f'{duplicate_row_cnt:,} duplicate row{plural}'
+                f'</span>'
             )
+
     counts   = df['outlier_cnt'] if 'outlier_cnt' in df.columns else pd.Series(0, index=df.index)
     out_cols = df.loc[counts > 0, 'column_name']
     outlier_text = '**No outliers** found.' if out_cols.empty else (
@@ -2219,3 +2232,32 @@ def parse_us_address(df: pd.DataFrame, col: str = 'Full_Address') -> pd.DataFram
         .sort_values(by=ADDRESS_PARTS)
         .reset_index(drop=True)
     )
+
+
+# Uniqueness .................................................................................
+
+def get_simple_uniqueness_df(df: pd.DataFrame) -> pd.DataFrame | None:
+    if df.empty:
+        return None
+    pct = (df.nunique() / len(df) * 100).round().astype(int).astype(str) + '%'
+    return pct.to_frame(name='% uniqueness').T
+
+
+def get_key_assessment(df: pd.DataFrame, composite_keys=()) -> pd.DataFrame:
+    keys = [*map(list, composite_keys), *([c] for c in df.columns)]
+    rows = {' + '.join(k): _get_key_assessment_metrics(df, k) for k in keys}
+    return pd.DataFrame.from_dict(rows, orient='index').rename_axis('Key').reset_index()
+
+
+def _get_key_assessment_metrics(df: pd.DataFrame, cols: list[str]) -> dict:
+    total      = len(df)
+    dup_cnt    = int(df.duplicated(subset=cols).sum())
+    unique_cnt = total - dup_cnt
+    has_nulls  = bool(df[cols].isna().any().any())
+    return {
+        'is_key_candidate' : unique_cnt == total and not has_nulls,
+        'unique_pct'       : unique_cnt / total if total else 0.0,
+        'unique_cnt'       : unique_cnt,
+        'duplicate_cnt'    : dup_cnt,
+        'has_nulls'        : has_nulls,
+    }
