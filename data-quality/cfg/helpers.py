@@ -467,8 +467,19 @@ def get_cell_meta(path_out_reports, spec: cfg.CellSpec, show_title=False):
     title = (f'<h3 class="tt">{cfg.KINDS[spec.kind]} {spec.module}.{spec.task} · '
              f'{cfg.TASK_TITLES[spec.task_key]}</h3>') if show_title else ''
     text   = PROMPTS.get(spec.master_task_id, '')
-    prompt = f'<div class="prompt">\n\n{text}\n\n</div>' if show_title and text else ''
+    prompt = _render_task_prompt(text, show_title)
     return _CellMeta(tid, title, prompt, path_out_reports.get(tid))
+
+
+def _render_task_prompt(text: str, show_title: bool = True) -> str:
+    if not (show_title and text):
+        return ''
+    return (
+        f'<div class="prompt">\n\n'
+            f'<div class="prompt-title">Task Prompt</div>\n\n'
+                f'{text}\n\n'
+        f'</div>'
+    )
 
 
 def finish_cell(spec: cfg.CellSpec, meta: _CellMeta, report_text, dev_render_md=None):
@@ -692,7 +703,7 @@ def _get_data_profile(df):
 
     profile_legend_items = _get_profile_legend_items(cfg.PROFILE_LEGEND, profile_df)
     profile_legend = _build_legend(profile_legend_items)
-    profile_report, profile_report_help = _get_profile_report(cfg, profile_data)
+    profile_report, profile_report_help = use('_get_profile_report', 1)(cfg, profile_data)
 
     profile_see_also = _build_see_also('get_data_profile', 2, 'Data Profiling')
 
@@ -831,7 +842,7 @@ def _get_data_profile(df, track):
 
     profile_legend_items = _get_profile_legend_items(cfg.PROFILE_LEGEND, profile_df)
     profile_legend = _build_legend(profile_legend_items)
-    profile_report, profile_report_help = _get_profile_report(cfg, profile_data, date_assessment)
+    profile_report, profile_report_help = use('_get_profile_report', 1)(cfg, profile_data, date_assessment)
     profile_distributions = _get_distributions_html(df, track, show_box_plot=True)
 
     profile_styled = _style_profile_table(profile_df, track)
@@ -852,19 +863,9 @@ def _get_data_profile(df, track):
 
 
 @_versioned('get_data_profile', 4)   # current
-def _get_data_profile(df, track):
+def _get_data_profile(df, track, show_std=False):
 
     warnings.filterwarnings('ignore', message='.*Parsing dates.*', category=UserWarning)
-
-
-    def _fmt_value(x, kind):
-        if kind == 'date':
-            return x.date().isoformat()
-        x = float(x)
-        if kind == 'int':
-            return f'{int(x):,}' if x.is_integer() else f'{x:,.1f}'
-        return f'{x:,.2f}'
-
 
     p = {
         'column_name'    : [],
@@ -880,7 +881,7 @@ def _get_data_profile(df, track):
     
     for c in df:
 
-        unique_cnt = df[c].nunique()
+        unique_cnt   = df[c].nunique()
         non_null_cnt = df[c].notnull().sum()
 
         p['column_name']   .append(c)
@@ -895,64 +896,18 @@ def _get_data_profile(df, track):
 
     for col, f_class, f_subclass in zip(df.columns, p['field_class'], p['field_subclass']):
 
-        txt, n_out = '', 0
-
-        if f_class == 'num':
-
-            is_dt  = _is_date(df[col])
-            kind   = 'date' if is_dt else ('int' if is_int(df[col]) else 'float')
-
-            with warnings.catch_warnings(record=True) as w:
-                warnings.simplefilter('always')
-                series = _to_dt(df[col]) if is_dt else df[col]
-
-            if is_dt:
-                parsing_warnings = [str(warn.message) for warn in w if 'Parsing dates' in str(warn.message)]
-                if parsing_warnings:
-                    date_fmt_warn_cols.append(f'{col}: {parsing_warnings}')
-
-            try:
-                q     = series.quantile(cfg.CORE_DISTRIBUTION)
-                parts = [('mean', _fmt_value(series.mean(), kind)),
-                         ('q0-25-50-75-100', ', '.join(str(_fmt_value(v, kind)) for v in q))]
-
-                if not is_dt:
-                    q1, med, q3 = q.iloc[1], q.iloc[2], q.iloc[3]
-                    iqr    = q3 - q1
-                    lo, hi = q1 - 1.5 * iqr, q3 + 1.5 * iqr
-                    n_lo, n_hi = int((series < lo).sum()), int((series > hi).sum())
-                    n_out = n_lo + n_hi
-                    out = ', '.join(s for s in (
-                        f'<{_fmt_value(lo, kind)}: {n_lo:,}' if n_lo else '',
-                        f'>{_fmt_value(hi, kind)}: {n_hi:,}' if n_hi else '') if s) or 'none'
-                    parts.insert(0, ('out', out))
-                    parts.insert(0, ('rcv', f'{0.75 * iqr / med:,.0%}' if med else 'n/a'))
-
-                txt = ( '-'.join(f'[{n}]' for n, _ in parts) + '⸺['
-                     + ', '.join(f'[{v}]' for _, v in parts) + ']')
-
-            except (TypeError, ValueError, AttributeError) as e:
-                txt = f'error ({type(e).__name__})'
-
-        else:
-            if f_subclass == 'high-cardinality':
-                pct_unique = int(100.0 * df[col].nunique() / len(df[col]))
-                txt += f'% unique: {pct_unique}'
-
-            elif f_subclass == 'low-cardinality':
-                freq_pct = (df[col].value_counts() / df[col].notnull().sum()).map(lambda x: f"{x:.0%}")
-                txt += str(freq_pct.to_dict()).replace("'", "")
-
-            else:
-                txt += 'error'
-
+        txt, n_out = _get_core_profile(cfg, df, col, f_class, f_subclass, show_std=show_std)
         p['core_profile'].append(txt)
         p['outlier_cnt'] .append(n_out)
 
+
+    df_fmt_bad_msg = f'**Date format** warnings found, further inspection recommended (columns: {date_fmt_warn_cols}).'
+    df_fmt_good_msg = '**Date format** was confirmed consistent for the entire dataset.'
+
     if date_fmt_warn_cols:
-        date_assessment = (f'**Date format** warnings found, further inspection recommended (columns: {date_fmt_warn_cols}).')
+        date_assessment = df_fmt_bad_msg
     else:
-        date_assessment = '**Date format** was confirmed consistent for the entire dataset.'
+        date_assessment = df_fmt_good_msg
 
     profile_data = (
         pd.DataFrame(p)
@@ -984,11 +939,11 @@ def _get_data_profile(df, track):
 
     profile_legend_items = _get_profile_legend_items(cfg.PROFILE_LEGEND, profile_df)
     profile_legend = _build_legend(profile_legend_items)
-    profile_report, profile_report_help = _get_profile_report(cfg, profile_data, date_assessment, duplicate_row_cnt)
+
+    profile_report, profile_report_help = use('_get_profile_report', 1)(cfg, profile_data, date_assessment, duplicate_row_cnt)
+
     profile_distributions = _get_distributions_html(df, track, show_box_plot=True)
-
     profile_styled = _style_profile_table(profile_df, track)
-
     profile_see_also = _build_see_also('get_data_profile', 4, 'Data Profiling')
 
     return _ProfileResult(
@@ -1006,6 +961,82 @@ def _get_data_profile(df, track):
 
 # --- helpers ---
 
+def _get_core_profile(
+    cfg: ModuleType,
+    df: pd.DataFrame,
+    col: str,
+    f_class: str,
+    f_subclass: str,
+    show_std: bool = False,
+) -> tuple[str, int]:
+
+
+    def _fmt_value(x, kind):
+        if kind == 'date':
+            return x.date().isoformat()
+        x = float(x)
+        if kind == 'int':
+            return f'{int(x):,}' if x.is_integer() else f'{x:,.1f}'
+        return f'{x:,.2f}'
+
+
+    txt, n_out = '', 0
+    date_fmt_warn_cols = []
+
+    if f_class == 'num':
+
+        is_dt  = _is_date(df[col])
+        kind   = 'date' if is_dt else ('int' if is_int(df[col]) else 'float')
+
+        with warnings.catch_warnings(record=True) as w:
+            warnings.simplefilter('always')
+            series = _to_dt(df[col]) if is_dt else df[col]
+
+        if is_dt:
+            parsing_warnings = [str(warn.message) for warn in w if 'Parsing dates' in str(warn.message)]
+            if parsing_warnings:
+                date_fmt_warn_cols.append(f'{col}: {parsing_warnings}')
+
+        try:
+            q     = series.quantile(cfg.CORE_DISTRIBUTION)
+            parts = [('mean', _fmt_value(series.mean(), kind)),
+                     ('q0-25-50-75-100', ', '.join(str(_fmt_value(v, kind)) for v in q))]
+
+            if not is_dt:
+                q1, med, q3 = q.iloc[1], q.iloc[2], q.iloc[3]
+                iqr    = q3 - q1
+                lo, hi = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+                n_lo, n_hi = int((series < lo).sum()), int((series > hi).sum())
+                n_out = n_lo + n_hi
+                out = ', '.join(s for s in (
+                    f'<{_fmt_value(lo, kind)}: {n_lo:,}' if n_lo else '',
+                    f'>{_fmt_value(hi, kind)}: {n_hi:,}' if n_hi else '') if s) or 'none'
+                parts.insert(0, ('out', out))
+                parts.insert(0, ('rcv', f'{0.75 * iqr / med:,.0%}' if med else 'n/a'))
+                if show_std:
+                    parts.insert(0, ('std', f'{_fmt_value(series.std(), kind)}'))
+
+            txt = ( '-'.join(f'[{n}]' for n, _ in parts) + '⸺['
+                 + ', '.join(f'[{v}]' for _, v in parts) + ']')
+
+        except (TypeError, ValueError, AttributeError) as e:
+            txt = f'error ({type(e).__name__})'
+
+    else:
+        if f_subclass == 'high-cardinality':
+            pct_unique = int(100.0 * df[col].nunique() / len(df[col]))
+            txt += f'% unique: {pct_unique}'
+
+        elif f_subclass == 'low-cardinality':
+            freq_pct = (df[col].value_counts() / df[col].notnull().sum()).map(lambda x: f"{x:.0%}")
+            txt += str(freq_pct.to_dict()).replace("'", "")
+
+        else:
+            txt += 'error'
+
+    return txt, n_out
+
+
 def _get_profile_legend_items(
     legend: dict[str, str],
     profile_df: pd.DataFrame,
@@ -1018,6 +1049,7 @@ def _get_profile_legend_items(
     return {k: v for k, v in legend.items() if k.lower() in tokens}
 
 
+@_versioned('_get_profile_report', 1)
 def _get_profile_report(
     cfg: ModuleType,
     df: pd.DataFrame,
@@ -1028,7 +1060,7 @@ def _get_profile_report(
     incomplete_rows = df[df['non_null_cnt'] < total_records]
     if incomplete_rows.empty:
         completeness_text = (
-            '**No missing values** found across any of the fields.'
+            '**No missing values** were found across any of the fields.'
         )
     else:
         missing_summary = ", ".join(
@@ -1041,7 +1073,7 @@ def _get_profile_report(
     if duplicate_row_cnt is not None:
         if duplicate_row_cnt == 0:
             uniqueness_text = (
-                '**No duplicate values** found across the combination of all fields: '
+                '**No duplicate values** were found across the combination of all fields: '
                 '100% uniqueness verified.'
             )
         else:
@@ -1055,7 +1087,7 @@ def _get_profile_report(
 
     counts   = df['outlier_cnt'] if 'outlier_cnt' in df.columns else pd.Series(0, index=df.index)
     out_cols = df.loc[counts > 0, 'column_name']
-    outlier_text = '**No outliers** found.' if out_cols.empty else (
+    outlier_text = '**No outliers** were found.' if out_cols.empty else (
         ' **Outliers** (beyond 1.5×IQR from the quartiles) were flagged in: '
         + ', '.join(f'`{c}`' for c in out_cols) + '.')
     
