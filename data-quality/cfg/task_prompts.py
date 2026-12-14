@@ -6,29 +6,24 @@ PROMPTS = {
 
 
 'cr_t_1_1': """
-<br>
 Prepare a report incuding:
-
-* A brief _profile_ of the dataset using descriptive statistics
-* At least three distinct _data quality issues_ found in customer_data
-* A short explanation of how each issue got detected using evidence from the dataset
-* A brief statement about why the identified issues matter for downstream analysis or reporting
+- A brief _profile_ of the dataset using descriptive statistics
+- At least three distinct _data quality issues_ found in customer_data
+- A short explanation of how each issue got detected using evidence from the dataset
+- A brief statement about why the identified issues matter for downstream analysis or reporting
 """,
 
 
 'cr_t_1_2': """
-<br>
 Prepare a report incuding:
-
-* A brief _profile_ of the dataset using descriptive statistics
-* At least three distinct _data quality issues_ found in customer_data
-* A short explanation of how each issue got detected using evidence from the dataset
-* A brief statement about why the identified issues matter for downstream analysis or reporting
+- A brief _profile_ of the dataset using descriptive statistics
+- At least three distinct _data quality issues_ found in customer_data
+- A short explanation of how each issue got detected using evidence from the dataset
+- A brief statement about why the identified issues matter for downstream analysis or reporting
 """,
 
 
 'cr_t_1_3': """
-<br>
 Ponder about the questions below:<br><br>
 
 **1. What can cause the situation in the table below?**<br>
@@ -73,25 +68,25 @@ Data Profiling
 
 
 'cr_j_1_3': """
-Reconcile data across systems
+Reconcile data across systems.
 """,
 
 
 'cr_s_2_1': """
-Profile a dataset and surface quality risks
-Generate an output file with `mean`, `median`, `N_missing`
+Profile a dataset and surface quality risks.<br>
+Generate an output file with `mean`, `median`, `N_missing`.
 """,
 
 
 'cr_j_2_1': """
-Characterize the missing data.<br>
-Create a bar chart of missing values.<br>
-Optional: Create additional visualizations.
+- Characterize the missing data.<br>
+- Create a bar chart of missing values.<br>
+- Optional: Create additional visualizations.
 """,
 
 
 'cr_j_2_2': """
-Ensure data uniqueness
+Ensure data uniqueness.
 """,
 
 }
