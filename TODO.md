@@ -1,6 +1,6 @@
 # TODO
 
-_Last updated: 2026-12-12 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 156h_
+_Last updated: 2026-12-14 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 160h_
 
 
 ## Latest
@@ -8,15 +8,16 @@ _Last updated: 2026-12-12 · Release: v0.2.0+  (with unreleased changes) · Trac
    - chore(git): added `commit-msg` global hook (Conventional Commits, 50/72)
    - Data Profiling: added `% UNIQUE`
    - **feat(dq): add Uniqueness check**
+   - Task Prompt: highlighted style
 
 
 ## In progress
 
 - **Data Profiling Card Enhancements**
-   - [ ] Add optional `std` support (`include_std: bool = False`) to numerical profile metrics, formatting, and legend (ddof, S/P)
-   - [ ] Convert top-level quick summary prose into structured bullets (completeness, uniqueness, outliers, formatting)
-   - [ ] Replace generic `Core profile` boilerplate with data-driven insights generated from actual column & category metrics
-   - [ ] Add unit tests covering small/empty DataFrames, optional `std`, and generated insight text
+   - [X] Add optional `std` support (`include_std: bool = False`) to numerical profile metrics, formatting, and legend (ddof, S/P).
+   - [X] Convert top-level quick summary prose into structured bullets (completeness, uniqueness, outliers, formatting).
+   - [ ] Replace `Core profile` general intro with specific insights generated from actual column & category metrics.
+   - [ ] Add unit tests covering small/empty DataFrames, optional `std`, and generated insight text.
 
 - **Coursera program**
    - First step: resume it.
@@ -30,6 +31,7 @@ _Last updated: 2026-12-12 · Release: v0.2.0+  (with unreleased changes) · Trac
 
 
 ## Parked
+- Turn `config.py` and `helpers.py` into packages, breaking them down into submodules.
 - Rename TASK_IDS, make_task_id, meta.task_id → solution_id
 - Rename master_task_id → task_id
 - `build_report_text`: remove `intro` if confirmed unnecessary due to `task_prompts.py`
