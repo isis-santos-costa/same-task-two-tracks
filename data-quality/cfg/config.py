@@ -1,42 +1,42 @@
 # config.py -----------------------------------------------------------------------------------------------
 
 __all__ = (
-    'ACTIONS',
-    'AUDIT_ANALYSIS_TEMPLATE',
-    'CODE_HEADER',
-    'COMPARISON',
-    'CORE_DISTRIBUTION',
-    'DEV',
-    'DQ_TESTS_LEGEND',
-    'IMPUTATION_REPORT',
-    'INPUT_FILES',
-    'KINDS',
-    'LOADERS',
-    'LOW_CARDIN_THRESH',
-    'MODULES',
-    'NO_ACTION',
-    'OUTPUT_FILES',
-    'PROFILE_ANALYSIS_HELP_TEMPLATE',
-    'PROFILE_ANALYSIS_TEMPLATE',
-    'PROFILE_CLASS_ORDER',
-    'PROFILE_FMT',
-    'PROFILE_LEGEND',
-    'PROFILE_RIGHT_COLS',
-    'PROFILE_SUBCLASS_ORDER',
-    'PROFILE_TABLE_KW',
-    'PROGRAMS',
-    'RECORDED_TRACKS',
-    'RULES_CONFIG',
-    'RULES_CONFIG_SERVICE_TICKETS',
-    'SMOOTH_HR',
-    'STAT_ALIASES',
-    'TASKS',
-    'TASK_IDS',
-    'TASK_TITLES',
-    'TOOLS',
-    'VERSION_NOTES',
-    'WIDTHS',
-    'CellSpec',
+	'ACTIONS',
+	'AUDIT_ANALYSIS_TEMPLATE',
+	'CellSpec',
+	'CODE_HEADER',
+	'COMPARISON',
+	'CORE_DISTRIBUTION',
+	'DQ_TESTS_LEGEND',
+	'DEV',
+	'IMPUTATION_REPORT',
+	'INPUT_FILES',
+	'KINDS',
+	'LOADERS',
+	'LOW_CARDIN_THRESH',
+	'MODULES',
+	'NO_ACTION',
+	'OUTPUT_FILES',
+	'PROFILE_ANALYSIS_HELP_TEMPLATE',
+	'PROFILE_ANALYSIS_TEMPLATE',
+	'PROFILE_CLASS_ORDER',
+	'PROFILE_FMT',
+	'PROFILE_LEGEND',
+	'PROFILE_RIGHT_COLS',
+	'PROFILE_SUBCLASS_ORDER',
+	'PROFILE_TABLE_KW',
+	'PROGRAMS',
+	'RECORDED_TRACKS',
+	'RULES_CONFIG',
+	'RULES_CONFIG_SERVICE_TICKETS',
+	'SMOOTH_HR',
+	'STAT_ALIASES',
+	'TASKS',
+	'TASK_IDS',
+	'TASK_TITLES',
+	'TOOLS',
+	'VERSION_NOTES',
+	'WIDTHS',
 )
 
 # --- libraries: standard ---
@@ -45,11 +45,11 @@ from collections import Counter
 from dataclasses import dataclass
 from enum import Enum
 
-# --- libraries: third-party ---
-import pandas as pd
-
 # --- libraries: authored ---
 from identity import TRACKS
+
+# --- libraries: third-party ---
+import pandas as pd
 
 # development flags .......................................................................................
 
@@ -66,19 +66,11 @@ DEV = _DevFlags()
 
 # overall .................................................................................................
 
+warnings.filterwarnings('ignore', category=UserWarning, module='openpyxl')
+
 LOW_CARDIN_THRESH = 10
 CORE_DISTRIBUTION = [0, 0.25, 0.5, 0.75, 1]
 STAT_ALIASES      = {'median': 'q50', 'min': 'q0', 'max': 'q100'}
-
-PROFILE_LEGEND = {
-    'RCV': 'robust coefficient of variation <a href="#ref-3">[1]</a>',
-    'Unique': '% uniqueness', 'Null': '% null', 'nNulls': 'non-null count',
-    'num': 'numerical', 'cat': 'categorical', 'dtype': 'data type'
-}
-
-DQ_TESTS_LEGEND  = {'Affected': 'rows affected', '%': 'share of rows affected'}
-
-warnings.filterwarnings('ignore', category=UserWarning, module='openpyxl')
 
 SMOOTH_HR = """
 <hr style="border: none; height: 1px; background-color: rgba(150, 150, 150, 0.2); margin: 20px 0;" />
@@ -97,7 +89,11 @@ VERSION_NOTES = {   # function -> {version: (snippet id of the cell that showcas
         1: ('a_cr_t_1_1_data_profiling', 'baseline: dtype, mean, median, min, max, nulls, null %'),
         2: ('a_cr_t_1_2_data_profiling', 'with a « Core profile » tailored to column field type'),
         3: ('a_cr_j_1_1_data_profiling', 'with an extended « Core profile » monitoring outliers'),
-        4: ('a_cr_j_1_1_data_profiling', 'with % uniqueness check for all columns'),
+        4: ('a_cr_j_1_1_data_profiling', 'with % uniqueness check and LLM interpretation of the `Core profile`'),
+    },
+    '_get_profile_report': {
+        1: ('a_cr_t_1_2_data_profiling', 'baseline: report'),
+        2: ('a_cr_j_1_1_data_profiling', 'with LLM interpretation of the `Core profile`'),
     },
     'get_dq_tests_result': {
         1: ('a_cr_t_1_1_data_quality_tests', 'baseline: result, affected rows, class, code'),
@@ -328,6 +324,13 @@ CODE_HEADER = """
 
 # Data Profiling ..........................................................................................
 
+PROFILE_LEGEND = {
+    'STD': 'standard deviation (sample, ddof=1)',
+    'RCV': 'robust coefficient of variation <a href="#ref-3">[1]</a>',
+    'Unique': '% uniqueness', 'Null': '% null', 'nNulls': 'non-null count',
+    'num': 'numerical', 'cat': 'categorical', 'dtype': 'data type'
+}
+
 PROFILE_FMT = {'Unique': '{:.0%}', 'Null': '{:.1%}', 'nNulls': '{:,}'}
 PROFILE_RIGHT_COLS = ('Null', 'nNulls') if DEV.record_version else ('Core profile', 'Null', 'nNulls')
 
@@ -343,8 +346,14 @@ PROFILE_TABLE_KW = {
 PROFILE_ANALYSIS_TEMPLATE = """
 <br>
 
-The Data Profiling reviewed **{total_records:,} records** on completeness and quality. 
-{completeness_text} {uniqueness_text} {outlier_text} {date_assessment}
+**Completeness & Quality**
+
+The dataset—totaling **{total_records:,} records**—was profiled for completeness and quality:
+
+- {completeness_text}
+- {uniqueness_text}
+- {outlier_text}
+- {date_assessment}
     """
 
 NUM_BULLET = (
@@ -378,6 +387,8 @@ Numerical field distributions (in v3+) complement this.
 """
 
 # Data Quality Tests ......................................................................................
+
+DQ_TESTS_LEGEND  = {'Affected': 'rows affected', '%': 'share of rows affected'}
 
 AUDIT_ANALYSIS_TEMPLATE = """
 <br>
