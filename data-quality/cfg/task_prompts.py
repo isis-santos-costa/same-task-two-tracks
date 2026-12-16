@@ -2,11 +2,11 @@
 
 from config import TASK_IDS
 
-PROMPTS = {
+TASK_PROMPTS = {
 
 
 'cr_t_1_1': """
-Prepare a report incuding:
+Prepare a report including:
 - A brief _profile_ of the dataset using descriptive statistics
 - At least three distinct _data quality issues_ found in customer_data
 - A short explanation of how each issue got detected using evidence from the dataset
@@ -15,7 +15,7 @@ Prepare a report incuding:
 
 
 'cr_t_1_2': """
-Prepare a report incuding:
+Prepare a report including:
 - A brief _profile_ of the dataset using descriptive statistics
 - At least three distinct _data quality issues_ found in customer_data
 - A short explanation of how each issue got detected using evidence from the dataset
@@ -91,9 +91,9 @@ Ensure data uniqueness.
 
 }
 
-_unknown = set(PROMPTS) - set(TASK_IDS)
+_unknown = set(TASK_PROMPTS) - set(TASK_IDS)
 assert not _unknown, f'Prompts for unregistered tasks: {sorted(_unknown)}'
 
-_missing = set(TASK_IDS) - set(PROMPTS)
+_missing = set(TASK_IDS) - set(TASK_PROMPTS)
 if _missing:
     print(f'WARNING: tasks without a prompt: {sorted(_missing)}')
