@@ -13,28 +13,34 @@ __all__ = (
 	'INPUT_FILES',
 	'KINDS',
 	'LOADERS',
-	'LOW_CARDIN_THRESH',
+	'LOW_CARD_THRESHOLD',
 	'MODULES',
 	'NO_ACTION',
 	'OUTPUT_FILES',
-	'PROFILE_ANALYSIS_HELP_TEMPLATE',
 	'PROFILE_ANALYSIS_TEMPLATE',
 	'PROFILE_CLASS_ORDER',
 	'PROFILE_FMT',
 	'PROFILE_LEGEND',
 	'PROFILE_RIGHT_COLS',
 	'PROFILE_SUBCLASS_ORDER',
+	'PROFILE_SUMMARY_TEMPLATE',
 	'PROFILE_TABLE_KW',
 	'PROGRAMS',
+    'RCV_LOW_MAX',
+    'RCV_MID_MAX',
 	'RECORDED_TRACKS',
 	'RULES_CONFIG',
 	'RULES_CONFIG_SERVICE_TICKETS',
+    'SENTINEL_YEARS',
+    'SKEW_REL_TOL',
 	'SMOOTH_HR',
 	'STAT_ALIASES',
 	'TASKS',
 	'TASK_IDS',
 	'TASK_TITLES',
 	'TOOLS',
+    'UNIQ_LOW_MAX',
+    'UNIQ_MID_MAX',
 	'VERSION_NOTES',
 	'WIDTHS',
 )
@@ -42,14 +48,16 @@ __all__ = (
 # --- libraries: standard ---
 import warnings
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from enum import Enum
+
+# --- libraries: third-party ---
+import pandas as pd
+from openai import OpenAI
 
 # --- libraries: authored ---
 from identity import TRACKS
 
-# --- libraries: third-party ---
-import pandas as pd
 
 # development flags .......................................................................................
 
@@ -64,11 +72,26 @@ class _DevFlags:
 
 DEV = _DevFlags()
 
+
 # overall .................................................................................................
 
 warnings.filterwarnings('ignore', category=UserWarning, module='openpyxl')
 
-LOW_CARDIN_THRESH = 10
+
+@dataclass(frozen=True)
+class ProfilingSetting[T]:
+    value: T
+    description: str
+
+
+LOW_CARD_THRESHOLD = ProfilingSetting(value=  10, description='Max distinct values to treat as low-cardinality.'                 ,)
+RCV_LOW_MAX        = ProfilingSetting(value=0.15, description='Upper bound for low robust coefficient of variation (dispersion).',)
+RCV_MID_MAX        = ProfilingSetting(value=0.50, description='Upper bound for mid robust coefficient of variation (dispersion).',)
+SKEW_REL_TOL       = ProfilingSetting(value=0.05, description='|mean - median| / max(|median|, eps) threshold.'                  ,)
+UNIQ_LOW_MAX       = ProfilingSetting(value=0.20, description='Upper bound for low uniqueness ratio.'                            ,)
+UNIQ_MID_MAX       = ProfilingSetting(value=0.80, description='Upper bound for mid uniqueness ratio.'                            ,)
+SENTINEL_YEARS     = ProfilingSetting(value=(1900, 1970, 1999, 2099, 9999), description='Typical sentinel values.'               ,)
+
 CORE_DISTRIBUTION = [0, 0.25, 0.5, 0.75, 1]
 STAT_ALIASES      = {'median': 'q50', 'min': 'q0', 'max': 'q100'}
 
@@ -82,7 +105,46 @@ LOADERS = {
     '.xls' : pd.read_excel,
 }
 
-# version registry for autored functions ..................................................................
+
+# llm .....................................................................................................
+
+
+@dataclass(frozen=True)
+class LLMProvider:
+    name        : str
+    url         : str
+    fallback    : str
+    api_key     : str = field(default='', repr=False)
+    conn        : OpenAI | None = None
+    models      : list[str] = field(default_factory=list)
+    basic_model : str = ''
+
+
+gemini = LLMProvider(
+    name='gemini',
+    url='https://generativelanguage.googleapis.com/v1beta/openai/',
+    fallback='gemini-4-hydrogen',
+)
+
+cerebras = LLMProvider(
+    name='cerebras',
+    url='https://api.cerebras.ai/v1',
+    fallback='qwen-3.8-27b',
+)
+
+groq = LLMProvider(
+    name='groq',
+    url='https://api.groq.com/openai/v1',
+    fallback='llama-3.1-8b-instant',
+)
+
+LLM_EXCLUDED_TOKENS   = ('whisper', 'guard', 'tts', 'embed', 'vision', 'audio', 'orpheus', 'safeguard')
+LLM_TIER_PRIORITY     = ('8b', '20b', '27b', 'mini', 'small', '70b', '120b')
+LLM_ANALYST_PRIORITY  = ('gemini', 'cerebras', 'groq')
+LLM_REVIEWER_PRIORITY = ('cerebras', 'groq', 'gemini')
+
+
+# version registry for authored functions ..................................................................
 
 VERSION_NOTES = {   # function -> {version: (snippet id of the cell that showcases it, note)}
     'get_data_profile': {
@@ -101,13 +163,16 @@ VERSION_NOTES = {   # function -> {version: (snippet id of the cell that showcas
     },
 }
 
+
 # toc & comparison ........................................................................................
+
 
 @dataclass(frozen=True)
 class _ProgramSpec:
     code  : str
     title : str
     url   : str
+
 
 RECORDED_TRACKS = ('a',)
 
@@ -306,6 +371,7 @@ assert not _bad_actions, f'Unregistered _ACTION_TYPES used in ACTIONS: {_bad_act
 _bad_kinds = {kind for _, kind, _, _, _ in TASKS} - KINDS.keys()
 assert not _bad_kinds, f'Unregistered KINDS used in TASKS: {_bad_kinds}'
 
+
 # code cells ..............................................................................................
 
 CODE_HEADER = """
@@ -321,6 +387,7 @@ CODE_HEADER = """
 
 </div>
 """
+
 
 # Data Profiling ..........................................................................................
 
@@ -343,18 +410,15 @@ PROFILE_TABLE_KW = {
     'formats'     : PROFILE_FMT,
 }
 
-PROFILE_ANALYSIS_TEMPLATE = """
+PROFILE_SUMMARY_TEMPLATE = """
 <br>
 
 **Completeness & Quality**
 
 The dataset—totaling **{total_records:,} records**—was profiled for completeness and quality:
 
-- {completeness_text}
-- {uniqueness_text}
-- {outlier_text}
-- {date_assessment}
-    """
+{profile_summary_bullets}
+"""
 
 NUM_BULLET = (
     "- For **numerical** fields ({cols}), it informs on central tendency and dispersion via core distribution\n"
@@ -374,7 +438,7 @@ HIGH_CARD_BULLET = (
     "phone number. There are also high-cardinality fields for which uniqueness is expected to be lower, like state."
 )
 
-PROFILE_ANALYSIS_HELP_TEMPLATE = """
+PROFILE_ANALYSIS_TEMPLATE = """
 
 `Core profile` boils down field information by class:
 
@@ -385,6 +449,7 @@ Numerical field distributions (in v3+) complement this.
 
 <br>
 """
+
 
 # Data Quality Tests ......................................................................................
 
@@ -556,7 +621,7 @@ for _rules in (RULES_CONFIG, RULES_CONFIG_SERVICE_TICKETS):
     assert not _bad, f'Unregistered rule classes: {_bad}'
 
 
-# Data imputation .........................................................................................
+# Data Imputation .........................................................................................
 
 IMPUTATION_REPORT = """
 <div class='qa'>
