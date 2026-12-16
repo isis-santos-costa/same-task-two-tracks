@@ -1,2 +1,12 @@
 force-exclude = true
 extend-exclude = ["data-quality/snippets", "data-quality/outputs"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+   "cell_recorder",
+   "config",
+   "helpers",
+   "id_convention",
+   "identity",
+   "task_prompts"
+]
