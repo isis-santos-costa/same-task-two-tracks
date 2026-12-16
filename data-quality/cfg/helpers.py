@@ -37,26 +37,19 @@ import re
 import subprocess
 import warnings
 import zipfile
+from dataclasses import replace
 from html import escape
 from pathlib import Path
 from types import ModuleType
 from typing import NamedTuple
 
-# --- libraries • authored ---
-import config as cfg
-
 # --- libraries • third-party ---
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-
-# --- libraries • authored ---
-from id_convention import make_snippet_id, make_task_id, parse_action, slugify
-from identity import FONT, THEMES, TRACK_CSS
-
-# --- libraries • display ---
 from IPython.display import FileLink, display_markdown
 from matplotlib.ticker import FuncFormatter
+from openai import OpenAI, OpenAIError
 from pandas.api.types import CategoricalDtype
 from pandas.api.types import is_bool_dtype as is_bool
 from pandas.api.types import is_float_dtype as is_float
@@ -66,7 +59,11 @@ from rich.console import Console
 from rich.markdown import Markdown
 
 # --- libraries • authored ---
-from task_prompts import PROMPTS
+import config as cfg
+from id_convention import make_snippet_id, make_task_id, parse_action, slugify
+from identity import FONT, THEMES, TRACK_CSS
+from task_prompts import TASK_PROMPTS
+
 
 # authored functions versioning ...........................................................................
 
@@ -466,7 +463,7 @@ def get_cell_meta(path_out_reports, spec: cfg.CellSpec, show_title=False):
     tid = make_task_id(spec.track, cfg.PROGRAMS[spec.program].code, spec.kind, spec.module, spec.task)
     title = (f'<h3 class="tt">{cfg.KINDS[spec.kind]} {spec.module}.{spec.task} · '
              f'{cfg.TASK_TITLES[spec.task_key]}</h3>') if show_title else ''
-    text   = PROMPTS.get(spec.master_task_id, '')
+    text   = TASK_PROMPTS.get(spec.master_task_id, '')
     prompt = _render_task_prompt(text, show_title)
     return _CellMeta(tid, title, prompt, path_out_reports.get(tid))
 
@@ -521,12 +518,18 @@ class _ProfileResult(NamedTuple):
     table_kw      : dict   | None = None
 
     def sections(self, show_help=False):
-        parts = [self.styled, self.legend, self.see_also, self.report,
-                 self.report_help if show_help else '', self.distributions]
+        parts = [
+            self.styled,
+            self.legend,
+            self.see_also,
+            self.report,
+            self.report_help if show_help else '',
+            self.distributions
+        ]
         return [p for p in parts if p]
 
 
-# --- versions ---
+# --- Data Profiling • versions ---
 
 @_versioned('get_data_profile', 1)
 def _get_data_profile(df):
@@ -959,7 +962,7 @@ def _get_data_profile(df, track, show_std=False):
     )
 
 
-# --- helpers ---
+# --- Data Profiling • helpers ---
 
 def _get_core_profile(
     cfg: ModuleType,
@@ -1055,59 +1058,76 @@ def _get_profile_report(
     df: pd.DataFrame,
     date_assessment: str = '',
     duplicate_row_cnt: int | None = None,
-):
+) -> tuple[str, str]:
     total_records = int(df['non_null_cnt'].max())
-    incomplete_rows = df[df['non_null_cnt'] < total_records]
-    if incomplete_rows.empty:
-        completeness_text = (
-            '**No missing values** were found across any of the fields.'
-        )
-    else:
-        missing_summary = ", ".join(
-            f"`{row['column_name']}`" for _, row in incomplete_rows.iterrows()
-        )
-        completeness_text = (
-            f"**Missing values** were detected in: {missing_summary}."
-        )
-    uniqueness_text = ''
-    if duplicate_row_cnt is not None:
-        if duplicate_row_cnt == 0:
-            uniqueness_text = (
-                '**No duplicate values** were found across the combination of all fields: '
-                '100% uniqueness verified.'
-            )
-        else:
-            plural = '' if duplicate_row_cnt == 1 else 's'
-            uniqueness_text = (
-                f'<span class="warn">'
-                f'<strong>Duplicates found</strong>: '
-                f'{duplicate_row_cnt:,} duplicate row{plural}'
-                f'</span>'
-            )
-
-    counts   = df['outlier_cnt'] if 'outlier_cnt' in df.columns else pd.Series(0, index=df.index)
-    out_cols = df.loc[counts > 0, 'column_name']
-    outlier_text = '**No outliers** were found.' if out_cols.empty else (
-        ' **Outliers** (beyond 1.5×IQR from the quartiles) were flagged in: '
-        + ', '.join(f'`{c}`' for c in out_cols) + '.')
-    
-    profile_analysis = cfg.PROFILE_ANALYSIS_TEMPLATE.format(
-        total_records      = total_records,
-        date_assessment    = date_assessment,
-        completeness_text  = completeness_text,
-        uniqueness_text    = uniqueness_text,
-        outlier_text       = outlier_text,
+    profile_summary_bullets = _build_profile_summary_bullets(
+        df, total_records, duplicate_row_cnt, date_assessment
+    )
+    profile_summary = cfg.PROFILE_SUMMARY_TEMPLATE.format(
+        total_records=total_records,
+        profile_summary_bullets=profile_summary_bullets,
     ).strip()
+    profile_analysis = _render_profile_analysis(df, cfg).strip()
+    return profile_summary, profile_analysis
 
-    profile_analysis_help = _render_profile_analysis_help(df, cfg).strip()
-    
-    return profile_analysis, profile_analysis_help
+
+def _build_profile_summary_bullets(
+    df                : pd.DataFrame,
+    total_records     : int,
+    duplicate_row_cnt : int,
+    date_assessment   : str,    
+):
+    bullets = [
+        _build_completeness_note(df, total_records),
+        _build_uniqueness_note(duplicate_row_cnt),
+        _build_outlier_note(df),
+        date_assessment,
+    ]
+    return '\n'.join(f'- {b}' for b in bullets if b)
+
+
+def _build_completeness_note(df: pd.DataFrame, total_records: int) -> str:
+    incomplete_cols = df.loc[df['non_null_cnt'] < total_records, 'column_name']
+    if incomplete_cols.empty:
+        return '**No missing values** were found across any of the fields.'
+    cols_fmt = ', '.join(f'`{c}`' for c in incomplete_cols)
+    return f'**Missing values** were detected in: {cols_fmt}.'
+
+
+def _build_uniqueness_note(duplicate_row_cnt: int | None) -> str:
+    if duplicate_row_cnt is None:
+        return ''
+    if duplicate_row_cnt == 0:
+        return (
+            '**No duplicate values** were found across the combination of all fields: '
+            '100% uniqueness verified.'
+        )
+    plural = '' if duplicate_row_cnt == 1 else 's'
+    return (
+        f'<span class="warn">'
+        f'<strong>Duplicates found</strong>: '
+        f'{duplicate_row_cnt:,} duplicate row{plural}'
+        f'</span>'
+    )
+
+
+def _build_outlier_note(df: pd.DataFrame) -> str:
+    if 'outlier_cnt' not in df.columns:
+        return '**No outliers** were found.'
+    out_cols = df.loc[df['outlier_cnt'] > 0, 'column_name']
+    if out_cols.empty:
+        return '**No outliers** were found.'
+    cols_fmt = ', '.join(f'`{c}`' for c in out_cols)
+    return (
+        '**Outliers** (beyond 1.5×IQR from the quartiles) were flagged in: '
+        f'{cols_fmt}.'
+    )
 
 
 def _get_field_subclass(df_col):
     try:
         if _get_field_class(df_col)=='cat':
-            if df_col.nunique()<=cfg.LOW_CARDIN_THRESH:
+            if df_col.nunique()<=cfg.LOW_CARD_THRESHOLD.value:
                 field_subclass = 'low-cardinality'
             else:
                 field_subclass = 'high-cardinality'
@@ -1198,7 +1218,7 @@ def _get_distributions_html(df, track, show_box_plot=False, max_per_row=6):
     return html
 
 
-def get_missing_summary(df, target_col, group_col, top_n=cfg.LOW_CARDIN_THRESH):
+def get_missing_summary(df, target_col, group_col, top_n=cfg.LOW_CARD_THRESHOLD.value):
     """Compute sorted missingness percentage for a dimension as a dictionary."""
     summary = (
         df[target_col]
@@ -1301,7 +1321,7 @@ def _style_profile_table(table, track, **kw):
     return style_table(table, track, **{**defaults, **kw})
 
 
-def _render_profile_analysis_help(
+def _render_profile_analysis(
     table: pd.DataFrame,
     cfg: ModuleType,
     fmt_cols=lambda cols: ', '.join(cols),
@@ -1321,14 +1341,111 @@ def _render_profile_analysis_help(
         bullets.append(
             cfg.LOW_CARD_BULLET.format(
                 cols=fmt_cols(low_cardin_cols),
-                thresh=cfg.LOW_CARDIN_THRESH,
+                thresh=cfg.LOW_CARD_THRESHOLD.value,
             )
         )
     if high_cardin_cols:
         bullets.append(cfg.HIGH_CARD_BULLET.format(cols=fmt_cols(high_cardin_cols)))
 
     class_bullets = '\n'.join(bullets) if bullets else '- *No profiled fields in this table.*'
-    return cfg.PROFILE_ANALYSIS_HELP_TEMPLATE.format(class_bullets=class_bullets)
+    return cfg.PROFILE_ANALYSIS_TEMPLATE.format(class_bullets=class_bullets)
+
+
+# --- Data Profiling • LLM initialization ---
+
+
+def _populate_llm_providers(
+    providers: tuple[cfg.LLMProvider, ...],
+    api_keys: dict[str, str],
+) -> tuple[cfg.LLMProvider, ...]:
+    return tuple(_populate_llm_provider(p, api_keys[p.name]) for p in providers)
+
+
+def _populate_llm_provider(provider: cfg.LLMProvider, api_key: str) -> cfg.LLMProvider:
+    keyed = replace(provider, api_key=api_key)
+    conn = _connect_llm_provider(keyed)
+    models = _get_llm_models(conn)
+    basic_model = _get_basic_llm_model(conn, keyed.fallback)
+    return replace(
+        keyed,
+        conn=conn,
+        models=models,
+        basic_model=basic_model,
+    )
+
+
+def _connect_llm_provider(provider: cfg.LLMProvider) -> OpenAI:
+    return OpenAI(
+        base_url=provider.url,
+        api_key=provider.api_key,
+    )
+
+
+def _get_llm_models(llm_conn: OpenAI):
+    return sorted(m.id for m in llm_conn.models.list())
+
+
+def _get_basic_llm_model(llm_conn: OpenAI, fallback: str) -> str:
+    """Return smallest stable chat model available, or `fallback`."""
+    try:
+        ids = _get_llm_models(llm_conn)
+    except OpenAIError:
+        return fallback
+
+    candidates = [
+        i for i in ids
+        if not any(tok in i.lower() for tok in cfg.LLM_EXCLUDED_TOKENS)
+    ]
+    if not candidates:
+        return fallback
+
+    return min(candidates, key=_rank_llm_models)
+
+
+def _rank_llm_models(model_id: str) -> tuple[int, int, str]:
+    low = model_id.lower()
+    tier = next(
+        (idx for idx, tok in enumerate(cfg.LLM_TIER_PRIORITY) if tok in low),
+        len(cfg.LLM_TIER_PRIORITY),
+    )
+    is_preview = int('preview' in low or 'exp' in low)
+    return (tier, is_preview, model_id)
+
+
+# --- Data Profiling • LLM analyst and reviewer selection ---
+
+
+def _select_llm_team(
+    providers: tuple[cfg.LLMProvider, ...],
+) -> tuple[tuple[str, str] | None, tuple[str, str] | None]:
+    """Select `(analyst, reviewer)` using configured priority queues."""
+    by_name  = {p.name: p for p in providers}
+    analyst  = _pick_llm_model(by_name, cfg.LLM_ANALYST_PRIORITY)
+    reviewer = _pick_llm_model(by_name, cfg.LLM_REVIEWER_PRIORITY, exclude=analyst)
+    return analyst, reviewer
+
+
+def _pick_llm_model(
+    providers_by_name: dict[str, cfg.LLMProvider],
+    priority: tuple[str, ...],
+    exclude: tuple[str, str] | None = None,
+) -> tuple[str, str] | None:
+    """Return `(provider_name, model_id)` or `None` if no candidate fits."""
+    for name in priority:
+        provider = providers_by_name.get(name)
+        if provider is None or provider.conn is None:
+            continue
+
+        for model_id in _provider_candidates(provider):
+            candidate = (name, model_id)
+            if candidate != exclude:
+                return candidate
+
+
+def _provider_candidates(provider: cfg.LLMProvider) -> list[str]:
+    if provider.models:
+        return list(provider.models)
+    return [provider.fallback] if provider.fallback else []
 
 
 # Data Quality Tests ..........................................................................
