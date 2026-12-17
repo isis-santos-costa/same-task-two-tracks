@@ -1,6 +1,6 @@
 # TODO
 
-_Last updated: 2026-12-16 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 168h_
+_Last updated: 2026-12-17 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 176h_
 
 
 ## Latest

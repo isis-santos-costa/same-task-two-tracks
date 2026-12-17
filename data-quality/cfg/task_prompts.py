@@ -43,7 +43,6 @@ the corresponding IDs in the source. »
 
 
 'cr_j_1_1': """
-Data Profiling
 1. From `product_inventory.csv`, what is the average stock_quantity?  
 2. Which product category has the highest frequency (i.e., is the mode) in the dataset?  
 3. Select ALL of the data quality issues that are present in this dataset.  
