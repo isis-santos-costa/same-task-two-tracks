@@ -35,6 +35,7 @@ import math
 import os
 import re
 import subprocess
+import sys
 import warnings
 import zipfile
 from dataclasses import replace
@@ -48,6 +49,13 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from IPython.display import FileLink, display_markdown
+
+# optional: colored pytest log (falls back to plain text)
+try:
+    from ansi2html import Ansi2HTMLConverter
+except ImportError:
+    Ansi2HTMLConverter = None
+
 from matplotlib.ticker import FuncFormatter
 from openai import OpenAI, OpenAIError
 from pandas.api.types import CategoricalDtype
@@ -57,6 +65,7 @@ from pandas.api.types import is_integer_dtype as is_int
 from pandas.api.types import is_numeric_dtype as is_num
 from rich.console import Console
 from rich.markdown import Markdown
+from strip_ansi import strip_ansi
 
 # --- libraries • authored ---
 import config as cfg
@@ -94,6 +103,37 @@ def _build_see_also(name, current, function_title):
         return ''
     anchor, note = versions[latest]
     return f'<p class="legend"><strong>See also · <a href="#{anchor}">{function_title} v{latest}</a></strong>, {note}.</p>'
+
+
+# tests ...................................................................................................
+
+
+def build_tests_report(track: str, tests_dir: str = 'tests', timeout: int = 120) -> str:
+    """Run pytest in a subprocess and return a themed, collapsible report. Never raises."""
+    _ANSI = Ansi2HTMLConverter(inline=True, scheme='xterm', dark_bg=True) if Ansi2HTMLConverter else None
+    if not Path(tests_dir).is_dir():
+        return f'<div class="t-{track.lower()} card">No tests found in <code>{escape(tests_dir)}</code>.</div>'
+    try:
+        r = subprocess.run(
+            [sys.executable, '-m', 'pytest', '-v', '--tb=short', '--color=yes',
+             '-p', 'no:cacheprovider', tests_dir],
+            env={**os.environ, 'PY_COLORS': '1'},
+            capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return f'<div class="t-{track.lower()} card">✗ Tests timed out after {timeout}s.</div>'
+
+    uncolored = re.sub(r'\x1b\[[0-9;]*m', '', r.stdout)
+    lines   = [l for l in uncolored.splitlines() if l.strip()]
+    summary = lines[-1].strip('= ') if lines else 'no output'
+    status  = ' 🗸' if r.returncode == 0 else ' ✗'
+    raw = r.stdout + (f'\n{r.stderr}' if r.stderr.strip() else '')
+    log = _ANSI.convert(raw, full=False) if _ANSI else escape(strip_ansi(raw))
+    return (
+        f'<div class="t-{track.lower()} card">'
+        f'<div class="qa"><b>Tests</b><span>{status} {escape(summary)}</span></div>'
+        f'<details><summary>Full pytest output</summary><pre class="tests-log">{log}</pre></details>'
+        f'</div>'
+    )
 
 
 # overall .................................................................................................
@@ -1071,12 +1111,15 @@ def _get_profile_report(
     return profile_summary, profile_analysis
 
 
+# --- TDD • Data Profiling: Profile Summary ---
+
+
 def _build_profile_summary_bullets(
     df                : pd.DataFrame,
     total_records     : int,
     duplicate_row_cnt : int,
     date_assessment   : str,    
-):
+) -> str:
     bullets = [
         _build_completeness_note(df, total_records),
         _build_uniqueness_note(duplicate_row_cnt),
@@ -1087,6 +1130,7 @@ def _build_profile_summary_bullets(
 
 
 def _build_completeness_note(df: pd.DataFrame, total_records: int) -> str:
+    """Return columns with missing values with its missing count."""
     incomplete_cols = df.loc[df['non_null_cnt'] < total_records, 'column_name']
     if incomplete_cols.empty:
         return '**No missing values** were found across any of the fields.'
@@ -1122,6 +1166,9 @@ def _build_outlier_note(df: pd.DataFrame) -> str:
         '**Outliers** (beyond 1.5×IQR from the quartiles) were flagged in: '
         f'{cols_fmt}.'
     )
+
+
+# --- Data Profiling • Helpers ---
 
 
 def _get_field_subclass(df_col):
