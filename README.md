@@ -2,17 +2,15 @@
 
 Comparative tracks repository, with code and outputs for each task presented side by side in the companion notebook:
 
-- **Track A · From first principles**
-  <br>Core logic built from scratch in mostly raw `Python`, exploring foundations and functionality.
-  <br><br>
-- **Track B · With off-the-shelf libraries** (_soon_)
-  <br>Production tools for low-upfront effort, repeatable pipelines, and less code to review.<br><br>
+
+- **Track A** builds from **first principles**: _full control_ over the outputs and _full transparency_.<br>
+- **Track B** uses **production libraries**: _less code_, _faster reviews_.
 
 ## Workstreams
 
 | Workstream          | Status                               | Companion notebook |
 | :------------------ | :----------------------------------- | :----------------- |
-| **Data Quality**    | v0.2.0+ unreleased: first test suite | _Publishing soon_  |
+| **Data Quality**    | v0.2.0+ unreleased: first test suite | _soon_             |
 | Data Modeling       | Planned                              | —                  |
 | Data Stack          | Planned                              | —                  |
 | End-to-End Workflow | Planned                              | —                  |
@@ -36,7 +34,7 @@ same-task-two-tracks
 ├── CHANGELOG.md
 └── TODO.md
 
-isis-santos-costa
+GitHub profile repository
 ├── cfg/
 │   └── identity.py          # Front-end: Style and CSS definitions
 └── hooks/
@@ -66,13 +64,14 @@ isis-santos-costa
 
 ## WORKSTREAM · Data Quality: Scope & Definition of Done (DoD)
 
-Core data quality and observability competencies (data profiling, quality tests, data reconciliation, data missingness, data uniqueness) mapped against structured curricula (Coursera's *Data Quality Analyst* specialization and DataKitchen's *Data Observability and Data Quality Testing* course):
+Tasks expand on the syllabus of Data Quality training programs:
+- The [**Data Quality Specialization**](https://www.coursera.org/specializations/data-quality-analyst-validation-debugging-and-monitoring) by Coursera, and
+- The [**Data Observability and Data Quality Testing Certification**](https://datakitchen.io/certifications/data-observability-and-data-quality-testing/) by DataKitchen.
 
-- **Track A DoD**
-  <br>Profile summary and core validation checks implemented from first principles in `pandas`.<br>
-  
-- **Track B DoD**
-  <br>Equivalent checks performed with production tools (SQL / `dbt`).
+Track A evolves across courses and keeps all versions: e.g., Data Profiling in Task 1.2 > Data Profiling in Task 1.1.
+
+- **Track A DoD**: Data Quality tasks built from first principles in `Python`/`pandas`.<br>
+- **Track B DoD**: Equivalent tasks performed with bespoke production tools (e.g. `fg-data-profiling`).
 
 **v1 ready when:**<br>
 At least one end-to-end data quality task is complete across both Track A and Track B, verified by passing tests and a pinned release tag referenced by the notebook.
