@@ -206,13 +206,14 @@ APPENDIX_CSS = TRACK_CSS + '<style>' + """
                 background:var(--bg);color:var(--fg)}
 .apx th{background:var(--hbg);color:var(--hfg);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .apx :is(th,td){text-align:left!important}
+.apx-lead{margin:0 0 .8em}
 </style>"""
     
 
 def render_appendix(files, extra=None):
     """files: list of (label, path). One pill per file, plus a table of every library used."""
     authored = {Path(p).stem for _, p in files}
-    used, blocks = {}, []
+    used, blocks, line_counts = {}, [], []
 
     for label, path in files:
         path = Path(path)
@@ -222,6 +223,7 @@ def render_appendix(files, extra=None):
             used.setdefault(lib, set()).add(path.name)
         n   = sum(1 for l in code.splitlines() if l.strip())
         doc = ast.get_docstring(tree)
+        line_counts.append(n)
         blocks.append(
             f'<details><summary>{escape(label)}<small>{n} lines</small></summary>'
             + (f'<p class="doc">{escape(doc)}</p>' if doc else '')
@@ -239,10 +241,17 @@ def render_appendix(files, extra=None):
         f'<tr><td>{kind(lib)[4:]}</td><td><code>{escape(lib)}</code></td><td>{escape(", ".join(sorted(fs)))}</td></tr>'
         for lib, fs in sorted(used.items(), key=lambda kv: (kind(kv[0]), kv[0])))
 
-    libs = (f'<details><summary>Libraries<small>{len(used)} across {len(files)} files</small></summary>'
+    n_libs   = len(used)
+    line_cnt = sum(line_counts)  # per-file non-blank lines
+    lead_in  = (
+        f'<p class="apx-lead">Total <strong>{n_libs}</strong> libraries were used across '
+        f'<strong>{line_cnt:,}</strong> lines of module and setup code:</p>'
+    )
+
+    libs = (f'<details><summary>Libraries<small>{n_libs} across {len(files)} files</small></summary>'
             f'<table><thead><tr><th>Kind</th><th>Library</th><th>Used in</th></tr></thead><tbody>{rows}</tbody></table></details>')
 
-    return f'{APPENDIX_CSS}<div class="apx t-n">{libs}{"".join(blocks)}</div>'
+    return f'{APPENDIX_CSS}<div class="apx t-n">{lead_in}{libs}{"".join(blocks)}</div>'
 
 
 def _imported_libs(tree):

@@ -48,7 +48,7 @@ from typing import NamedTuple
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from IPython.display import FileLink, display_markdown
+from IPython.display import display_markdown, HTML
 
 # optional: colored pytest log (falls back to plain text)
 try:
@@ -390,14 +390,30 @@ def _to_dt(s: pd.Series) -> pd.Series:
     return pd.to_datetime(s, format='mixed')
 
 
-def record_zip(root, name='recorded.zip'):
-    root = Path(root)
-    with zipfile.ZipFile(root / name, 'w', zipfile.ZIP_DEFLATED) as z:
-        for folder in ('snippets', 'outputs'):
-            for p in sorted((root / folder).rglob('*')):
-                if p.is_file():
-                    z.write(p, p.relative_to(root))
-    return FileLink(name)
+def record_zip(path, name='recorded.zip', folders=('snippets', 'outputs')):
+    base = Path(path).resolve()
+    out, tmp = (base / name).resolve(), (base / f'{name}.tmp').resolve()
+
+    try:
+        with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as z:
+            for p in (
+                p for f in folders if (base / f).is_dir() for p in sorted((base / f).rglob('*')) if p.is_file()):
+                try:
+                    z.write(p, p.relative_to(base).as_posix())
+                except OSError:
+                    pass
+        os.replace(tmp, out)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+    try:
+        href = out.relative_to(Path.cwd().resolve()).as_posix()
+    except ValueError:
+        href = out.as_posix()
+
+    file_link = HTML(f'<a href="{escape(href)}" download="{escape(name)}">{escape(name)}</a>')
+    
+    return file_link
 
 
 def _build_legend(items):
