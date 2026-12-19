@@ -1,18 +1,16 @@
 # TODO
 
-_Last updated: 2026-12-17 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 181h_
+_Last updated: 2026-12-18 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 185h_
 
 
 ## Latest
-   - Unit Tests, profile summary
+   - Unit Tests: `test_profile_summary.py`
 
 
 ## In progress
 
 - Review "1. Why identity isn't found locally"
-
 - Review "Findings are ordered by severity."
-
 - **Data Profiling Card Enhancements**
    - [X] Add optional `std` support (`include_std: bool = False`) to numerical profile metrics, formatting, and legend (ddof, S/P).
    - [X] Convert top-level quick summary prose into structured bullets (completeness, uniqueness, outliers, formatting).
