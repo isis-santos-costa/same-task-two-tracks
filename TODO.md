@@ -1,17 +1,17 @@
 # TODO
 
-_Last updated: 2026-12-17 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 176h_
+_Last updated: 2026-12-17 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 181h_
 
 
 ## Latest
-   - refactor: displayed task prompts (currently added as comments)
-   - chore(git): added `commit-msg` global hook (Conventional Commits, 50/72)
-   - Data Profiling: added `% UNIQUE`
-   - **feat(dq): add Uniqueness check**
-   - Task Prompt: highlighted style
+   - Unit Tests, profile summary
 
 
 ## In progress
+
+- Review "1. Why identity isn't found locally"
+
+- Review "Findings are ordered by severity."
 
 - **Data Profiling Card Enhancements**
    - [X] Add optional `std` support (`include_std: bool = False`) to numerical profile metrics, formatting, and legend (ddof, S/P).
@@ -19,15 +19,14 @@ _Last updated: 2026-12-17 · Release: v0.2.0+  (with unreleased changes) · Trac
    - [ ] Replace `Core profile` general help info with specific insights generated from actual column & category metrics.
    - [ ] Add unit tests covering small/empty DataFrames, optional `std`, and generated insight text.
 
-- **Coursera program**
-   - First step: resume it.
-   - Done when: certificate is issued and all tasks are solved in the notebook.
-
 
 ## Next (in order)
 
-1. Take the DataKitchen course. DoD (v1): Certificate + ONE task solved in the NB.
-2. Snippets-full; Track B (+add it to RECORDED_TRACKS).
+1. **Coursera program**
+   - First step: resume it.
+   - Done when: certificate is issued and all tasks are solved in the notebook.
+2. Take the DataKitchen course. DoD (v1): Certificate + ONE task solved in the NB.
+3. Snippets-full; Track B (+add it to RECORDED_TRACKS).
 
 
 ## Parked

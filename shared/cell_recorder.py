@@ -3,10 +3,9 @@
 """Record every cell that starts with `# snippet: <id>` as snippets/<id>.py and outputs/<id>.html."""
 
 import re
+from IPython import get_ipython
 from html import escape
 from pathlib import Path
-
-from IPython import get_ipython
 
 __all__ = ['install_cell_recorder']
 
@@ -28,8 +27,8 @@ def _markdown_to_html(text):
         return f'<pre>{escape(text)}</pre>'
 
 
-def install_cell_recorder(root='/kaggle/working'):
-    ip, root = get_ipython(), Path(root)
+def install_cell_recorder(path: Path):
+    ip = get_ipython()
     state = {'id': None, 'chunks': []}
 
     # everything a cell shows through display() passes through the publisher
@@ -60,11 +59,11 @@ def install_cell_recorder(root='/kaggle/working'):
         code = raw[_MARKER.match(raw).end():].strip('\n')
         html = _ANCHOR.sub('', ''.join(chunks))
 
-        (root / 'snippets').mkdir(parents=True, exist_ok=True)
-        (root / 'snippets' / f'{sid}.py').write_text(code + '\n', encoding='utf-8')
+        (path / 'snippets').mkdir(parents=True, exist_ok=True)
+        (path / 'snippets' / f'{sid}.py').write_text(code + '\n', encoding='utf-8')
         if html.strip():
-            (root / 'outputs').mkdir(parents=True, exist_ok=True)
-            (root / 'outputs' / f'{sid}.html').write_text(html, encoding='utf-8')
+            (path / 'outputs').mkdir(parents=True, exist_ok=True)
+            (path / 'outputs' / f'{sid}.html').write_text(html, encoding='utf-8')
 
     for ev, fn in getattr(ip, '_snippet_hooks', []):  # no duplicate hooks on re-run
         ip.events.unregister(ev, fn)

@@ -108,7 +108,7 @@ def _build_see_also(name, current, function_title):
 # tests ...................................................................................................
 
 
-def build_tests_report(track: str, tests_dir: str = 'tests', timeout: int = 120) -> str:
+def build_unit_tests_report(track: str, tests_dir: Path, timeout: int = 120) -> str:
     """Run pytest in a subprocess and return a themed, collapsible report. Never raises."""
     _ANSI = Ansi2HTMLConverter(inline=True, scheme='xterm', dark_bg=True) if Ansi2HTMLConverter else None
     if not Path(tests_dir).is_dir():
@@ -123,15 +123,17 @@ def build_tests_report(track: str, tests_dir: str = 'tests', timeout: int = 120)
         return f'<div class="t-{track.lower()} card">✗ Tests timed out after {timeout}s.</div>'
 
     uncolored = re.sub(r'\x1b\[[0-9;]*m', '', r.stdout)
-    lines   = [l for l in uncolored.splitlines() if l.strip()]
-    summary = lines[-1].strip('= ') if lines else 'no output'
-    status  = ' 🗸' if r.returncode == 0 else ' ✗'
-    raw = r.stdout + (f'\n{r.stderr}' if r.stderr.strip() else '')
-    log = _ANSI.convert(raw, full=False) if _ANSI else escape(strip_ansi(raw))
+    lines     = [l for l in uncolored.splitlines() if l.strip()]
+    summary   = lines[-1].strip('= ') if lines else 'no output'
+    status    = ('ok', '🗸')  if r.returncode == 0 else ('fail', '✗')
+    prefix    = str(tests_dir).rstrip('/') + '/'
+    raw       = r.stdout + (f'\n{r.stderr}' if r.stderr.strip() else '')
+    raw_clean = re.sub(r'(?:\.\./)+[^\s:]+/data-quality/tests/', 'tests/', raw).replace(prefix, '')
+    log       = _ANSI.convert(raw_clean, full=False) if _ANSI else escape(strip_ansi(raw))
     return (
         f'<div class="t-{track.lower()} card">'
-        f'<div class="qa"><b>Tests</b><span>{status} {escape(summary)}</span></div>'
-        f'<details><summary>Full pytest output</summary><pre class="tests-log">{log}</pre></details>'
+        f'<div class="qa"><b>Unit Tests</b><span class=unit-tests-{status[0]}>{status[1]} &nbsp;{escape(summary)}</span></div>'
+        f'<details><summary>Full <code>pytest</code> output</summary><div class="unit-tests-log">{log}</div></details>'
         f'</div>'
     )
 
