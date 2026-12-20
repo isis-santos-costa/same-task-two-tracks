@@ -393,15 +393,21 @@ def _to_dt(s: pd.Series) -> pd.Series:
 def record_zip(path, name='recorded.zip', folders=('snippets', 'outputs')):
     base = Path(path).resolve()
     out, tmp = (base / name).resolve(), (base / f'{name}.tmp').resolve()
+    skipped = 0
 
     try:
         with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as z:
-            for p in (
-                p for f in folders if (base / f).is_dir() for p in sorted((base / f).rglob('*')) if p.is_file()):
-                try:
-                    z.write(p, p.relative_to(base).as_posix())
-                except OSError:
-                    pass
+            for folder in folders:
+                src = base / folder
+                if not src.is_dir():
+                    continue
+                for p in sorted(src.rglob('*')):
+                    if not p.is_file():
+                        continue
+                    try:
+                        z.write(p, p.relative_to(base).as_posix())
+                    except OSError:
+                        skipped += 1
         os.replace(tmp, out)
     finally:
         tmp.unlink(missing_ok=True)
@@ -413,6 +419,10 @@ def record_zip(path, name='recorded.zip', folders=('snippets', 'outputs')):
 
     file_link = HTML(f'<a href="{escape(href)}" download="{escape(name)}">{escape(name)}</a>')
     
+    if skipped:
+        warn = HTML(f'<p class="warn">Warning: {skipped} file(s) skipped during zip.</p>')
+        return warn + file_link
+
     return file_link
 
 
@@ -1427,9 +1437,9 @@ def _populate_llm_providers(
 
 
 def _populate_llm_provider(provider: cfg.LLMProvider, api_key: str) -> cfg.LLMProvider:
-    keyed = replace(provider, api_key=api_key)
-    conn = _connect_llm_provider(keyed)
-    models = _get_llm_models(conn)
+    keyed       = replace(provider, api_key=api_key)
+    conn        = _connect_llm_provider(keyed)
+    models      = _get_llm_models(conn)
     basic_model = _get_basic_llm_model(conn, keyed.fallback)
     return replace(
         keyed,
