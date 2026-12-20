@@ -245,7 +245,7 @@ def render_appendix(files, extra=None):
     line_cnt = sum(line_counts)  # per-file non-blank lines
     lead_in  = (
         f'<p class="apx-lead">Total <strong>{n_libs}</strong> libraries were used across '
-        f'<strong>{line_cnt:,}</strong> lines of module and setup code:</p>'
+        f'<strong>{line_cnt:,}</strong> lines of module and setup code in this project:</p>'
     )
 
     libs = (f'<details><summary>Libraries<small>{n_libs} across {len(files)} files</small></summary>'
