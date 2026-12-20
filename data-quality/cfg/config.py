@@ -70,6 +70,9 @@ class _DevFlags:
     record_version          : bool = False
     render_md               : bool = False
 
+    def apply_mode(self, dev: bool) -> None:
+        self.chart_dpi, self.max_rows = (60, 200) if dev else (150, 0)
+
 DEV = _DevFlags()
 
 
