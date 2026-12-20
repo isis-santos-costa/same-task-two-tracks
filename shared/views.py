@@ -241,12 +241,14 @@ def render_appendix(files, extra=None):
         f'<tr><td>{kind(lib)[4:]}</td><td><code>{escape(lib)}</code></td><td>{escape(", ".join(sorted(fs)))}</td></tr>'
         for lib, fs in sorted(used.items(), key=lambda kv: (kind(kv[0]), kv[0])))
 
-    n_libs   = len(used)
-    line_cnt = sum(line_counts)  # per-file non-blank lines
+    n_libs    = len([l for l in used if l not in authored])
+    n_modules = len(authored)
+    line_cnt  = sum(line_counts)
     lead_in  = (
-        f'<p class="apx-lead">Total <strong>{n_libs}</strong> libraries were used across '
-        f'<strong>{line_cnt:,}</strong> lines of module and setup code in this project:</p>'
-    )
+        f'<p class="apx-lead"><strong>{n_libs}</strong> libraries are used across the '
+        f'<strong>{n_modules}</strong> authored modules below '
+        f'(<strong>{line_cnt:,}</strong> lines). Notebook cells are not counted.</p>'
+     )
 
     libs = (f'<details><summary>Libraries<small>{n_libs} across {len(files)} files</small></summary>'
             f'<table><thead><tr><th>Kind</th><th>Library</th><th>Used in</th></tr></thead><tbody>{rows}</tbody></table></details>')
