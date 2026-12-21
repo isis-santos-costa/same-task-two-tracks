@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- `tests`           : Introduce `pytest` with the first suite for the Data Profile summary
+- `llm`             : Provider specs and analyst/reviewer team selection, degrading gracefully when a provider is unavailable.
+- `tests`           : `pytest` suite for the Data Profile summary.
                       (completeness, uniqueness, outlier notes), including parametrized cases.
 - `tests`           : Add `pytest.ini` and `conftest.py` so the suite runs from the notebook and from a fork.
 - `notebook`        : Add a tests report cell showing the pytest result, with the full colored log collapsed.
