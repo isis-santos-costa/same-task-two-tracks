@@ -15,6 +15,7 @@ __all__ = (
     'get_dq_tests',
     'get_imputation_report',
     'get_iso_date',
+    'get_llm_info',
     'get_metric_shift',
     'get_missing_rates',
     'get_missing_summary',
@@ -39,6 +40,7 @@ import sys
 import warnings
 import zipfile
 from dataclasses import replace
+from functools import cache
 from html import escape
 from pathlib import Path
 from types import ModuleType
@@ -48,7 +50,7 @@ from typing import NamedTuple
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from IPython.display import display_markdown, HTML
+from IPython.display import HTML, display_markdown
 
 # optional: colored pytest log (falls back to plain text)
 try:
@@ -129,7 +131,7 @@ def build_unit_tests_report(track: str, tests_dir: Path, timeout: int = 120) -> 
     prefix    = str(tests_dir).rstrip('/') + '/'
     raw       = r.stdout + (f'\n{r.stderr}' if r.stderr.strip() else '')
     raw_clean = re.sub(r'(?:\.\./)+[^\s:]+/data-quality/tests/', 'tests/', raw).replace(prefix, '')
-    log       = _ANSI.convert(raw_clean, full=False) if _ANSI else escape(strip_ansi(raw))
+    log       = _ANSI.convert(raw_clean, full=False) if _ANSI else escape(strip_ansi(raw_clean))
     return (
         f'<div class="t-{track.lower()} card">'
         f'<div class="qa"><b>Unit Tests</b><span class=unit-tests-{status[0]}>{status[1]} &nbsp;{escape(summary)}</span></div>'
@@ -417,13 +419,11 @@ def record_zip(path, name='recorded.zip', folders=('snippets', 'outputs')):
     except ValueError:
         href = out.as_posix()
 
-    file_link = HTML(f'<a href="{escape(href)}" download="{escape(name)}">{escape(name)}</a>')
-    
+    html = f'<a href="{escape(href)}" download="{escape(name)}">{escape(name)}</a>'
     if skipped:
-        warn = HTML(f'<p class="warn">Warning: {skipped} file(s) skipped during zip.</p>')
-        return warn + file_link
+        html = f'<p class="warn">Warning: {skipped} file(s) skipped during zip.</p>' + html
 
-    return file_link
+    return HTML(html)
 
 
 def _build_legend(items):
@@ -514,6 +514,26 @@ def fmt_floor_pct(v: float) -> str:
     return f'{math.floor(v * 1000) / 10:.1f}%'
 
 
+def print_identifiers(namespace: dict | None = None) -> None:
+    ns = namespace if namespace is not None else globals()
+    skip = frozenset({'In', 'Out', 'exit', 'quit', 'get_ipython', 'ns', 'skip', 'print_identifiers'})
+    names = sorted(
+        (
+            k for k in ns if
+            not k.startswith('_') and
+            k not in skip and
+            not isinstance(ns[k], ModuleType) and
+            not callable(ns[k])
+        ),
+        key=lambda s: s.encode('utf-8'),
+    )
+    print('Constants and variables in the namespace:')
+    for name in names:
+        print(f'- {name}')
+    print()
+    return None
+
+
 # code cells ..............................................................................................
 
 class _CellMeta(NamedTuple):
@@ -570,6 +590,120 @@ def _render_cell(spec: cfg.CellSpec, meta: _CellMeta, report_text):
     display_markdown(cfg.CODE_HEADER.format(
         anchors=anchors, track=spec.track.lower(), TRACK=spec.track.upper(), eyebrow_suffix=eyebrow_suffix,
         task_title=title_html, task_prompt=prompt_html, smooth_hr=cfg.SMOOTH_HR, report=report_text), raw=True)
+
+
+# --- LLM • (Analyst, Reviewer) selection ---
+
+@cache
+def get_llm_info(keys: tuple) -> tuple[dict[str, cfg.LLMProvider], cfg.LLMTeam]:
+    """Populate providers once; failures degrade to conn=None. Never raises."""
+    providers = _populate_llm_providers(cfg.LLM_SPECS, dict(keys))
+    return providers, _select_llm_team(providers)
+
+
+def _select_llm_team(by_name: dict[str, cfg.LLMProvider]) -> cfg.LLMTeam:
+    """Select `(analyst, reviewer)` using configured priority queues."""
+    analyst  = _pick_llm_model(by_name, cfg.LLM_ANALYST_PRIORITY)
+    reviewer = _pick_llm_model(by_name, cfg.LLM_REVIEWER_PRIORITY, exclude=analyst)
+    return cfg.LLMTeam(analyst, reviewer)
+
+
+def _pick_llm_model(
+    providers_by_name: dict[str, cfg.LLMProvider],
+    priority: tuple[str, ...],
+    exclude: tuple[str, str] | None = None,
+) -> tuple[str, str] | None:
+    """
+    Return `(provider_name, model_id)` for the first usable provider in `priority`.
+    With `exclude`, skip every model of the same family. Returns `None` if nothing fits.
+    """
+    banned = _family(exclude[1]) if exclude else None
+    for name in priority:
+        provider = providers_by_name.get(name)
+        if provider is None or provider.conn is None:
+            continue
+
+        for model_id in _provider_candidates(provider):
+            if banned is None or _family(model_id) != banned:
+                return name, model_id
+                
+        return None
+
+
+def _provider_candidates(provider: cfg.LLMProvider) -> list[str]:
+    """Chat-capable models, best-ranked first; the fallback only if the list is empty."""
+    candidates = (
+        _rank_chat_models(provider.models) or
+        ([provider.fallback] if provider.fallback else [])
+    )
+    return candidates
+
+
+def _family(model_id: str) -> str:
+    low = model_id.lower()
+    return next((f for f in cfg.LLM_FAMILIES if f in low), low)
+
+
+# --- LLM • initialization ---
+
+
+def _populate_llm_providers(
+    providers: tuple[cfg.LLMProvider, ...],
+    api_keys: dict[str, str],
+) -> dict[str, cfg.LLMProvider]:
+    return {p.name: _populate_llm_provider(p, api_keys.get(p.name, '')) for p in providers}
+
+def _populate_llm_provider(provider: cfg.LLMProvider, api_key: str) -> cfg.LLMProvider:
+    keyed = replace(provider, api_key=api_key)
+    if not api_key:
+        print(f'WARNING: no API key for {provider.name}; skipped')
+        return keyed 
+    try:
+        conn   = _connect_llm_provider(keyed)
+        models = _get_llm_models(conn)
+    except OpenAIError as e:
+        print(f'WARNING: {provider.name} unavailable ({type(e).__name__})')
+        return keyed
+    basic_model = _get_basic_llm_model(models, keyed.fallback)
+    return replace(
+        keyed,
+        conn=conn,
+        models=models,
+        basic_model=basic_model,
+    )
+
+
+def _connect_llm_provider(provider: cfg.LLMProvider) -> OpenAI:
+    return OpenAI(
+        base_url=provider.url,
+        api_key=provider.api_key,
+    )
+
+
+def _get_llm_models(llm_conn: OpenAI) -> list:
+    return sorted(m.id for m in llm_conn.models.list())
+
+
+def _get_basic_llm_model(models: list[str], fallback: str) -> str:
+    """Return the top-ranked chat model, or `fallback`."""
+    ranked = _rank_chat_models(models)
+    return ranked[0] if ranked else fallback
+
+
+def _rank_llm_models(model_id: str) -> tuple[int, int, str]:
+    low = model_id.lower()
+    tier = next(
+        (idx for idx, tok in enumerate(cfg.LLM_TIER_PRIORITY) if tok in low),
+        len(cfg.LLM_TIER_PRIORITY),
+    )
+    is_preview = int('preview' in low or 'exp' in low)
+    return (tier, is_preview, model_id)
+
+
+def _rank_chat_models(models: list[str]) -> list[str]:
+    """Drop non-chat models, then sort best-ranked first."""
+    kept = [m for m in models if not any(t in m.lower() for t in cfg.LLM_EXCLUDED_TOKENS)]
+    return sorted(kept, key=_rank_llm_models)
 
 
 # Data Profiling ..............................................................................
@@ -1424,103 +1558,6 @@ def _render_profile_analysis(
 
     class_bullets = '\n'.join(bullets) if bullets else '- *No profiled fields in this table.*'
     return cfg.PROFILE_ANALYSIS_TEMPLATE.format(class_bullets=class_bullets)
-
-
-# --- Data Profiling • LLM initialization ---
-
-
-def _populate_llm_providers(
-    providers: tuple[cfg.LLMProvider, ...],
-    api_keys: dict[str, str],
-) -> tuple[cfg.LLMProvider, ...]:
-    return tuple(_populate_llm_provider(p, api_keys[p.name]) for p in providers)
-
-
-def _populate_llm_provider(provider: cfg.LLMProvider, api_key: str) -> cfg.LLMProvider:
-    keyed       = replace(provider, api_key=api_key)
-    conn        = _connect_llm_provider(keyed)
-    models      = _get_llm_models(conn)
-    basic_model = _get_basic_llm_model(conn, keyed.fallback)
-    return replace(
-        keyed,
-        conn=conn,
-        models=models,
-        basic_model=basic_model,
-    )
-
-
-def _connect_llm_provider(provider: cfg.LLMProvider) -> OpenAI:
-    return OpenAI(
-        base_url=provider.url,
-        api_key=provider.api_key,
-    )
-
-
-def _get_llm_models(llm_conn: OpenAI):
-    return sorted(m.id for m in llm_conn.models.list())
-
-
-def _get_basic_llm_model(llm_conn: OpenAI, fallback: str) -> str:
-    """Return smallest stable chat model available, or `fallback`."""
-    try:
-        ids = _get_llm_models(llm_conn)
-    except OpenAIError:
-        return fallback
-
-    candidates = [
-        i for i in ids
-        if not any(tok in i.lower() for tok in cfg.LLM_EXCLUDED_TOKENS)
-    ]
-    if not candidates:
-        return fallback
-
-    return min(candidates, key=_rank_llm_models)
-
-
-def _rank_llm_models(model_id: str) -> tuple[int, int, str]:
-    low = model_id.lower()
-    tier = next(
-        (idx for idx, tok in enumerate(cfg.LLM_TIER_PRIORITY) if tok in low),
-        len(cfg.LLM_TIER_PRIORITY),
-    )
-    is_preview = int('preview' in low or 'exp' in low)
-    return (tier, is_preview, model_id)
-
-
-# --- Data Profiling • LLM analyst and reviewer selection ---
-
-
-def _select_llm_team(
-    providers: tuple[cfg.LLMProvider, ...],
-) -> tuple[tuple[str, str] | None, tuple[str, str] | None]:
-    """Select `(analyst, reviewer)` using configured priority queues."""
-    by_name  = {p.name: p for p in providers}
-    analyst  = _pick_llm_model(by_name, cfg.LLM_ANALYST_PRIORITY)
-    reviewer = _pick_llm_model(by_name, cfg.LLM_REVIEWER_PRIORITY, exclude=analyst)
-    return analyst, reviewer
-
-
-def _pick_llm_model(
-    providers_by_name: dict[str, cfg.LLMProvider],
-    priority: tuple[str, ...],
-    exclude: tuple[str, str] | None = None,
-) -> tuple[str, str] | None:
-    """Return `(provider_name, model_id)` or `None` if no candidate fits."""
-    for name in priority:
-        provider = providers_by_name.get(name)
-        if provider is None or provider.conn is None:
-            continue
-
-        for model_id in _provider_candidates(provider):
-            candidate = (name, model_id)
-            if candidate != exclude:
-                return candidate
-
-
-def _provider_candidates(provider: cfg.LLMProvider) -> list[str]:
-    if provider.models:
-        return list(provider.models)
-    return [provider.fallback] if provider.fallback else []
 
 
 # Data Quality Tests ..........................................................................
