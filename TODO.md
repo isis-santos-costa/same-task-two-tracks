@@ -1,6 +1,6 @@
 # TODO
 
-_Last updated: 2026-12-18 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 185h_
+_Last updated: 2026-12-20 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 190h_
 
 
 ## Latest
@@ -9,7 +9,6 @@ _Last updated: 2026-12-18 · Release: v0.2.0+  (with unreleased changes) · Trac
 
 ## In progress
 
-- Review "1. Why identity isn't found locally"
 - Review "Findings are ordered by severity."
 - **Data Profiling Card Enhancements**
    - [X] Add optional `std` support (`include_std: bool = False`) to numerical profile metrics, formatting, and legend (ddof, S/P).
@@ -20,11 +19,18 @@ _Last updated: 2026-12-18 · Release: v0.2.0+  (with unreleased changes) · Trac
 
 ## Next (in order)
 
-1. **Coursera program**
+1. TDD for LLM init and team pick:
+   - Build two LLMProvider objects by hand, with conn=object() and a model list, and assert:
+      - The analyst is the top-ranked chat model of the first provider in priority.
+      - The reviewer's family differs from the analyst's.
+
+2. **Coursera program**
    - First step: resume it.
    - Done when: certificate is issued and all tasks are solved in the notebook.
-2. Take the DataKitchen course. DoD (v1): Certificate + ONE task solved in the NB.
-3. Snippets-full; Track B (+add it to RECORDED_TRACKS).
+
+3. Take the DataKitchen course. DoD (v1): Certificate + ONE task solved in the NB.
+
+4. Snippets-full; Track B (+add it to RECORDED_TRACKS).
 
 
 ## Parked
@@ -41,6 +47,7 @@ _Last updated: 2026-12-18 · Release: v0.2.0+  (with unreleased changes) · Trac
    - Minimal unit tests + docstrings
    - Auto-detect candidate keys (100% unique, 0% null, + column-name heuristics), treat them as category.
 - Add one `NULL_VAR` showing non-null string/sentinel variants (e.g., "", "N/A", "null"), or 0 / — .
+- "After changing a key or model, run `hlp.get_llm_info.cache_clear()`."
 
 
 ## Before recording or publishing
