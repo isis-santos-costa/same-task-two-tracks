@@ -12,6 +12,12 @@ __all__ = (
     'IMPUTATION_REPORT',
     'INPUT_FILES',
     'KINDS',
+    'LLM_ANALYST_PRIORITY',
+    'LLM_EXCLUDED_TOKENS',
+    'LLM_FAMILIES',
+    'LLM_REVIEWER_PRIORITY',
+    'LLM_SPECS',
+    'LLM_TIER_PRIORITY',
     'LOADERS',
     'LOW_CARD_THRESHOLD',
     'MODULES',
@@ -50,6 +56,7 @@ import warnings
 from collections import Counter
 from dataclasses import dataclass, field
 from enum import Enum
+from typing import NamedTuple
 
 # --- libraries: third-party ---
 import pandas as pd
@@ -112,6 +119,11 @@ LOADERS = {
 # llm .....................................................................................................
 
 
+class LLMTeam(NamedTuple):
+    analyst  : tuple[str, str] | None
+    reviewer : tuple[str, str] | None
+
+
 @dataclass(frozen=True)
 class LLMProvider:
     name        : str
@@ -123,26 +135,33 @@ class LLMProvider:
     basic_model : str = ''
 
 
-gemini = LLMProvider(
+GEMINI_SPEC = LLMProvider(
     name='gemini',
     url='https://generativelanguage.googleapis.com/v1beta/openai/',
     fallback='gemini-4-hydrogen',
 )
 
-cerebras = LLMProvider(
+CEREBRAS_SPEC = LLMProvider(
     name='cerebras',
     url='https://api.cerebras.ai/v1',
     fallback='qwen-3.8-27b',
 )
 
-groq = LLMProvider(
+GROQ_SPEC = LLMProvider(
     name='groq',
     url='https://api.groq.com/openai/v1',
     fallback='llama-3.1-8b-instant',
 )
 
-LLM_EXCLUDED_TOKENS   = ('whisper', 'guard', 'tts', 'embed', 'vision', 'audio', 'orpheus', 'safeguard')
-LLM_TIER_PRIORITY     = ('8b', '20b', '27b', 'mini', 'small', '70b', '120b')
+LLM_SPECS = (GEMINI_SPEC, CEREBRAS_SPEC, GROQ_SPEC)
+
+LLM_EXCLUDED_TOKENS   = (
+    'whisper', 'guard', 'tts', 'embed', 'vision', 'audio', 'orpheus', 'safeguard',
+    'imagen', 'veo', 'image', 'aqa'
+)
+
+LLM_FAMILIES          = ('gemini', 'gpt-oss', 'llama', 'qwen', 'gemma', 'mistral')
+LLM_TIER_PRIORITY     = ('flash-lite', 'flash', '8b', '20b', '27b', '-mini', 'small', '70b', '120b')
 LLM_ANALYST_PRIORITY  = ('gemini', 'cerebras', 'groq')
 LLM_REVIEWER_PRIORITY = ('cerebras', 'groq', 'gemini')
 
