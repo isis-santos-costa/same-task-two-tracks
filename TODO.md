@@ -1,6 +1,6 @@
 # TODO
 
-_Last updated: 2026-12-20 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 190h_
+_Last updated: 2026-12-23 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 193h_
 
 
 ## Latest
@@ -9,6 +9,7 @@ _Last updated: 2026-12-20 · Release: v0.2.0+  (with unreleased changes) · Trac
 
 ## In progress
 
+- TDD: write unit tests for `test_profile_analysis.py`
 - Review "Findings are ordered by severity."
 - **Data Profiling Card Enhancements**
    - [X] Add optional `std` support (`include_std: bool = False`) to numerical profile metrics, formatting, and legend (ddof, S/P).
