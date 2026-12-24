@@ -47,6 +47,7 @@ __all__ = (
     'TOOLS',
     'UNIQ_LOW_MAX',
     'UNIQ_MID_MAX',
+    'UNIT_TESTS_STATUS_RE',
     'VERSION_NOTES',
     'WIDTHS',
 )
@@ -83,27 +84,18 @@ class _DevFlags:
 DEV = _DevFlags()
 
 
+# unit tests ..............................................................................................
+
+TEST_LOG_DISPLAY_FILE_FWD_RE = r'(?<=\s)\S*?/(?=[^/\s]+::)'
+
+UNIT_TESTS_STATUS_RE = (
+    r'^(?P<file>[^\s:]+\.py)::(?P<node>\S+)\s+(?P<outcome>PASSED|FAILED|ERROR|SKIPPED|XFAIL|XPASS)\b'
+)
+
+
 # overall .................................................................................................
 
 warnings.filterwarnings('ignore', category=UserWarning, module='openpyxl')
-
-
-@dataclass(frozen=True)
-class ProfilingSetting[T]:
-    value: T
-    description: str
-
-
-LOW_CARD_THRESHOLD = ProfilingSetting(value=  10, description='Max distinct values to treat as low-cardinality.'                 ,)
-RCV_LOW_MAX        = ProfilingSetting(value=0.15, description='Upper bound for low robust coefficient of variation (dispersion).',)
-RCV_MID_MAX        = ProfilingSetting(value=0.50, description='Upper bound for mid robust coefficient of variation (dispersion).',)
-SKEW_REL_TOL       = ProfilingSetting(value=0.05, description='|mean - median| / max(|median|, eps) threshold.'                  ,)
-UNIQ_LOW_MAX       = ProfilingSetting(value=0.20, description='Upper bound for low uniqueness ratio.'                            ,)
-UNIQ_MID_MAX       = ProfilingSetting(value=0.80, description='Upper bound for mid uniqueness ratio.'                            ,)
-SENTINEL_YEARS     = ProfilingSetting(value=(1900, 1970, 1999, 2099, 9999), description='Typical sentinel values.'               ,)
-
-CORE_DISTRIBUTION = [0, 0.25, 0.5, 0.75, 1]
-STAT_ALIASES      = {'median': 'q50', 'min': 'q0', 'max': 'q100'}
 
 SMOOTH_HR = """
 <hr style="border: none; height: 1px; background-color: rgba(150, 150, 150, 0.2); margin: 20px 0;" />
@@ -117,7 +109,6 @@ LOADERS = {
 
 
 # llm .....................................................................................................
-
 
 class LLMTeam(NamedTuple):
     analyst  : tuple[str, str] | None
@@ -187,7 +178,6 @@ VERSION_NOTES = {   # function -> {version: (snippet id of the cell that showcas
 
 
 # toc & comparison ........................................................................................
-
 
 @dataclass(frozen=True)
 class _ProgramSpec:
@@ -412,6 +402,24 @@ CODE_HEADER = """
 
 
 # Data Profiling ..........................................................................................
+
+@dataclass(frozen=True)
+class ProfilingSetting[T]:
+    value: T
+    description: str
+
+
+LOW_CARD_THRESHOLD = ProfilingSetting(value=  10, description='Max distinct values to treat as low-cardinality.'                 ,)
+RCV_LOW_MAX        = ProfilingSetting(value=0.15, description='Upper bound for low robust coefficient of variation (dispersion).',)
+RCV_MID_MAX        = ProfilingSetting(value=0.50, description='Upper bound for mid robust coefficient of variation (dispersion).',)
+SKEW_REL_TOL       = ProfilingSetting(value=0.05, description='|mean - median| / max(|median|, eps) threshold.'                  ,)
+UNIQ_LOW_MAX       = ProfilingSetting(value=0.20, description='Upper bound for low uniqueness ratio.'                            ,)
+UNIQ_MID_MAX       = ProfilingSetting(value=0.80, description='Upper bound for mid uniqueness ratio.'                            ,)
+SENTINEL_YEARS     = ProfilingSetting(value=(1900, 1970, 1999, 2099, 9999), description='Typical sentinel values.'               ,)
+
+CORE_DISTRIBUTION = [0, 0.25, 0.5, 0.75, 1]
+STAT_ALIASES      = {'median': 'q50', 'min': 'q0', 'max': 'q100'}
+
 
 PROFILE_LEGEND = {
     'STD': 'standard deviation (sample, ddof=1)',
