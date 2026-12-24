@@ -39,6 +39,7 @@ import subprocess
 import sys
 import warnings
 import zipfile
+from collections import defaultdict
 from dataclasses import replace
 from functools import cache
 from html import escape
@@ -119,7 +120,7 @@ def build_unit_tests_report(track: str, tests_dir: Path, timeout: int = 120) -> 
         r = subprocess.run(
             [sys.executable, '-m', 'pytest', '-v', '--tb=short', '--color=yes',
              '-p', 'no:cacheprovider', tests_dir],
-            env={**os.environ, 'PY_COLORS': '1'},
+            env={**os.environ, 'PY_COLORS': '1', 'PYTHONPATH': os.environ['SRC_PATHS']},
             capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         return f'<div class="t-{track.lower()} card">✗ Tests timed out after {timeout}s.</div>'
@@ -128,16 +129,79 @@ def build_unit_tests_report(track: str, tests_dir: Path, timeout: int = 120) -> 
     lines     = [l for l in uncolored.splitlines() if l.strip()]
     summary   = lines[-1].strip('= ') if lines else 'no output'
     status    = ('ok', '🗸')  if r.returncode == 0 else ('fail', '✗')
-    prefix    = str(tests_dir).rstrip('/') + '/'
-    raw       = r.stdout + (f'\n{r.stderr}' if r.stderr.strip() else '')
-    raw_clean = re.sub(r'(?:\.\./)+[^\s:]+/data-quality/tests/', 'tests/', raw).replace(prefix, '')
-    log       = _ANSI.convert(raw_clean, full=False) if _ANSI else escape(strip_ansi(raw_clean))
+    raw_txt   = r.stdout + (f'\n{r.stderr}' if r.stderr.strip() else '')
+    clean_txt = format_test_id(cfg, raw_txt)
+    file_rows = _summarize_unit_test_by_file(uncolored, r.stderr)
+    summary_block = ''.join(
+        f'<div class="qa"><span style="color:var(--mfg); flex:none;"> &nbsp; • &nbsp; {escape(fname)}</span>'
+        f'<span class="unit-tests-{cls}"; flex:none;>{escape(msg)}</span></div>'
+        for cls, fname, msg in file_rows
+    )
+
+    grouped_lines: list[str] = []
+    prev_file: str | None = None
+    for line in clean_txt.splitlines():
+        m = re.compile(cfg.UNIT_TESTS_STATUS_RE).match(re.sub(r'\x1b\[[0-9;]*m', '', line).strip())
+        cur_file = Path(m.group('file')).name if m else prev_file
+        if prev_file and cur_file and cur_file != prev_file:
+            grouped_lines.append('')
+        grouped_lines.append(line)
+        if m:
+            prev_file = cur_file
+    grouped_txt = '\n'.join(grouped_lines)
+
+    log = _ANSI.convert(grouped_txt, full=False) if _ANSI else escape(strip_ansi(grouped_txt))
     return (
         f'<div class="t-{track.lower()} card">'
-        f'<div class="qa"><b>Unit Tests</b><span class=unit-tests-{status[0]}>{status[1]} &nbsp;{escape(summary)}</span></div>'
-        f'<details><summary>Full <code>pytest</code> output</summary><div class="unit-tests-log">{log}</div></details>'
+        f'<div class="qa"><b>Unit Tests</b>'
+        f'<span class=unit-tests-{status[0]}>{status[1]} &nbsp;{escape(summary)}</span></div>'
+        f'<details><summary>Full <code>pytest</code> output</summary>'
+        f'<div class="unit-tests-file-summary">{summary_block}</div>'
+        f'<div class="unit-tests-log">{log}</div></details>'
         f'</div>'
     )
+
+
+def _summarize_unit_test_by_file(uncolored: str, stderr_txt: str) -> list[tuple[str, str, str]]:
+    counts: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    order: list[str] = []
+    for line in uncolored.splitlines():
+        m = re.compile(cfg.UNIT_TESTS_STATUS_RE).match(line.strip())
+        if not m:
+            continue
+        f = Path(m.group('file')).name
+        if f not in counts:
+            order.append(f)
+        counts[f][m.group('outcome')] += 1
+
+    warn_files = defaultdict(int)
+    for wline in stderr_txt.splitlines():
+        wm = re.search(r'([^\s/]+\.py):\d+:.*Warning', wline)
+        if wm:
+            warn_files[wm.group(1)] += 1
+
+    rows = []
+    for f in order:
+        c = counts[f]
+        failed = c['FAILED'] + c['ERROR']
+        parts = []
+        if failed:
+            parts.append(f'{failed} failed')
+        if c['PASSED']:
+            parts.append(f'{c["PASSED"]} passed')
+        if c['SKIPPED']:
+            parts.append(f'{c["SKIPPED"]} skipped')
+        if c['XFAIL']:
+            parts.append(f'{c["XFAIL"]} xfailed')
+        if warn_files[f]:
+            parts.append(f'{warn_files[f]} warnings')
+        cls, glyph = ('fail', '✗') if failed else ('ok', '🗸')
+        rows.append((cls, f, f'{glyph}  ' + (', '.join(parts) or 'no tests')))
+    return rows
+
+
+def format_test_id(cfg, line: str) -> str:
+    return re.sub(cfg.TEST_LOG_DISPLAY_FILE_FWD_RE, '', line)
 
 
 # overall .................................................................................................
@@ -514,9 +578,9 @@ def fmt_floor_pct(v: float) -> str:
     return f'{math.floor(v * 1000) / 10:.1f}%'
 
 
-def print_identifiers(namespace: dict | None = None) -> None:
+def print_identifiers(namespace: dict | None) -> None:
     ns = namespace if namespace is not None else globals()
-    skip = frozenset({'In', 'Out', 'exit', 'quit', 'get_ipython', 'ns', 'skip', 'print_identifiers'})
+    skip = frozenset({'In', 'Out', 'exit', 'quit', 'get_ipython', 'print_identifiers'})
     names = sorted(
         (
             k for k in ns if
@@ -527,7 +591,7 @@ def print_identifiers(namespace: dict | None = None) -> None:
         ),
         key=lambda s: s.encode('utf-8'),
     )
-    print('Constants and variables in the namespace:')
+    print('Constants and variables in namespace:')
     for name in names:
         print(f'- {name}')
     print()
@@ -657,7 +721,7 @@ def _populate_llm_provider(provider: cfg.LLMProvider, api_key: str) -> cfg.LLMPr
     keyed = replace(provider, api_key=api_key)
     if not api_key:
         print(f'WARNING: no API key for {provider.name}; skipped')
-        return keyed 
+        return keyed
     try:
         conn   = _connect_llm_provider(keyed)
         models = _get_llm_models(conn)
