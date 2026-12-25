@@ -6,6 +6,7 @@ __all__ = (
     'build_reconciliation_report',
     'build_report_text',
     'check_snippets',
+    'display_unit_tests_report',
     'extract_outlier_thresholds',
     'finish_cell',
     'fmt_signed_usd',
@@ -110,8 +111,22 @@ def _build_see_also(name, current, function_title):
 
 # tests ...................................................................................................
 
+def display_unit_tests_report(test_dir_candidates: list[Path, Path]):
+    seen: set[Path] = set()
+    for label, tests_dir in test_dir_candidates:
+        resolved = tests_dir.resolve()
+        if resolved in seen or not tests_dir.is_dir():
+            continue
+        if not any(tests_dir.rglob('test_*.py')):
+            continue
+        seen.add(resolved)
 
-def build_unit_tests_report(track: str, tests_dir: Path, timeout: int = 120) -> str:
+        if len(test_dir_candidates) > 1:
+            display_markdown(f'**Unit tests · {label}**', raw=True)
+        display_markdown(_build_unit_tests_report('n', tests_dir), raw=True)
+
+
+def _build_unit_tests_report(track: str, tests_dir: Path, timeout: int = 120) -> str:
     """Run pytest in a subprocess and return a themed, collapsible report. Never raises."""
     _ANSI = Ansi2HTMLConverter(inline=True, scheme='xterm', dark_bg=True) if Ansi2HTMLConverter else None
     if not Path(tests_dir).is_dir():
