@@ -1,11 +1,12 @@
 # TODO
 
-_Last updated: 2026-12-24 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 195h_
+_Last updated: 2026-12-25 · Release: v0.2.0+  (with unreleased changes) · Track A effort so far: 196h_
 
 
 ## Latest
    - Unit Tests: `test_profile_summary.py`
    - Unit Tests: Refactored `build_unit_tests_report`
+   - Unit Tests: Refactored `test_profile_summary.py` (classes)
 
 
 ## In progress
