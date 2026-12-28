@@ -47,8 +47,8 @@ GitHub profile repository
 - **Test-first foundation**
   <br>Test-first development for the data-profiling module refactoring onward, with unit tests run via `pytest` (configured in `pytest.ini`, with path/fixture setup in `conftest.py`), and a test report for monitoring convenience (`build_tests_report`).<br>
   
-- **AI-assisted workflow**
-  <br>AI tools are applied in _drafting_ code and tests, and for cross-model review. Design and conventions are set thoroughly, with every snippet run, tested, and scrutinized before commit.<br>
+- **AI-assisted TDD workflow**
+  <br>Architecture, conventions, and test specifications are human-defined upfront. AI tools generate code for both features and tests, followed by cross-model peer review. Robustness of the test suite is verified via mutation testing (mutmut), and the loop closes with human execution, verification, and scrutiny before each commit: Human-First Test Authoring → AI Model 1 (draft) → AI Model 2 (1st review) → AI Model 3 (2nd review) → Human (code mutation: mutmut) → Human (final review)<br>
   
 - **Commit conventions**
   <br>Conventional Commits with the 50/72 rule configured in `profile-repo/hooks/commit-msg`.<br>
