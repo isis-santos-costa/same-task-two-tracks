@@ -8,17 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
+## [0.3.0] - 2026-12-30
+
 ### Added
-- `llm`             : Provider specs and analyst/reviewer team selection, degrading gracefully when a provider is unavailable.
-- `tests`           : `pytest` suite for the Data Profile summary.
-                      (completeness, uniqueness, outlier notes), including parametrized cases.
-- `tests`           : Add `pytest.ini` and `conftest.py` so the suite runs from the notebook and from a fork.
-- `notebook`        : Add a tests report cell showing the pytest result, with the full colored log collapsed.
-- `task_prompts.py` : ID-keyed registry of task prompts, validated against the task registry at import.
-- `shared`          : `id_convention.py`, centralizing ID helpers previously in `views.py`.
-- `snippets`        : `check_snippets`, comparing snippet files on disk with registry entries.
-- `config`          : `RECORDED_TRACKS`.
-- `repo`            : `.gitignore` for Python bytecode caches.
+- `llm`              : Provider specs and analyst/reviewer selection with graceful fallback.
+- `profile_analysis` : TDD registry-based profile analysis, reflecting observed values for each field.
+- `tests`            : `pytest` suite for the Data Profile summary (completeness, uniqueness, outlier notes), with parametrized cases.
+- `tests`            : Add `pytest.ini` and `conftest.py` so the suite runs from the notebook and from a fork.
+- `notebook`         : Add a tests report cell showing the pytest result, with the full colored log collapsed.
+- `task_prompts.py`  : ID-keyed registry of task prompts, validated against the task registry at import.
+- `shared`           : `id_convention.py`, centralizing ID helpers previously in `views.py`.
+- `snippets`         : `check_snippets`, comparing snippet files on disk with registry entries.
+- `config`           : `RECORDED_TRACKS`.
+- `repo`             : `.gitignore` for Python bytecode caches.
 
 ### Changed
 - `helpers` : Harden the profile summary builders (`_build_*_note`), driven by the new test suite.
@@ -62,6 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add shared theme configuration (`cfg/config.py`) and HTML table/chart styling helpers.
 
 
-[Unreleased]: https://github.com/isis-santos-costa/same-task-two-tracks/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/isis-santos-costa/same-task-two-tracks/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/isis-santos-costa/same-task-two-tracks/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/isis-santos-costa/same-task-two-tracks/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/isis-santos-costa/same-task-two-tracks/releases/tag/v0.1.0

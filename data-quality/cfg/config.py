@@ -2,6 +2,7 @@
 
 __all__ = (
     'ACTIONS',
+    'AGE_NAME_HINTS',
     'AUDIT_ANALYSIS_TEMPLATE',
     'CellSpec',
     'CODE_HEADER',
@@ -9,8 +10,12 @@ __all__ = (
     'CORE_DISTRIBUTION',
     'DQ_TESTS_LEGEND',
     'DEV',
+    'FIELD_TYPE_RE',
+    'FLOAT_NAME_HINTS',
+    'IDENTIFIER_SUFFIXES',
     'IMPUTATION_REPORT',
     'INPUT_FILES',
+    'IQR_FENCE',
     'KINDS',
     'LLM_ANALYST_PRIORITY',
     'LLM_EXCLUDED_TOKENS',
@@ -20,8 +25,12 @@ __all__ = (
     'LLM_TIER_PRIORITY',
     'LOADERS',
     'LOW_CARD_THRESHOLD',
+    'MAX_PLAUSIBLE_AGE',
+    'MIDNIGHT_SPIKE_PCT',
+    'MILD_SKEW_MAX_RATIO',
     'MODULES',
     'NO_ACTION',
+    'NONNEGATIVE_NAME_HINTS',
     'OUTPUT_FILES',
     'PROFILE_ANALYSIS_TEMPLATE',
     'PROFILE_CLASS_ORDER',
@@ -32,21 +41,18 @@ __all__ = (
     'PROFILE_SUMMARY_TEMPLATE',
     'PROFILE_TABLE_KW',
     'PROGRAMS',
-    'RCV_LOW_MAX',
-    'RCV_MID_MAX',
     'RECORDED_TRACKS',
     'RULES_CONFIG',
     'RULES_CONFIG_SERVICE_TICKETS',
-    'SENTINEL_YEARS',
-    'SKEW_REL_TOL',
+    'SKIP_SUMMARY_SUFFIXES',
     'SMOOTH_HR',
     'STAT_ALIASES',
+    'SYM_MAX_RATIO',
     'TASKS',
     'TASK_IDS',
     'TASK_TITLES',
+    'TEST_LOG_DISPLAY_FILE_FWD_RE',
     'TOOLS',
-    'UNIQ_LOW_MAX',
-    'UNIQ_MID_MAX',
     'UNIT_TESTS_STATUS_RE',
     'VERSION_NOTES',
     'WIDTHS',
@@ -56,6 +62,7 @@ __all__ = (
 import warnings
 from collections import Counter
 from dataclasses import dataclass, field
+from datetime import date
 from enum import Enum
 from typing import NamedTuple
 
@@ -164,15 +171,20 @@ VERSION_NOTES = {   # function -> {version: (snippet id of the cell that showcas
         1: ('a_cr_t_1_1_data_profiling', 'baseline: dtype, mean, median, min, max, nulls, null %'),
         2: ('a_cr_t_1_2_data_profiling', 'with a « Core profile » tailored to column field type'),
         3: ('a_cr_j_1_1_data_profiling', 'with an extended « Core profile » monitoring outliers'),
-        4: ('a_cr_j_1_1_data_profiling', 'with % uniqueness check and LLM interpretation of the `Core profile`'),
-    },
-    '_get_profile_report': {
-        1: ('a_cr_t_1_2_data_profiling', 'baseline: report'),
-        2: ('a_cr_j_1_1_data_profiling', 'with LLM interpretation of the `Core profile`'),
+        4: ('a_cr_j_1_1_data_profiling', 'with % uniqueness and a templated analysis, responsive to field stats'),
     },
     'get_dq_tests_result': {
         1: ('a_cr_t_1_1_data_quality_tests', 'baseline: result, affected rows, class, code'),
         2: ('a_cr_t_1_2_data_quality_tests', 'with details and relevance for each rule'),
+    },
+    '_get_profile_report': {
+        1: ('a_cr_t_1_2_data_profiling', 'baseline: report based on a fixed template'),
+        2: ('a_cr_j_2_2_data_profiling', 'with dynamic templates, responsive to field stats'),
+        3: ('a_cr_j_2_2_data_profiling', 'with LLM interpretation of the `Core profile`'),
+    },
+    'render_profile_analysis': {
+        1: ('a_cr_j_1_1_data_profiling', 'baseline: based on a fixed template'),
+        2: ('a_cr_j_2_2_data_profiling', 'with dynamic templates, responsive to field stats'),
     },
 }
 
@@ -409,17 +421,112 @@ class ProfilingSetting[T]:
     description: str
 
 
-LOW_CARD_THRESHOLD = ProfilingSetting(value=  10, description='Max distinct values to treat as low-cardinality.'                 ,)
-RCV_LOW_MAX        = ProfilingSetting(value=0.15, description='Upper bound for low robust coefficient of variation (dispersion).',)
-RCV_MID_MAX        = ProfilingSetting(value=0.50, description='Upper bound for mid robust coefficient of variation (dispersion).',)
-SKEW_REL_TOL       = ProfilingSetting(value=0.05, description='|mean - median| / max(|median|, eps) threshold.'                  ,)
-UNIQ_LOW_MAX       = ProfilingSetting(value=0.20, description='Upper bound for low uniqueness ratio.'                            ,)
-UNIQ_MID_MAX       = ProfilingSetting(value=0.80, description='Upper bound for mid uniqueness ratio.'                            ,)
-SENTINEL_YEARS     = ProfilingSetting(value=(1900, 1970, 1999, 2099, 9999), description='Typical sentinel values.'               ,)
+FIELD_TYPE_RE = r'Profile Analysis · Field type:\s*<code>([^<]+)</code>'
 
 CORE_DISTRIBUTION = [0, 0.25, 0.5, 0.75, 1]
-STAT_ALIASES      = {'median': 'q50', 'min': 'q0', 'max': 'q100'}
 
+STAT_ALIASES = {
+    'median': 'q50',
+    'min': 'q0',
+    'max': 'q100',
+}
+
+# =============================================================================
+# ProfilingSetting: Cardinality & Distribution Thresholds
+# =============================================================================
+
+LOW_CARD_THRESHOLD = ProfilingSetting(
+    value=5,
+    description='Max distinct values to treat as low-cardinality.',
+)
+
+IQR_FENCE = ProfilingSetting(
+    value=1.5,
+    description='Tukey fence: outliers lie beyond Q1 - k*IQR or Q3 + k*IQR.',
+)
+
+SYM_MAX_RATIO = ProfilingSetting(
+    value=0.05,
+    description='Max |mean - median| / scale treated as symmetrical.',
+)
+
+MILD_SKEW_MAX_RATIO = ProfilingSetting(
+    value=0.25,
+    description='Max |mean - median| / scale treated as mild/slight skew.',
+)
+
+MIDNIGHT_SPIKE_PCT = ProfilingSetting(
+    value=20.0,
+    description='Share of timestamps at exactly 00:00:00 above which granularity looks mixed.',
+)
+
+MAX_PLAUSIBLE_AGE = ProfilingSetting(
+    value=120,
+    description='Ages above this are implausible.',
+)
+
+
+# =============================================================================
+# ProfilingSetting: Naming & Semantic Hints
+# =============================================================================
+
+IDENTIFIER_SUFFIXES = ProfilingSetting(
+    value=('_id', '_key', '_uuid', '_guid'),
+    description='Name endings of identifiers: expected unique.',
+)
+
+SKIP_SUMMARY_SUFFIXES = ProfilingSetting(
+    value=('_id', '_code'),
+    description='Name endings of identifiers/codes: numeric summaries do not apply.',
+)
+
+FLOAT_NAME_HINTS = ProfilingSetting(
+    value=(
+        'price', 'revenue', 'spend', 'amount', 'cost', 'total', 'sales',
+        'rate', 'fee', 'balance', 'salary', 'profit', 'margin', 'discount',
+        'tax',
+    ),
+    description=(
+        'Name words of continuous measures (money, rates): whole-number '
+        # 'columns carrying them are profiled as float.'
+    ),
+)
+
+NONNEGATIVE_NAME_HINTS = ProfilingSetting(
+    value=('age', 'count', 'qty', 'quantity', 'units', 'sold', 'visits', 'items'),
+    description='Name words of fields that cannot be negative.',
+)
+
+AGE_NAME_HINTS = ProfilingSetting(
+    value=('age',),
+    description='Name words of age fields.',
+)
+
+
+# =============================================================================
+# ProfilingSetting: Sentinels & Missing-Value Candidates
+# =============================================================================
+
+INT_SENTINEL_CANDIDATES = ProfilingSetting(
+    value=(-99999, -9999, -999, -99, -1, 99, 999, 9999, 99999),
+    description='Integers often used as placeholders; flagged only when they are the min or max.',
+)
+
+SENTINEL_DATE_CANDIDATES = ProfilingSetting(
+    value=frozenset({
+        date(1900, 1, 1),
+        date(1970, 1, 1),
+        date(1999, 12, 31),
+        date(2099, 12, 31),
+        date(9999, 12, 31),
+    }),
+    description='Dates often used as placeholders for missing values; candidates only.',
+)
+
+HIDDEN_NULL_LABELS = ProfilingSetting(
+    value=('', 'nan', 'null', 'none', 'n/a', 'na', '-', '--', '?', 'missing'),
+    description='Text labels that stand in for missing values.',
+)
 
 PROFILE_LEGEND = {
     'STD': 'standard deviation (sample, ddof=1)',
@@ -479,6 +586,99 @@ Numerical field distributions (in v3+) complement this.
 
 <br>
 """
+
+PROFILE_ANALYSIS_SUBCLASSES = {
+    'integer': (
+        'Whole numbers: position, spread, skewness, implicit IDs, sentinels, '
+        'and unexpected counts, ages, or quantities.'
+    ),
+    'float': (
+        'Decimal numbers: position, spread, skewness, special values '
+        '(inf, -inf, or NaN); excessive skewness may indicate mixed units '
+        '(e.g., cents and dollars).'
+    ),
+    'date': (
+        'Dates and timestamps: observed range and sentinel dates; spikes at '
+        '00:00:00 may indicate mixed granularity.'
+    ),
+    'low-cardinality': (
+        f'Up to {LOW_CARD_THRESHOLD.value} distinct values: full value counts, '
+        "label consistency, and hidden nulls (e.g., str('NaN'))."
+    ),
+    'high-cardinality': (
+        f'More than {LOW_CARD_THRESHOLD.value} distinct values: uniqueness '
+        'versus what the field is expected to have; length anomalies.'
+    ),
+}
+
+_POSITION_SKEW = {
+    'balanced'   : 'Positioned at **avg. {mean}** with its median at **{median}**, `{col_lower}` is **symmetrical**.',
+    'sym_left'   : 'Positioned at **avg. {mean}** with its median at **{median}**, `{col_lower}` is quite symmetrical, **slightly left-skewed**.',
+    'sym_right'  : 'Positioned at **avg. {mean}** with its median at **{median}**, `{col_lower}` is quite symmetrical, **slightly right-skewed**.',
+    'skew_left'  : 'Positioned at **avg. {mean}** with its median at **{median}**, `{col_lower}` is **strongly left-skewed**.',
+    'skew_right' : 'Positioned at **avg. {mean}** with its median at **{median}**, `{col_lower}` is **strongly right-skewed**.',
+}
+_RANGE_CHECK = {
+    'credible' : 'Observed values **are all within a credible range**, between **{min_val}** and **{max_val}**.',
+    'unusual'  : 'Observed values **present unusual values**, between **{min_val}** and **{max_val}**.',
+}
+
+PROFILE_ANALYSIS_TEMPLATES = {
+    'integer': {
+        'position_skew' : _POSITION_SKEW,
+        'range_check'   : {
+            **_RANGE_CHECK,
+            'negative'       : 'Observed values **include negatives** (min **{min_val}**), which `{col_lower}` should not have.',
+            'implausible_age': 'Observed values **exceed a plausible age** (max **{max_val}**).',
+        },
+        'implicit_id'   : 'Values are unique and form an unbroken sequence from **{min_val}** to **{max_val}**: `{col_lower}` looks like an **implicit identifier**, not a measure.',
+        'sentinels'     : 'Possible sentinel value at an extreme: **{sentinel_examples}** ({sentinel_occurrences}).',
+        'id_code_skip'  : 'Identifier/code naming ({suffix}): summary statistics omitted.',
+    },
+    'float': {
+        'position_skew' : {
+            **_POSITION_SKEW,
+            'skew_left'  : _POSITION_SKEW['skew_left']  + ' Excessive skewness may indicate mixed units (e.g., cents and dollars).',
+            'skew_right' : _POSITION_SKEW['skew_right'] + ' Excessive skewness may indicate mixed units (e.g., cents and dollars).',
+        },
+        'range_check'    : _RANGE_CHECK,
+        'special_values' : 'Special values found: **{inf_count}** infinite (`inf` / `-inf`), left out of the statistics above.',
+    },
+    'date': {
+        'range'     : 'Dates span **{min_date}** to **{max_date}** ({span_days}).',
+        'sentinels' : {
+            'present' : 'Possible sentinel dates found: **{sentinel_examples}** ({sentinel_occurrences}).',
+            'none'    : 'No sentinel date candidates found.',
+        },
+        'midnight'  : 'Granularity may be mixed: **{midnight_pct}%** of timestamps sit exactly at 00:00:00.',
+    },
+    'low-cardinality': {
+        'value_counts' : 'Value counts: {value_counts_summary}.',
+        'consistency'  : {
+            'consistent'   : 'Category labels are consistent across {unique_count} values.',
+            'inconsistent' : 'Casing/whitespace variants detected ({variant_examples}).',
+        },
+        'hidden_nulls' : 'Hidden nulls found (placeholders standing in for missing values): **{hidden_null_examples}**.',
+    },
+    'high-cardinality': {
+        'uniqueness': {
+            'expected'       : 'Uniqueness is {unique_pct}% ({unique_count}/{non_null_count}), as expected for an identifier.',
+            'below_expected' : 'Warning: uniqueness is {unique_pct}% ({unique_count}/{non_null_count}), below the {expected_pct}% expected for an identifier.',
+            'not_identifier' : 'Uniqueness is {unique_pct}% ({unique_count}/{non_null_count}); not named like an identifier, so reuse is plausible.',
+        },
+        'length': {
+            'uniform' : 'All values have **{len_mode}** characters.',
+            'varied'  : 'Lengths vary from **{len_min}** to **{len_max}** characters; **{len_off_mode}** values differ from the most common length ({len_mode}).',
+        },
+    },
+    '*': {
+        'completeness': {
+            'with_uniques' : '{nulls} ({null_pct}% of rows), {uniques} ({unique_pct}% of non-null values).',
+            'nulls_only'   : '{nulls} ({null_pct}% of rows).',
+        },
+        'all_null': 'All values are null ({nulls}); nothing to profile.',
+    },
+}
 
 
 # Data Quality Tests ......................................................................................
