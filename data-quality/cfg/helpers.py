@@ -48,7 +48,7 @@ from functools import cache
 from html import escape
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Callable, NamedTuple, Sequence
+from typing import Callable, NamedTuple, Sequence
 
 # --- libraries • third-party ---
 import matplotlib.pyplot as plt
@@ -1218,30 +1218,35 @@ def _get_data_profile(df: pd.DataFrame, track, show_std: bool = False):
 
 # --- facts ---
 
-def coerce_dates(s: pd.Series) -> pd.Series:
-    return _to_dt(s) if _is_date(s) else s
-
-
 @dataclass(frozen=True)
 class FieldStats:
     """Everything the renderers need about one field, computed once from the data (no text parsing)."""
-    name         : str
-    subclass     : str
-    row_count    : int
-    null_count   : int
-    unique_count : int
-    min_val      : Any = None
-    max_val      : Any = None
-    mean         : float | None = None
-    median       : float | None = None
-    q1           : float | None = None
-    q3           : float | None = None
-    mode         : Any = None
-    mode_count   : int = 0
-    outlier_count   : int = 0
-    value_counts    : tuple[tuple[str, int], ...] = ()   # (label, count), most frequent first
-    label_variants  : tuple[str, ...] = ()               # labels that collide after strip + casefold
-    sentinel_hits   : tuple[tuple[str, int], ...] = ()   # (ISO date, occurrences)
+    name           : str
+    subclass       : str
+    row_count      : int
+    null_count     : int
+    unique_count   : int
+    min_val        : int | float | pd.Timestamp | None = None
+    max_val        : int | float | pd.Timestamp | None = None
+    mean           : float | None = None
+    median         : float | None = None
+    q1             : float | None = None
+    q3             : float | None = None
+    mode           : int | float | None = None
+    mode_count     : int = 0
+    outlier_count  : int = 0
+    inf_count      : int = 0                                 # numeric: +/-inf, left out of the statistics
+    negative_count : int = 0
+    implicit_id    : bool = False                            # integers: unique and an unbroken sequence
+    sentinel_hits  : tuple[tuple[str, int], ...] = ()        # dates: (ISO date, n); integers: (value, n) at an extreme
+    midnight_pct   : float | None = None                     # dates: % of timestamps at exactly 00:00:00
+    value_counts   : tuple[tuple[str, int], ...] = ()        # low-card: (label, count), most frequent first
+    label_variants : tuple[str, ...] = ()                    # low-card: labels that collide after strip + casefold
+    hidden_nulls   : tuple[tuple[str, int], ...] = ()        # low-card: placeholder labels such as 'NaN'
+    len_min        : int | None = None                       # high-card: text length
+    len_max        : int | None = None
+    len_mode       : int | None = None
+    len_off_mode   : int = 0
 
     @property
     def non_null_count(self) -> int:
@@ -1260,16 +1265,17 @@ class FieldStats:
         return None if self.q1 is None else self.q3 - self.q1
 
     @classmethod
-    def from_series(cls, s: pd.Series, low_card_threshold: int = cfg.LOW_CARD_THRESHOLD.value) -> FieldStats:
+    def from_series(cls, s: pd.Series, low_card_threshold: int | None = None) -> FieldStats:
         s        = coerce_dates(s)
         clean    = s.dropna()
         subclass = classify_series(s, low_card_threshold)
         extra = {
-            'integer'         : _numeric_facts,
-            'float'           : _numeric_facts,
-            'date'            : _date_facts,
-            'low-cardinality' : _label_facts,
-        }.get(subclass, lambda _: {})(clean)
+            'integer'          : _numeric_facts,
+            'float'            : _numeric_facts,
+            'date'             : _date_facts,
+            'low-cardinality'  : _label_facts,
+            'high-cardinality' : _text_facts,
+        }[subclass](clean)
         return cls(
             name=str(s.name), subclass=subclass, row_count=len(s),
             null_count=int(s.isna().sum()), unique_count=int(clean.nunique()), **extra,
@@ -1280,30 +1286,64 @@ def field_stats_from_frame(df: pd.DataFrame) -> list[FieldStats]:
     return [FieldStats.from_series(df[c]) for c in df.columns]
 
 
-def classify_series(s: pd.Series, low_card_threshold: int = cfg.LOW_CARD_THRESHOLD.value) -> str:
+def coerce_dates(s: pd.Series) -> pd.Series:
+    """Text columns whose every non-null value parses as a date are dates (numbers-as-text are not)."""
+    # TODO in helpers: `return _to_dt(s) if _is_date(s) else s`
+    if pd.api.types.is_numeric_dtype(s) or pd.api.types.is_datetime64_any_dtype(s) or pd.api.types.is_bool_dtype(s):
+        return s
+    clean = s.dropna()
+    if clean.empty or pd.to_numeric(clean, errors='coerce').notna().all():
+        return s
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore')
+        parsed = pd.to_datetime(clean, errors='coerce')
+    return pd.to_datetime(s, errors='coerce') if parsed.notna().all() else s
+
+
+def classify_series(s: pd.Series, low_card_threshold: int | None = None) -> str:
+    threshold = cfg.LOW_CARD_THRESHOLD.value if low_card_threshold is None else low_card_threshold
     if pd.api.types.is_bool_dtype(s):
         return 'low-cardinality'
     if pd.api.types.is_datetime64_any_dtype(s):
         return 'date'
     if pd.api.types.is_numeric_dtype(s):
-        if pd.api.types.is_integer_dtype(s):
-            return 'integer'
         clean = s.dropna()   # integers read as float because of NaN still count as integers
-        return 'integer' if len(clean) and (clean % 1 == 0).all() else 'float'
-    return 'low-cardinality' if s.nunique() <= low_card_threshold else 'high-cardinality'
+        is_whole = pd.api.types.is_integer_dtype(s) or (len(clean) > 0 and bool((clean % 1 == 0).all()))
+        if is_whole and _is_measure_name(str(s.name)):
+            return 'float'   # money and rates stored as whole numbers are still continuous measures
+        return 'integer' if is_whole else 'float'
+    return 'low-cardinality' if s.nunique() <= threshold else 'high-cardinality'
+
+
+def _is_measure_name(name: str) -> bool:
+    return bool(_name_words(name) & set(cfg.FLOAT_NAME_HINTS.value)) and not _matched_suffix(name, cfg.IDENTIFIER_SUFFIXES.value)
+
+
+def _name_words(name: str) -> set[str]:
+    """'Marketing_Spend' / 'marketingSpend' -> {'marketing', 'spend'}"""
+    return set(re.findall(r'[a-z0-9]+', re.sub(r'(?<=[a-z0-9])(?=[A-Z])', ' ', str(name)).lower()))
 
 
 def _numeric_facts(clean: pd.Series) -> dict:
     if clean.empty:
         return {}
-    x = clean.astype(float)
+    every = clean.astype(float)
+    inf_count = int(np.isinf(every).sum())
+    x = every[np.isfinite(every)]
+    if x.empty:
+        return dict(inf_count=inf_count)
     q1, median, q3 = (float(v) for v in x.quantile([0.25, 0.5, 0.75]))
-    low, high = q1 - cfg.IQR_FENCE * (q3 - q1), q3 + cfg.IQR_FENCE * (q3 - q1)
-    mode = clean.mode().iloc[0]   # ties: the smallest value
+    low, high = q1 - cfg.IQR_FENCE.value * (q3 - q1), q3 + cfg.IQR_FENCE.value * (q3 - q1)
+    mode = x.mode().iloc[0]   # ties: the smallest value
     return dict(
         min_val=float(x.min()), max_val=float(x.max()), mean=float(x.mean()), median=median, q1=q1, q3=q3,
-        mode=mode, mode_count=int((clean == mode).sum()),
-        outlier_count=int(((x < low) | (x > high)).sum()),
+        mode=float(mode), mode_count=int((x == mode).sum()),
+        outlier_count=int(((x < low) | (x > high)).sum()), inf_count=inf_count, negative_count=int((x < 0).sum()),
+        implicit_id=bool(len(x) >= 3 and x.is_unique and (x % 1 == 0).all() and x.max() - x.min() + 1 == len(x)),
+        sentinel_hits=tuple(
+            (_fmt_num(c), int((x == c).sum()))
+            for c in cfg.INT_SENTINEL_CANDIDATES.value if c in (x.min(), x.max())
+        ),
     )
 
 
@@ -1311,10 +1351,11 @@ def _date_facts(clean: pd.Series) -> dict:
     if clean.empty:
         return {}
     days = clean.dt.normalize().dt.date
-    hits = days[days.isin(cfg.SENTINEL_DATES)].value_counts().sort_index()
+    hits = days[days.isin(cfg.SENTINEL_DATE_CANDIDATES.value)].value_counts().sort_index()
     return dict(
         min_val=clean.min(), max_val=clean.max(),
         sentinel_hits=tuple((d.isoformat(), int(n)) for d, n in hits.items()),
+        midnight_pct=float(100 * (clean == clean.dt.normalize()).mean()),
     )
 
 
@@ -1325,7 +1366,16 @@ def _label_facts(clean: pd.Series) -> dict:
     for label in counts.index:
         groups[label.strip().casefold()].add(label)
     variants = sorted(label for g in groups.values() if len(g) > 1 for label in g)
-    return dict(value_counts=tuple((k, int(v)) for k, v in ordered), label_variants=tuple(variants))
+    hidden = tuple((k, int(v)) for k, v in ordered if k.strip().casefold() in cfg.HIDDEN_NULL_LABELS.value)
+    return dict(value_counts=tuple((k, int(v)) for k, v in ordered), label_variants=tuple(variants), hidden_nulls=hidden)
+
+
+def _text_facts(clean: pd.Series) -> dict:
+    if clean.empty:
+        return {}
+    lengths = clean.astype(str).str.len()
+    mode = int(lengths.mode().iloc[0])
+    return dict(len_min=int(lengths.min()), len_max=int(lengths.max()), len_mode=mode, len_off_mode=int((lengths != mode).sum()))
 
 
 # --- templates ---
@@ -1879,7 +1929,7 @@ def _style_profile_table(table, track, **kw):
     return style_table(table, track, **{**defaults, **kw})
 
 @_versioned('render_profile_analysis', 1)
-def render_profile_analysis(
+def render_profile_analysis_v1(
     table: pd.DataFrame,
     cfg: ModuleType,
     fmt_cols=lambda cols: ', '.join(cols),
@@ -1909,169 +1959,28 @@ def render_profile_analysis(
     return cfg.PROFILE_ANALYSIS_TEMPLATE.format(class_bullets=class_bullets)
 
 
+@_versioned('render_profile_analysis', 2)  # current
+def render_profile_analysis_v2(fields: Sequence[FieldStats]) -> str:
+    unknown = {f.subclass for f in fields} - set(cfg.PROFILE_ANALYSIS_SUBCLASSES)
+    assert not unknown, f'Non-registered PROFILE_ANALYSIS_SUBCLASSES found: {sorted(unknown)}'
+
+    sections = []
+    for subclass, analytical_focus in cfg.PROFILE_ANALYSIS_SUBCLASSES.items():
+        group = [f for f in fields if f.subclass == subclass]
+        if group:
+            bullets = '\n'.join(_renderers[subclass](f) for f in group)
+            prefix = cfg.SMOOTH_HR + '<strong>Profile Analysis</strong>' if not sections else ''
+            sections.append(
+                f'{prefix}'
+                f'\n\nField type: <code>{subclass}</code>'
+                f'\n\n_{analytical_focus}_'
+                f'\n\n{bullets}'
+            )
+
+    return '\n\n'.join(sections)
+
+
 # helpers.py -- profile analysis part --------------------------------------------------------------------
-
-# --- facts ---
-
-@dataclass(frozen=True)
-class FieldStats:
-    """Everything the renderers need about one field, computed once from the data (no text parsing)."""
-    name           : str
-    subclass       : str
-    row_count      : int
-    null_count     : int
-    unique_count   : int
-    min_val        : int | float | pd.Timestamp | None = None
-    max_val        : int | float | pd.Timestamp | None = None
-    mean           : float | None = None
-    median         : float | None = None
-    q1             : float | None = None
-    q3             : float | None = None
-    mode           : int | float | None = None
-    mode_count     : int = 0
-    outlier_count  : int = 0
-    inf_count      : int = 0                                 # numeric: +/-inf, left out of the statistics
-    negative_count : int = 0
-    implicit_id    : bool = False                            # integers: unique and an unbroken sequence
-    sentinel_hits  : tuple[tuple[str, int], ...] = ()        # dates: (ISO date, n); integers: (value, n) at an extreme
-    midnight_pct   : float | None = None                     # dates: % of timestamps at exactly 00:00:00
-    value_counts   : tuple[tuple[str, int], ...] = ()        # low-card: (label, count), most frequent first
-    label_variants : tuple[str, ...] = ()                    # low-card: labels that collide after strip + casefold
-    hidden_nulls   : tuple[tuple[str, int], ...] = ()        # low-card: placeholder labels such as 'NaN'
-    len_min        : int | None = None                       # high-card: text length
-    len_max        : int | None = None
-    len_mode       : int | None = None
-    len_off_mode   : int = 0
-
-    @property
-    def non_null_count(self) -> int:
-        return self.row_count - self.null_count
-
-    @property
-    def null_pct(self) -> float:
-        return 100 * self.null_count / self.row_count if self.row_count else 0.0
-
-    @property
-    def unique_pct(self) -> float:
-        return 100 * self.unique_count / self.non_null_count if self.non_null_count else 0.0
-
-    @property
-    def iqr(self) -> float | None:
-        return None if self.q1 is None else self.q3 - self.q1
-
-    @classmethod
-    def from_series(cls, s: pd.Series, low_card_threshold: int | None = None) -> FieldStats:
-        s        = coerce_dates(s)
-        clean    = s.dropna()
-        subclass = classify_series(s, low_card_threshold)
-        extra = {
-            'integer'          : _numeric_facts,
-            'float'            : _numeric_facts,
-            'date'             : _date_facts,
-            'low-cardinality'  : _label_facts,
-            'high-cardinality' : _text_facts,
-        }[subclass](clean)
-        return cls(
-            name=str(s.name), subclass=subclass, row_count=len(s),
-            null_count=int(s.isna().sum()), unique_count=int(clean.nunique()), **extra,
-        )
-
-
-def field_stats_from_frame(df: pd.DataFrame) -> list[FieldStats]:
-    return [FieldStats.from_series(df[c]) for c in df.columns]
-
-
-def coerce_dates(s: pd.Series) -> pd.Series:
-    """Text columns whose every non-null value parses as a date are dates (numbers-as-text are not)."""
-    # TODO in helpers: `return _to_dt(s) if _is_date(s) else s`
-    if pd.api.types.is_numeric_dtype(s) or pd.api.types.is_datetime64_any_dtype(s) or pd.api.types.is_bool_dtype(s):
-        return s
-    clean = s.dropna()
-    if clean.empty or pd.to_numeric(clean, errors='coerce').notna().all():
-        return s
-    with warnings.catch_warnings():
-        warnings.simplefilter('ignore')
-        parsed = pd.to_datetime(clean, errors='coerce')
-    return pd.to_datetime(s, errors='coerce') if parsed.notna().all() else s
-
-
-def classify_series(s: pd.Series, low_card_threshold: int | None = None) -> str:
-    threshold = cfg.LOW_CARD_THRESHOLD.value if low_card_threshold is None else low_card_threshold
-    if pd.api.types.is_bool_dtype(s):
-        return 'low-cardinality'
-    if pd.api.types.is_datetime64_any_dtype(s):
-        return 'date'
-    if pd.api.types.is_numeric_dtype(s):
-        clean = s.dropna()   # integers read as float because of NaN still count as integers
-        is_whole = pd.api.types.is_integer_dtype(s) or (len(clean) > 0 and bool((clean % 1 == 0).all()))
-        if is_whole and _is_measure_name(str(s.name)):
-            return 'float'   # money and rates stored as whole numbers are still continuous measures
-        return 'integer' if is_whole else 'float'
-    return 'low-cardinality' if s.nunique() <= threshold else 'high-cardinality'
-
-
-def _is_measure_name(name: str) -> bool:
-    return bool(_name_words(name) & set(cfg.FLOAT_NAME_HINTS.value)) and not _matched_suffix(name, cfg.IDENTIFIER_SUFFIXES.value)
-
-
-def _name_words(name: str) -> set[str]:
-    """'Marketing_Spend' / 'marketingSpend' -> {'marketing', 'spend'}"""
-    return set(re.findall(r'[a-z0-9]+', re.sub(r'(?<=[a-z0-9])(?=[A-Z])', ' ', str(name)).lower()))
-
-
-def _numeric_facts(clean: pd.Series) -> dict:
-    if clean.empty:
-        return {}
-    every = clean.astype(float)
-    inf_count = int(np.isinf(every).sum())
-    x = every[np.isfinite(every)]
-    if x.empty:
-        return dict(inf_count=inf_count)
-    q1, median, q3 = (float(v) for v in x.quantile([0.25, 0.5, 0.75]))
-    low, high = q1 - cfg.IQR_FENCE.value * (q3 - q1), q3 + cfg.IQR_FENCE.value * (q3 - q1)
-    mode = x.mode().iloc[0]   # ties: the smallest value
-    return dict(
-        min_val=float(x.min()), max_val=float(x.max()), mean=float(x.mean()), median=median, q1=q1, q3=q3,
-        mode=float(mode), mode_count=int((x == mode).sum()),
-        outlier_count=int(((x < low) | (x > high)).sum()), inf_count=inf_count, negative_count=int((x < 0).sum()),
-        implicit_id=bool(len(x) >= 3 and x.is_unique and (x % 1 == 0).all() and x.max() - x.min() + 1 == len(x)),
-        sentinel_hits=tuple(
-            (_fmt_num(c), int((x == c).sum()))
-            for c in cfg.INT_SENTINEL_CANDIDATES.value if c in (x.min(), x.max())
-        ),
-    )
-
-
-def _date_facts(clean: pd.Series) -> dict:
-    if clean.empty:
-        return {}
-    days = clean.dt.normalize().dt.date
-    hits = days[days.isin(cfg.SENTINEL_DATE_CANDIDATES.value)].value_counts().sort_index()
-    return dict(
-        min_val=clean.min(), max_val=clean.max(),
-        sentinel_hits=tuple((d.isoformat(), int(n)) for d, n in hits.items()),
-        midnight_pct=float(100 * (clean == clean.dt.normalize()).mean()),
-    )
-
-
-def _label_facts(clean: pd.Series) -> dict:
-    counts = clean.astype(str).value_counts()
-    ordered = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
-    groups = defaultdict(set)
-    for label in counts.index:
-        groups[label.strip().casefold()].add(label)
-    variants = sorted(label for g in groups.values() if len(g) > 1 for label in g)
-    hidden = tuple((k, int(v)) for k, v in ordered if k.strip().casefold() in cfg.HIDDEN_NULL_LABELS.value)
-    return dict(value_counts=tuple((k, int(v)) for k, v in ordered), label_variants=tuple(variants), hidden_nulls=hidden)
-
-
-def _text_facts(clean: pd.Series) -> dict:
-    if clean.empty:
-        return {}
-    lengths = clean.astype(str).str.len()
-    mode = int(lengths.mode().iloc[0])
-    return dict(len_min=int(lengths.min()), len_max=int(lengths.max()), len_mode=mode, len_off_mode=int((lengths != mode).sum()))
-
 
 # --- templates ---
 
@@ -2233,29 +2142,6 @@ _renderers = {
     'high-cardinality' : _render_profile_analysis_high_card,
 }
 assert set(_renderers) == set(cfg.PROFILE_ANALYSIS_SUBCLASSES), 'every registered subclass needs a renderer'
-
-
-# --- the report ---
-
-@_versioned('render_profile_analysis', 2)  # current
-def render_profile_analysis(fields: Sequence[FieldStats]) -> str:
-    unknown = {f.subclass for f in fields} - set(cfg.PROFILE_ANALYSIS_SUBCLASSES)
-    assert not unknown, f'Non-registered PROFILE_ANALYSIS_SUBCLASSES found: {sorted(unknown)}'
-
-    sections = []
-    for subclass, analytical_focus in cfg.PROFILE_ANALYSIS_SUBCLASSES.items():
-        group = [f for f in fields if f.subclass == subclass]
-        if group:
-            bullets = '\n'.join(_renderers[subclass](f) for f in group)
-            prefix = cfg.SMOOTH_HR + '<strong>Profile Analysis</strong>' if not sections else ''
-            sections.append(
-                f'{prefix}'
-                f'\n\nField type: <code>{subclass}</code>'
-                f'\n\n_{analytical_focus}_'
-                f'\n\n{bullets}'
-            )
-
-    return '\n\n'.join(sections)
 
 
 # Data Quality Tests ..........................................................................
