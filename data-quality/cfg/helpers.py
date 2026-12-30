@@ -1,5 +1,7 @@
 # helpers.py ----------------------------------------------------------------------------------------------
 
+from __future__ import annotations
+
 __all__ = (
     'build_dq_tests_labels',
     'build_missing_rates',
@@ -41,12 +43,12 @@ import sys
 import warnings
 import zipfile
 from collections import defaultdict
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from functools import cache
 from html import escape
 from pathlib import Path
 from types import ModuleType
-from typing import NamedTuple
+from typing import Any, Callable, NamedTuple, Sequence
 
 # --- libraries • third-party ---
 import matplotlib.pyplot as plt
@@ -276,7 +278,7 @@ def build_report_text(spec, df=None, act_res=None, artifact=None, intro=None, in
         closing = (act_res.legend, act_res.see_also, act_res.report,
                    act_res.report_help, act_res.distributions or '')
 
-    return '\n\n'.join([
+    return '\n\n'.join(part or '' for part in [
         f'<div class="t-{spec.track.lower()}">',
         f'\n### {section_label}',
         intro or '', label, styled_df, artifact or '', *closing, insights or '',
@@ -725,7 +727,6 @@ def _family(model_id: str) -> str:
 
 # --- LLM • initialization ---
 
-
 def _populate_llm_providers(
     providers: tuple[cfg.LLMProvider, ...],
     api_keys: dict[str, str],
@@ -790,6 +791,7 @@ def _rank_chat_models(models: list[str]) -> list[str]:
 class _ProfileResult(NamedTuple):
     table         : object
     legend        : str    = ''
+    analysis      : str    = ''
     report        : str    = ''
     report_help   : str    = ''
     see_also      : str    = ''
@@ -803,6 +805,7 @@ class _ProfileResult(NamedTuple):
             self.styled,
             self.legend,
             self.see_also,
+            self.analysis,
             self.report,
             self.report_help if show_help else '',
             self.distributions
@@ -1147,94 +1150,64 @@ def _get_data_profile(df, track):
 
 
 @_versioned('get_data_profile', 4)   # current
-def _get_data_profile(df, track, show_std=False):
-
+def _get_data_profile(df: pd.DataFrame, track, show_std: bool = False):
     warnings.filterwarnings('ignore', message='.*Parsing dates.*', category=UserWarning)
 
-    p = {
-        'column_name'    : [],
-        'core_profile'   : [],
-        'unique_pct'     : [],
-        'null_pct'       : [],
-        'non_null_cnt'   : [],
-        'field_subclass' : [],
-        'field_class'    : [],
-        'data_type'      : [],
-        'outlier_cnt'    : [],
+    stats_list = field_stats_from_frame(df)
+    n_rows     = max(len(df), 1)
+
+    core_profiles = {
+        st.name: _get_core_profile(
+            cfg, df, st.name,
+            'num' if st.subclass in {'integer', 'float', 'date'} else 'cat',
+            st.subclass, show_std=show_std,
+        )[0]
+        for st in stats_list
     }
-    
-    for c in df:
 
-        unique_cnt   = df[c].nunique()
-        non_null_cnt = df[c].notnull().sum()
-
-        p['column_name']   .append(c)
-        p['unique_pct']    .append(unique_cnt / len(df))
-        p['null_pct']      .append(1 - non_null_cnt / len(df))
-        p['non_null_cnt']  .append(non_null_cnt)
-        p['field_subclass'].append(_get_field_subclass(df[c]))
-        p['field_class']   .append(_get_field_class(df[c]))
-        p['data_type']     .append(str(df[c].dtype))
-
-    date_fmt_warn_cols = []
-
-    for col, f_class, f_subclass in zip(df.columns, p['field_class'], p['field_subclass']):
-
-        txt, n_out = _get_core_profile(cfg, df, col, f_class, f_subclass, show_std=show_std)
-        p['core_profile'].append(txt)
-        p['outlier_cnt'] .append(n_out)
-
-
-    df_fmt_bad_msg = f'**Date format** warnings found, further inspection recommended (columns: {date_fmt_warn_cols}).'
-    df_fmt_good_msg = '**Date format** was confirmed consistent for the entire dataset.'
-
-    if date_fmt_warn_cols:
-        date_assessment = df_fmt_bad_msg
-    else:
-        date_assessment = df_fmt_good_msg
+    rows = [
+        {
+            'column_name'    : st.name,
+            'core_profile'   : core_profiles[st.name],
+            'unique_pct'     : st.unique_count / n_rows,
+            'null_pct'       : st.null_count / n_rows,
+            'non_null_cnt'   : st.non_null_count,
+            'field_subclass' : st.subclass,
+            'field_class'    : 'num' if st.subclass in {'integer', 'float', 'date'} else 'cat',
+            'data_type'      : str(df[st.name].dtype),
+        }
+        for st in stats_list
+    ]
 
     profile_data = (
-        pd.DataFrame(p)
-        .sort_values(
-            by=['field_class', 'field_subclass'],
-            ascending=False,
-        )
+        pd.DataFrame(rows)
+        .sort_values(by=['field_class', 'field_subclass'], ascending=False)
         .assign(
-            field_class   =_sort_cat('field_class'   , cfg.PROFILE_CLASS_ORDER   ),
-            field_subclass=_sort_cat('field_subclass', cfg.PROFILE_SUBCLASS_ORDER),
+            field_class    = _sort_cat('field_class'   , cfg.PROFILE_CLASS_ORDER   ),
+            field_subclass = _sort_cat('field_subclass', cfg.PROFILE_SUBCLASS_ORDER),
         )
         .reset_index(drop=True)
     )
 
-    profile_df = profile_data.drop(columns='outlier_cnt').rename(
-        columns={
-              'column_name'    : 'Column'
-            , 'core_profile'   : 'Core profile'
-            , 'unique_pct'     : 'Unique'
-            , 'null_pct'       : 'Null'
-            , 'non_null_cnt'   : 'nNulls'
-            , 'field_subclass' : 'Subclass'
-            , 'field_class'    : 'Class'
-            , 'data_type'      : 'dType'
-        }
-    )
+    profile_df = profile_data.rename(columns={
+        'column_name': 'Column', 'core_profile': 'Core profile', 'unique_pct': 'Unique', 'null_pct': 'Null',
+        'non_null_cnt': 'nNulls', 'field_subclass': 'Subclass', 'field_class': 'Class', 'data_type': 'dType',
+    })
 
-    duplicate_row_cnt = df.duplicated().sum()
+    duplicate_row_cnt = int(df.duplicated().sum())
+    date_assessment   = '**Date format** was confirmed consistent for the entire dataset.'
 
-    profile_legend_items = _get_profile_legend_items(cfg.PROFILE_LEGEND, profile_df)
-    profile_legend = _build_legend(profile_legend_items)
-
-    profile_report, profile_report_help = use('_get_profile_report', 1)(cfg, profile_data, date_assessment, duplicate_row_cnt)
-
+    profile_legend_items  = _get_profile_legend_items(cfg.PROFILE_LEGEND, profile_df)
+    profile_legend        = _build_legend(profile_legend_items)
+    profile_report        = use('_get_profile_report', 2)(cfg, stats_list, date_assessment, duplicate_row_cnt)
     profile_distributions = _get_distributions_html(df, track, show_box_plot=True)
-    profile_styled = _style_profile_table(profile_df, track)
-    profile_see_also = _build_see_also('get_data_profile', 4, 'Data Profiling')
+    profile_styled        = _style_profile_table(profile_df, track)
+    profile_see_also      = _build_see_also('get_data_profile', 4, 'Data Profiling')
 
     return _ProfileResult(
         table         = profile_df,
         legend        = profile_legend,
         report        = profile_report,
-        report_help   = profile_report_help,
         distributions = profile_distributions,
         styled        = profile_styled,
         see_also      = profile_see_also,
@@ -1243,7 +1216,325 @@ def _get_data_profile(df, track, show_std=False):
     )
 
 
-# --- Data Profiling • helpers ---
+# --- facts ---
+
+def coerce_dates(s: pd.Series) -> pd.Series:
+    return _to_dt(s) if _is_date(s) else s
+
+
+@dataclass(frozen=True)
+class FieldStats:
+    """Everything the renderers need about one field, computed once from the data (no text parsing)."""
+    name         : str
+    subclass     : str
+    row_count    : int
+    null_count   : int
+    unique_count : int
+    min_val      : Any = None
+    max_val      : Any = None
+    mean         : float | None = None
+    median       : float | None = None
+    q1           : float | None = None
+    q3           : float | None = None
+    mode         : Any = None
+    mode_count   : int = 0
+    outlier_count   : int = 0
+    value_counts    : tuple[tuple[str, int], ...] = ()   # (label, count), most frequent first
+    label_variants  : tuple[str, ...] = ()               # labels that collide after strip + casefold
+    sentinel_hits   : tuple[tuple[str, int], ...] = ()   # (ISO date, occurrences)
+
+    @property
+    def non_null_count(self) -> int:
+        return self.row_count - self.null_count
+
+    @property
+    def null_pct(self) -> float:
+        return 100 * self.null_count / self.row_count if self.row_count else 0.0
+
+    @property
+    def unique_pct(self) -> float:
+        return 100 * self.unique_count / self.non_null_count if self.non_null_count else 0.0
+
+    @property
+    def iqr(self) -> float | None:
+        return None if self.q1 is None else self.q3 - self.q1
+
+    @classmethod
+    def from_series(cls, s: pd.Series, low_card_threshold: int = cfg.LOW_CARD_THRESHOLD.value) -> FieldStats:
+        s        = coerce_dates(s)
+        clean    = s.dropna()
+        subclass = classify_series(s, low_card_threshold)
+        extra = {
+            'integer'         : _numeric_facts,
+            'float'           : _numeric_facts,
+            'date'            : _date_facts,
+            'low-cardinality' : _label_facts,
+        }.get(subclass, lambda _: {})(clean)
+        return cls(
+            name=str(s.name), subclass=subclass, row_count=len(s),
+            null_count=int(s.isna().sum()), unique_count=int(clean.nunique()), **extra,
+        )
+
+
+def field_stats_from_frame(df: pd.DataFrame) -> list[FieldStats]:
+    return [FieldStats.from_series(df[c]) for c in df.columns]
+
+
+def classify_series(s: pd.Series, low_card_threshold: int = cfg.LOW_CARD_THRESHOLD.value) -> str:
+    if pd.api.types.is_bool_dtype(s):
+        return 'low-cardinality'
+    if pd.api.types.is_datetime64_any_dtype(s):
+        return 'date'
+    if pd.api.types.is_numeric_dtype(s):
+        if pd.api.types.is_integer_dtype(s):
+            return 'integer'
+        clean = s.dropna()   # integers read as float because of NaN still count as integers
+        return 'integer' if len(clean) and (clean % 1 == 0).all() else 'float'
+    return 'low-cardinality' if s.nunique() <= low_card_threshold else 'high-cardinality'
+
+
+def _numeric_facts(clean: pd.Series) -> dict:
+    if clean.empty:
+        return {}
+    x = clean.astype(float)
+    q1, median, q3 = (float(v) for v in x.quantile([0.25, 0.5, 0.75]))
+    low, high = q1 - cfg.IQR_FENCE * (q3 - q1), q3 + cfg.IQR_FENCE * (q3 - q1)
+    mode = clean.mode().iloc[0]   # ties: the smallest value
+    return dict(
+        min_val=float(x.min()), max_val=float(x.max()), mean=float(x.mean()), median=median, q1=q1, q3=q3,
+        mode=mode, mode_count=int((clean == mode).sum()),
+        outlier_count=int(((x < low) | (x > high)).sum()),
+    )
+
+
+def _date_facts(clean: pd.Series) -> dict:
+    if clean.empty:
+        return {}
+    days = clean.dt.normalize().dt.date
+    hits = days[days.isin(cfg.SENTINEL_DATES)].value_counts().sort_index()
+    return dict(
+        min_val=clean.min(), max_val=clean.max(),
+        sentinel_hits=tuple((d.isoformat(), int(n)) for d, n in hits.items()),
+    )
+
+
+def _label_facts(clean: pd.Series) -> dict:
+    counts = clean.astype(str).value_counts()
+    ordered = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    groups = defaultdict(set)
+    for label in counts.index:
+        groups[label.strip().casefold()].add(label)
+    variants = sorted(label for g in groups.values() if len(g) > 1 for label in g)
+    return dict(value_counts=tuple((k, int(v)) for k, v in ordered), label_variants=tuple(variants))
+
+
+# --- templates ---
+
+def get_template(subclass: str, slot: str, variant: str | None = None, **context: object) -> str:
+    """Look the template up by subclass, fall back to '*', pick the variant, fill the placeholders."""
+    template = cfg.PROFILE_ANALYSIS_TEMPLATES.get(subclass, {}).get(slot)
+    if template is None:
+        template = cfg.PROFILE_ANALYSIS_TEMPLATES['*'][slot]   # KeyError: unknown slot
+    if isinstance(template, dict):
+        template = template[variant]
+    return template.format(**context)
+
+
+def _context(st: FieldStats) -> dict[str, object]:
+    hits    = st.sentinel_hits
+    is_date = st.subclass == 'date' and st.min_val is not None
+    return {
+        'min_val': 'n/a' if is_date else _fmt_num(st.min_val), 'max_val': 'n/a' if is_date else _fmt_num(st.max_val),
+        'mean': _fmt_num(st.mean), 'median': _fmt_num(st.median), 'iqr': _fmt_num(st.iqr),
+        'mode_val': _fmt_num(st.mode) if st.mode is not None else 'n/a',
+        'mode_count': _plural(st.mode_count, 'occurrence'),
+        'suffix': _matched_suffix(st.name, cfg.SKIP_SUMMARY_SUFFIXES.value) or '',
+        'outliers': _plural(st.outlier_count, 'value'),
+        'min_date': str(st.min_val.date()) if is_date else 'n/a',
+        'max_date': str(st.max_val.date()) if is_date else 'n/a',
+        'span_days': _plural(1 + (st.max_val.normalize() - st.min_val.normalize()).days, 'day') if is_date else '',
+        'sentinel_occurrences': _plural(sum(n for _, n in hits), 'occurrence'),
+        'sentinel_examples': ', '.join(d for d, _ in hits),
+        'value_counts_summary': ', '.join(f'{k} ({v:,})' for k, v in st.value_counts),
+        'variant_examples': ', '.join(repr(v) for v in st.label_variants),
+        'unique_count': st.unique_count, 'non_null_count': st.non_null_count,
+        'unique_pct': _fmt_pct(st.unique_pct), 'null_pct': _fmt_pct(st.null_pct), 'expected_pct': '100',
+        'nulls': _plural(st.null_count, 'null'), 'uniques': _plural(st.unique_count, 'unique'),
+        'col_lower':            getattr(st, 'col_lower', None) or (st.name.lower() if getattr(st, 'name', None) else ''),
+        'len_mode':             getattr(st, 'len_mode', ''),
+        'len_min':              getattr(st, 'len_min', ''),
+        'len_max':              getattr(st, 'len_max', ''),
+        'len_off_mode':         getattr(st, 'len_off_mode', ''),
+        'inf_count':            getattr(st, 'inf_count', 0),
+        'midnight_pct':         getattr(st, 'midnight_pct', 0.0),
+        'hidden_null_examples': getattr(st, 'hidden_null_examples', ''),
+    }
+
+
+def _fmt_num(x: object) -> str:
+    if x is None or pd.isna(x):
+        return 'n/a'
+    x = float(x)
+    if x.is_integer():
+        return f'{int(x):,}'
+    text = f'{x:,.2f}' if abs(x) >= 1 else f'{x:.4g}'
+    return text.rstrip('0').rstrip('.') if '.' in text else text
+
+
+def _fmt_pct(x: float) -> str:
+    return f'{x:.1f}'.rstrip('0').rstrip('.')
+
+
+def _plural(n: int, word: str) -> str:
+    return f'{n:,} {word}' + ('' if n == 1 else 's')
+
+
+def _matched_suffix(name: str, suffixes: Sequence[str]) -> str | None:
+    low = name.lower()
+    return next((sfx for sfx in suffixes if low.endswith(sfx) or low == sfx.lstrip('_')), None)
+
+
+# --- renderers: one per field subclass ---
+
+def _line(st: FieldStats, slot: str, variant: str | None = None) -> str:
+    return get_template(st.subclass, slot, variant, **_context(st))
+
+
+def _bullet(st: FieldStats, sentences: list[str]) -> str:
+    return f'- `{st.name}`<br>' + ' '.join(sentences)
+
+
+def _completeness(st: FieldStats, variant: str = 'with_uniques') -> str:
+    return _line(st, 'completeness', variant)
+
+
+def _renderer(fn: Callable[[FieldStats], list[str]]) -> Callable[[FieldStats], str]:
+    """Shared wrapper: all-null fields get one line; everything else gets the renderer's sentences."""
+    def wrapped(st: FieldStats) -> str:
+        sentences = fn(st) if st.non_null_count else [_line(st, 'all_null')]
+        return _bullet(st, sentences)
+    wrapped.__name__ = fn.__name__
+    return wrapped
+
+
+def _skew_variant(st: FieldStats) -> str:
+    scale = st.iqr or (st.max_val - st.min_val) or 1.0
+    ratio = (st.mean - st.median) / scale
+    if abs(ratio) < cfg.SYM_MAX_RATIO.value:
+        return 'balanced'
+    direction = 'left' if ratio < 0 else 'right'
+    strength = 'sym' if abs(ratio) < cfg.MILD_SKEW_MAX_RATIO.value else 'skew'
+    return f'{strength}_{direction}'
+
+
+@_renderer
+def _render_profile_analysis_integer(st: FieldStats) -> list[str]:
+    if _matched_suffix(st.name, cfg.SKIP_SUMMARY_SUFFIXES.value):
+        return [_line(st, 'id_code_skip'), _line(st, 'minmax'), _line(st, 'mode'), _completeness(st)]
+    range_var = 'unusual' if st.outlier_count else 'credible'
+    return [
+        _line(st, 'position_skew', _skew_variant(st)),
+        _line(st, 'range_check', range_var),
+        _completeness(st),
+    ]
+
+
+@_renderer
+def _render_profile_analysis_float(st: FieldStats) -> list[str]:
+    return [
+        _line(st, 'position_spread'), _line(st, 'minmax'),
+        _line(st, 'outliers', 'present' if st.outlier_count else 'none'), _completeness(st),
+    ]
+
+
+@_renderer
+def _render_profile_analysis_date(st: FieldStats) -> list[str]:
+    return [_line(st, 'range'), _line(st, 'sentinels', 'present' if st.sentinel_hits else 'none'), _completeness(st)]
+
+
+@_renderer
+def _render_profile_analysis_low_card(st: FieldStats) -> list[str]:
+    return [
+        _line(st, 'value_counts'),
+        _line(st, 'consistency', 'inconsistent' if st.label_variants else 'consistent'),
+        _completeness(st),
+    ]
+
+
+@_renderer
+def _render_profile_analysis_high_card(st: FieldStats) -> list[str]:
+    if not _matched_suffix(st.name, cfg.IDENTIFIER_SUFFIXES.value):
+        variant = 'not_identifier'
+    else:
+        variant = 'expected' if st.unique_count == st.non_null_count else 'below_expected'
+    return [_line(st, 'uniqueness', variant), _completeness(st, 'nulls_only')]
+
+
+_renderers = {
+    'integer'          : _render_profile_analysis_integer,
+    'float'            : _render_profile_analysis_float,
+    'date'             : _render_profile_analysis_date,
+    'low-cardinality'  : _render_profile_analysis_low_card,
+    'high-cardinality' : _render_profile_analysis_high_card,
+}
+assert set(_renderers) == set(cfg.PROFILE_ANALYSIS_SUBCLASSES), 'every registered subclass needs a renderer'
+
+
+# --- Data Profiling • Table Legend ---
+
+def _get_profile_legend_items(
+    legend: dict[str, str],
+    profile_df: pd.DataFrame,
+) -> dict[str, str]:
+    tokens = {c.lower() for c in profile_df.columns}                  # Null, Unique, dType...
+    tokens |= {str(v).lower() for v in profile_df['Class'].unique()}  # num, cat
+    for s in profile_df['Core profile'].astype(str):                  # rcv, out, mean...
+        if '⸺' in s:
+            tokens.update(k.lower() for k in re.findall(r'\[([^\[\]]+)\]', s.split('⸺')[0]))
+    return {k: v for k, v in legend.items() if k.lower() in tokens}
+
+
+# --- Data Profiling • Profile Analysis ---
+
+@_versioned('_get_profile_report', 1)
+def _get_profile_report(
+    cfg: ModuleType,
+    df: pd.DataFrame,
+    date_assessment: str = '',
+    duplicate_row_cnt: int | None = None,
+) -> tuple[str, str]:
+    total_records = int(df['non_null_cnt'].max())
+    profile_summary_bullets = _build_profile_summary_bullets(
+        df, total_records, duplicate_row_cnt, date_assessment
+    )
+    profile_summary = cfg.PROFILE_SUMMARY_TEMPLATE.format(
+        total_records=total_records,
+        profile_summary_bullets=profile_summary_bullets,
+    ).strip()
+    profile_analysis = use('render_profile_analysis', 1)(df, cfg).strip()
+    return profile_summary, profile_analysis
+
+
+@_versioned('_get_profile_report', 2)
+def _get_profile_report(
+    cfg: ModuleType,
+    stats_list: Sequence[FieldStats],
+    date_assessment: str = '',
+    duplicate_row_cnt: int | None = None,
+) -> str:
+    total_records = max((s.row_count for s in stats_list), default=0)
+    profile_summary_bullets = _build_profile_summary_bullets(
+        stats_list, total_records, duplicate_row_cnt, date_assessment
+    )
+    profile_summary = cfg.PROFILE_SUMMARY_TEMPLATE.format(
+        total_records=total_records,
+        profile_summary_bullets=profile_summary_bullets,
+    ).strip()
+    profile_analysis = use('render_profile_analysis', 2)(stats_list).strip()
+    return f'{profile_summary}\n\n{profile_analysis}'.strip()
+
+
+# --- Data Profiling • Core Profile ---
 
 def _get_core_profile(
     cfg: ModuleType,
@@ -1321,59 +1612,36 @@ def _get_core_profile(
     return txt, n_out
 
 
-def _get_profile_legend_items(
-    legend: dict[str, str],
-    profile_df: pd.DataFrame,
-) -> dict[str, str]:
-    tokens = {c.lower() for c in profile_df.columns}                  # Null, Unique, dType...
-    tokens |= {str(v).lower() for v in profile_df['Class'].unique()}  # num, cat
-    for s in profile_df['Core profile'].astype(str):                  # rcv, out, mean...
-        if '⸺' in s:
-            tokens.update(k.lower() for k in re.findall(r'\[([^\[\]]+)\]', s.split('⸺')[0]))
-    return {k: v for k, v in legend.items() if k.lower() in tokens}
-
-
-@_versioned('_get_profile_report', 1)
-def _get_profile_report(
-    cfg: ModuleType,
-    df: pd.DataFrame,
-    date_assessment: str = '',
-    duplicate_row_cnt: int | None = None,
-) -> tuple[str, str]:
-    total_records = int(df['non_null_cnt'].max())
-    profile_summary_bullets = _build_profile_summary_bullets(
-        df, total_records, duplicate_row_cnt, date_assessment
-    )
-    profile_summary = cfg.PROFILE_SUMMARY_TEMPLATE.format(
-        total_records=total_records,
-        profile_summary_bullets=profile_summary_bullets,
-    ).strip()
-    profile_analysis = _render_profile_analysis(df, cfg).strip()
-    return profile_summary, profile_analysis
-
-
 # --- TDD • Data Profiling: Profile Summary ---
 
-
 def _build_profile_summary_bullets(
-    df                : pd.DataFrame,
-    total_records     : int,
-    duplicate_row_cnt : int,
-    date_assessment   : str,    
+    data: pd.DataFrame | Sequence[FieldStats],
+    total_records: int,
+    duplicate_row_cnt: int | None,
+    date_assessment: str = '',
 ) -> str:
     bullets = [
-        _build_completeness_note(df, total_records),
+        _build_completeness_note(data, total_records),
         _build_uniqueness_note(duplicate_row_cnt),
-        _build_outlier_note(df),
+        _build_outlier_note(data),
         date_assessment,
     ]
     return '\n'.join(f'- {b}' for b in bullets if b)
 
 
-def _build_completeness_note(df: pd.DataFrame, total_records: int) -> str:
-    """Return columns with missing values with its missing count."""
-    incomplete_cols = df.loc[df['non_null_cnt'] < total_records, 'column_name']
-    if incomplete_cols.empty:
+def _build_completeness_note(
+    data: pd.DataFrame | Sequence[FieldStats], total_records: int
+) -> str:
+    """Return columns with missing values."""
+    if isinstance(data, pd.DataFrame):
+        incomplete_cols = list(
+            data.loc[data['non_null_cnt'] < total_records, 'column_name']
+        )
+    else:
+        incomplete_cols = [
+            s.name for s in data if (s.row_count - s.null_count) < total_records
+        ]
+    if not incomplete_cols:
         return '**No missing values** were found across any of the fields.'
     cols_fmt = ', '.join(f'`{c}`' for c in incomplete_cols)
     return f'**Missing values** were detected in: {cols_fmt}.'
@@ -1396,11 +1664,14 @@ def _build_uniqueness_note(duplicate_row_cnt: int | None) -> str:
     )
 
 
-def _build_outlier_note(df: pd.DataFrame) -> str:
-    if 'outlier_cnt' not in df.columns:
-        return '**No outliers** were found.'
-    out_cols = df.loc[df['outlier_cnt'] > 0, 'column_name']
-    if out_cols.empty:
+def _build_outlier_note(data: pd.DataFrame | Sequence[FieldStats]) -> str:
+    if isinstance(data, pd.DataFrame):
+        if 'outlier_cnt' not in data.columns:
+            return '**No outliers** were found.'
+        out_cols = list(data.loc[data['outlier_cnt'] > 0, 'column_name'])
+    else:
+        out_cols = [s.name for s in data if s.outlier_count > 0]
+    if not out_cols:
         return '**No outliers** were found.'
     cols_fmt = ', '.join(f'`{c}`' for c in out_cols)
     return (
@@ -1410,7 +1681,6 @@ def _build_outlier_note(df: pd.DataFrame) -> str:
 
 
 # --- Data Profiling • Helpers ---
-
 
 def _get_field_subclass(df_col):
     try:
@@ -1502,7 +1772,7 @@ def _get_distributions_html(df, track, show_box_plot=False, max_per_row=6):
     if not cols:
         return ''
     items = [make_img(c) for c in cols]
-    html  = make_rows(items)
+    html  = cfg.SMOOTH_HR + make_rows(items)
     return html
 
 
@@ -1608,8 +1878,8 @@ def _style_profile_table(table, track, **kw):
     }
     return style_table(table, track, **{**defaults, **kw})
 
-
-def _render_profile_analysis(
+@_versioned('render_profile_analysis', 1)
+def render_profile_analysis(
     table: pd.DataFrame,
     cfg: ModuleType,
     fmt_cols=lambda cols: ', '.join(cols),
@@ -1637,6 +1907,355 @@ def _render_profile_analysis(
 
     class_bullets = '\n'.join(bullets) if bullets else '- *No profiled fields in this table.*'
     return cfg.PROFILE_ANALYSIS_TEMPLATE.format(class_bullets=class_bullets)
+
+
+# helpers.py -- profile analysis part --------------------------------------------------------------------
+
+# --- facts ---
+
+@dataclass(frozen=True)
+class FieldStats:
+    """Everything the renderers need about one field, computed once from the data (no text parsing)."""
+    name           : str
+    subclass       : str
+    row_count      : int
+    null_count     : int
+    unique_count   : int
+    min_val        : int | float | pd.Timestamp | None = None
+    max_val        : int | float | pd.Timestamp | None = None
+    mean           : float | None = None
+    median         : float | None = None
+    q1             : float | None = None
+    q3             : float | None = None
+    mode           : int | float | None = None
+    mode_count     : int = 0
+    outlier_count  : int = 0
+    inf_count      : int = 0                                 # numeric: +/-inf, left out of the statistics
+    negative_count : int = 0
+    implicit_id    : bool = False                            # integers: unique and an unbroken sequence
+    sentinel_hits  : tuple[tuple[str, int], ...] = ()        # dates: (ISO date, n); integers: (value, n) at an extreme
+    midnight_pct   : float | None = None                     # dates: % of timestamps at exactly 00:00:00
+    value_counts   : tuple[tuple[str, int], ...] = ()        # low-card: (label, count), most frequent first
+    label_variants : tuple[str, ...] = ()                    # low-card: labels that collide after strip + casefold
+    hidden_nulls   : tuple[tuple[str, int], ...] = ()        # low-card: placeholder labels such as 'NaN'
+    len_min        : int | None = None                       # high-card: text length
+    len_max        : int | None = None
+    len_mode       : int | None = None
+    len_off_mode   : int = 0
+
+    @property
+    def non_null_count(self) -> int:
+        return self.row_count - self.null_count
+
+    @property
+    def null_pct(self) -> float:
+        return 100 * self.null_count / self.row_count if self.row_count else 0.0
+
+    @property
+    def unique_pct(self) -> float:
+        return 100 * self.unique_count / self.non_null_count if self.non_null_count else 0.0
+
+    @property
+    def iqr(self) -> float | None:
+        return None if self.q1 is None else self.q3 - self.q1
+
+    @classmethod
+    def from_series(cls, s: pd.Series, low_card_threshold: int | None = None) -> FieldStats:
+        s        = coerce_dates(s)
+        clean    = s.dropna()
+        subclass = classify_series(s, low_card_threshold)
+        extra = {
+            'integer'          : _numeric_facts,
+            'float'            : _numeric_facts,
+            'date'             : _date_facts,
+            'low-cardinality'  : _label_facts,
+            'high-cardinality' : _text_facts,
+        }[subclass](clean)
+        return cls(
+            name=str(s.name), subclass=subclass, row_count=len(s),
+            null_count=int(s.isna().sum()), unique_count=int(clean.nunique()), **extra,
+        )
+
+
+def field_stats_from_frame(df: pd.DataFrame) -> list[FieldStats]:
+    return [FieldStats.from_series(df[c]) for c in df.columns]
+
+
+def coerce_dates(s: pd.Series) -> pd.Series:
+    """Text columns whose every non-null value parses as a date are dates (numbers-as-text are not)."""
+    # TODO in helpers: `return _to_dt(s) if _is_date(s) else s`
+    if pd.api.types.is_numeric_dtype(s) or pd.api.types.is_datetime64_any_dtype(s) or pd.api.types.is_bool_dtype(s):
+        return s
+    clean = s.dropna()
+    if clean.empty or pd.to_numeric(clean, errors='coerce').notna().all():
+        return s
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore')
+        parsed = pd.to_datetime(clean, errors='coerce')
+    return pd.to_datetime(s, errors='coerce') if parsed.notna().all() else s
+
+
+def classify_series(s: pd.Series, low_card_threshold: int | None = None) -> str:
+    threshold = cfg.LOW_CARD_THRESHOLD.value if low_card_threshold is None else low_card_threshold
+    if pd.api.types.is_bool_dtype(s):
+        return 'low-cardinality'
+    if pd.api.types.is_datetime64_any_dtype(s):
+        return 'date'
+    if pd.api.types.is_numeric_dtype(s):
+        clean = s.dropna()   # integers read as float because of NaN still count as integers
+        is_whole = pd.api.types.is_integer_dtype(s) or (len(clean) > 0 and bool((clean % 1 == 0).all()))
+        if is_whole and _is_measure_name(str(s.name)):
+            return 'float'   # money and rates stored as whole numbers are still continuous measures
+        return 'integer' if is_whole else 'float'
+    return 'low-cardinality' if s.nunique() <= threshold else 'high-cardinality'
+
+
+def _is_measure_name(name: str) -> bool:
+    return bool(_name_words(name) & set(cfg.FLOAT_NAME_HINTS.value)) and not _matched_suffix(name, cfg.IDENTIFIER_SUFFIXES.value)
+
+
+def _name_words(name: str) -> set[str]:
+    """'Marketing_Spend' / 'marketingSpend' -> {'marketing', 'spend'}"""
+    return set(re.findall(r'[a-z0-9]+', re.sub(r'(?<=[a-z0-9])(?=[A-Z])', ' ', str(name)).lower()))
+
+
+def _numeric_facts(clean: pd.Series) -> dict:
+    if clean.empty:
+        return {}
+    every = clean.astype(float)
+    inf_count = int(np.isinf(every).sum())
+    x = every[np.isfinite(every)]
+    if x.empty:
+        return dict(inf_count=inf_count)
+    q1, median, q3 = (float(v) for v in x.quantile([0.25, 0.5, 0.75]))
+    low, high = q1 - cfg.IQR_FENCE.value * (q3 - q1), q3 + cfg.IQR_FENCE.value * (q3 - q1)
+    mode = x.mode().iloc[0]   # ties: the smallest value
+    return dict(
+        min_val=float(x.min()), max_val=float(x.max()), mean=float(x.mean()), median=median, q1=q1, q3=q3,
+        mode=float(mode), mode_count=int((x == mode).sum()),
+        outlier_count=int(((x < low) | (x > high)).sum()), inf_count=inf_count, negative_count=int((x < 0).sum()),
+        implicit_id=bool(len(x) >= 3 and x.is_unique and (x % 1 == 0).all() and x.max() - x.min() + 1 == len(x)),
+        sentinel_hits=tuple(
+            (_fmt_num(c), int((x == c).sum()))
+            for c in cfg.INT_SENTINEL_CANDIDATES.value if c in (x.min(), x.max())
+        ),
+    )
+
+
+def _date_facts(clean: pd.Series) -> dict:
+    if clean.empty:
+        return {}
+    days = clean.dt.normalize().dt.date
+    hits = days[days.isin(cfg.SENTINEL_DATE_CANDIDATES.value)].value_counts().sort_index()
+    return dict(
+        min_val=clean.min(), max_val=clean.max(),
+        sentinel_hits=tuple((d.isoformat(), int(n)) for d, n in hits.items()),
+        midnight_pct=float(100 * (clean == clean.dt.normalize()).mean()),
+    )
+
+
+def _label_facts(clean: pd.Series) -> dict:
+    counts = clean.astype(str).value_counts()
+    ordered = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    groups = defaultdict(set)
+    for label in counts.index:
+        groups[label.strip().casefold()].add(label)
+    variants = sorted(label for g in groups.values() if len(g) > 1 for label in g)
+    hidden = tuple((k, int(v)) for k, v in ordered if k.strip().casefold() in cfg.HIDDEN_NULL_LABELS.value)
+    return dict(value_counts=tuple((k, int(v)) for k, v in ordered), label_variants=tuple(variants), hidden_nulls=hidden)
+
+
+def _text_facts(clean: pd.Series) -> dict:
+    if clean.empty:
+        return {}
+    lengths = clean.astype(str).str.len()
+    mode = int(lengths.mode().iloc[0])
+    return dict(len_min=int(lengths.min()), len_max=int(lengths.max()), len_mode=mode, len_off_mode=int((lengths != mode).sum()))
+
+
+# --- templates ---
+
+def render_profile_analysis_template(subclass: str, slot: str, variant: str | None = None, **context: object) -> str:
+    """Look the template up by subclass, fall back to '*', pick the variant, fill the placeholders."""
+    template = cfg.PROFILE_ANALYSIS_TEMPLATES.get(subclass, {}).get(slot)
+    if template is None:
+        template = cfg.PROFILE_ANALYSIS_TEMPLATES['*'][slot]   # KeyError: unknown slot
+    if isinstance(template, dict):
+        template = template[variant]
+    return template.format(**context)
+
+
+def _template_context(st: FieldStats) -> dict[str, object]:
+    hits    = st.sentinel_hits
+    is_date = st.subclass == 'date' and st.min_val is not None
+    return {
+        'col_lower': st.name.lower(),
+        'min_val': 'n/a' if is_date else _fmt_num(st.min_val), 'max_val': 'n/a' if is_date else _fmt_num(st.max_val),
+        'mean': _fmt_num(st.mean), 'median': _fmt_num(st.median),
+        'suffix': _matched_suffix(st.name, cfg.SKIP_SUMMARY_SUFFIXES.value) or '',
+        'inf_count': f'{st.inf_count:,}',
+        'min_date': str(st.min_val.date()) if is_date else 'n/a',
+        'max_date': str(st.max_val.date()) if is_date else 'n/a',
+        'span_days': _plural(1 + (st.max_val.normalize() - st.min_val.normalize()).days, 'day') if is_date else '',
+        'midnight_pct': _fmt_pct(st.midnight_pct or 0.0),
+        'sentinel_occurrences': _plural(sum(n for _, n in hits), 'occurrence'),
+        'sentinel_examples': ', '.join(label for label, _ in hits),
+        'value_counts_summary': ', '.join(f'{k} ({v:,})' for k, v in st.value_counts),
+        'variant_examples': ', '.join(repr(v) for v in st.label_variants),
+        'hidden_null_examples': ', '.join(f'{k!r} ({v:,})' for k, v in st.hidden_nulls),
+        'len_min': st.len_min, 'len_max': st.len_max, 'len_mode': st.len_mode, 'len_off_mode': f'{st.len_off_mode:,}',
+        'unique_count': st.unique_count, 'non_null_count': st.non_null_count,
+        'unique_pct': _fmt_pct(st.unique_pct), 'null_pct': _fmt_pct(st.null_pct), 'expected_pct': '100',
+        'nulls': _plural(st.null_count, 'null'), 'uniques': _plural(st.unique_count, 'unique'),
+    }
+
+
+def _fmt_num(x: object) -> str:
+    if x is None or pd.isna(x):
+        return 'n/a'
+    x = float(x)
+    if x.is_integer():
+        return f'{int(x):,}'
+    text = f'{x:,.2f}' if abs(x) >= 1 else f'{x:.4g}'
+    return text.rstrip('0').rstrip('.') if '.' in text else text
+
+
+def _fmt_pct(x: float) -> str:
+    return f'{x:.1f}'.rstrip('0').rstrip('.')
+
+
+def _plural(n: int, word: str) -> str:
+    return f'{n:,} {word}' + ('' if n == 1 else 's')
+
+
+def _matched_suffix(name: str, suffixes: Sequence[str]) -> str | None:
+    low = name.lower()
+    return next((sfx for sfx in suffixes if low.endswith(sfx) or low == sfx.lstrip('_')), None)
+
+
+# --- variants ---
+
+def _skew_variant(st: FieldStats) -> str:
+    scale = st.iqr or (st.max_val - st.min_val) or 1.0
+    ratio = (st.mean - st.median) / scale
+    if abs(ratio) < cfg.SYM_MAX_RATIO.value:
+        return 'balanced'
+    direction = 'left' if ratio < 0 else 'right'
+    strength  = 'sym' if abs(ratio) < cfg.MILD_SKEW_MAX_RATIO.value else 'skew'
+    return f'{strength}_{direction}'
+
+
+def _integer_range_variant(st: FieldStats) -> str:
+    words = _name_words(st.name)
+    if st.negative_count and words & set(cfg.NONNEGATIVE_NAME_HINTS.value):
+        return 'negative'
+    if words & set(cfg.AGE_NAME_HINTS.value) and st.max_val > cfg.MAX_PLAUSIBLE_AGE.value:
+        return 'implausible_age'
+    return 'unusual' if st.outlier_count else 'credible'
+
+
+# --- renderers: one per field subclass ---
+
+def _line(st: FieldStats, slot: str, variant: str | None = None) -> str:
+    return render_profile_analysis_template(st.subclass, slot, variant, **_template_context(st))
+
+
+def _bullet(st: FieldStats, sentences: list[str]) -> str:
+    return f'- `{st.name}`<br>' + ' '.join(sentences)
+
+
+def _renderer(fn: Callable[[FieldStats], list[str]]) -> Callable[[FieldStats], str]:
+    """Shared wrapper: all-null fields get one line; everything else gets the renderer's sentences."""
+    def wrapped(st: FieldStats) -> str:
+        sentences = fn(st) if st.non_null_count else [_line(st, 'all_null')]
+        return _bullet(st, sentences)
+    wrapped.__name__ = fn.__name__
+    return wrapped
+
+
+@_renderer
+def _render_profile_analysis_integer(st: FieldStats) -> list[str]:
+    if _matched_suffix(st.name, cfg.SKIP_SUMMARY_SUFFIXES.value):   # identifiers and codes are not measures
+        return [_line(st, 'id_code_skip')]
+    if st.median is None:   # only infinite values
+        return []
+    sentences = [_line(st, 'position_skew', _skew_variant(st)), _line(st, 'range_check', _integer_range_variant(st))]
+    if st.implicit_id:
+        sentences.append(_line(st, 'implicit_id'))
+    if st.sentinel_hits:
+        sentences.append(_line(st, 'sentinels'))
+    return sentences
+
+
+@_renderer
+def _render_profile_analysis_float(st: FieldStats) -> list[str]:
+    sentences = []
+    if st.median is not None:   # None: only infinite values
+        sentences += [_line(st, 'position_skew', _skew_variant(st)),
+                      _line(st, 'range_check', 'unusual' if st.outlier_count else 'credible')]
+    if st.inf_count:
+        sentences.append(_line(st, 'special_values'))
+    return sentences
+
+
+@_renderer
+def _render_profile_analysis_date(st: FieldStats) -> list[str]:
+    sentences = [_line(st, 'range'), _line(st, 'sentinels', 'present' if st.sentinel_hits else 'none')]
+    if cfg.MIDNIGHT_SPIKE_PCT.value <= (st.midnight_pct or 0.0) < 100:
+        sentences.append(_line(st, 'midnight'))
+    return sentences
+
+
+@_renderer
+def _render_profile_analysis_low_card(st: FieldStats) -> list[str]:
+    sentences = [_line(st, 'value_counts'), _line(st, 'consistency', 'inconsistent' if st.label_variants else 'consistent')]
+    if st.hidden_nulls:
+        sentences.append(_line(st, 'hidden_nulls'))
+    return sentences
+
+
+@_renderer
+def _render_profile_analysis_high_card(st: FieldStats) -> list[str]:
+    if not _matched_suffix(st.name, cfg.IDENTIFIER_SUFFIXES.value):
+        return [_line(st, 'uniqueness', 'not_identifier')]
+    return [
+        _line(st, 'uniqueness', 'expected' if st.unique_count == st.non_null_count else 'below_expected'),
+        _line(st, 'length', 'uniform' if st.len_min == st.len_max else 'varied'),
+        _completeness(st, 'nulls_only')
+    ]
+
+
+_renderers = {
+    'integer'          : _render_profile_analysis_integer,
+    'float'            : _render_profile_analysis_float,
+    'date'             : _render_profile_analysis_date,
+    'low-cardinality'  : _render_profile_analysis_low_card,
+    'high-cardinality' : _render_profile_analysis_high_card,
+}
+assert set(_renderers) == set(cfg.PROFILE_ANALYSIS_SUBCLASSES), 'every registered subclass needs a renderer'
+
+
+# --- the report ---
+
+@_versioned('render_profile_analysis', 2)  # current
+def render_profile_analysis(fields: Sequence[FieldStats]) -> str:
+    unknown = {f.subclass for f in fields} - set(cfg.PROFILE_ANALYSIS_SUBCLASSES)
+    assert not unknown, f'Non-registered PROFILE_ANALYSIS_SUBCLASSES found: {sorted(unknown)}'
+
+    sections = []
+    for subclass, analytical_focus in cfg.PROFILE_ANALYSIS_SUBCLASSES.items():
+        group = [f for f in fields if f.subclass == subclass]
+        if group:
+            bullets = '\n'.join(_renderers[subclass](f) for f in group)
+            prefix = cfg.SMOOTH_HR + '<strong>Profile Analysis</strong>' if not sections else ''
+            sections.append(
+                f'{prefix}'
+                f'\n\nField type: <code>{subclass}</code>'
+                f'\n\n_{analytical_focus}_'
+                f'\n\n{bullets}'
+            )
+
+    return '\n\n'.join(sections)
 
 
 # Data Quality Tests ..........................................................................
