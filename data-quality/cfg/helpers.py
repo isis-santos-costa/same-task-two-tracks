@@ -1929,7 +1929,7 @@ def _style_profile_table(table, track, **kw):
     return style_table(table, track, **{**defaults, **kw})
 
 @_versioned('render_profile_analysis', 1)
-def render_profile_analysis_v1(
+def render_profile_analysis(
     table: pd.DataFrame,
     cfg: ModuleType,
     fmt_cols=lambda cols: ', '.join(cols),
@@ -1960,7 +1960,7 @@ def render_profile_analysis_v1(
 
 
 @_versioned('render_profile_analysis', 2)  # current
-def render_profile_analysis_v2(fields: Sequence[FieldStats]) -> str:
+def render_profile_analysis(fields: Sequence[FieldStats]) -> str:  # noqa: F811
     unknown = {f.subclass for f in fields} - set(cfg.PROFILE_ANALYSIS_SUBCLASSES)
     assert not unknown, f'Non-registered PROFILE_ANALYSIS_SUBCLASSES found: {sorted(unknown)}'
 
