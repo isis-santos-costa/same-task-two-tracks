@@ -421,7 +421,7 @@ class ProfilingSetting[T]:
     description: str
 
 
-FIELD_TYPE_RE = r'Profile Analysis · Field type:\s*<code>([^<]+)</code>'
+FIELD_TYPE_RE = r'Field type:\s*(?:<code>|`)?([a-z-]+)'
 
 CORE_DISTRIBUTION = [0, 0.25, 0.5, 0.75, 1]
 
