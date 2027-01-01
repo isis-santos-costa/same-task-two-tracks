@@ -612,11 +612,11 @@ PROFILE_ANALYSIS_SUBCLASSES = {
 }
 
 _POSITION_SKEW = {
-    'balanced'   : 'Positioned at **avg. {mean}** with its median at **{median}**, `{col_lower}` is **symmetrical**.',
-    'sym_left'   : 'Positioned at **avg. {mean}** with its median at **{median}**, `{col_lower}` is quite symmetrical, **slightly left-skewed**.',
-    'sym_right'  : 'Positioned at **avg. {mean}** with its median at **{median}**, `{col_lower}` is quite symmetrical, **slightly right-skewed**.',
-    'skew_left'  : 'Positioned at **avg. {mean}** with its median at **{median}**, `{col_lower}` is **strongly left-skewed**.',
-    'skew_right' : 'Positioned at **avg. {mean}** with its median at **{median}**, `{col_lower}` is **strongly right-skewed**.',
+    'balanced'   : 'Positioned at **avg. {mean}** with its median at **{median}**, `{col}` is **symmetrical**.',
+    'sym_left'   : 'Positioned at **avg. {mean}** with its median at **{median}**, `{col}` is quite symmetrical, **slightly left-skewed**.',
+    'sym_right'  : 'Positioned at **avg. {mean}** with its median at **{median}**, `{col}` is quite symmetrical, **slightly right-skewed**.',
+    'skew_left'  : 'Positioned at **avg. {mean}** with its median at **{median}**, `{col}` is **strongly left-skewed**.',
+    'skew_right' : 'Positioned at **avg. {mean}** with its median at **{median}**, `{col}` is **strongly right-skewed**.',
 }
 _RANGE_CHECK = {
     'credible' : 'Observed values **are all within a credible range**, between **{min_val}** and **{max_val}**.',
@@ -628,10 +628,10 @@ PROFILE_ANALYSIS_TEMPLATES = {
         'position_skew' : _POSITION_SKEW,
         'range_check'   : {
             **_RANGE_CHECK,
-            'negative'       : 'Observed values **include negatives** (min **{min_val}**), which `{col_lower}` should not have.',
+            'negative'       : 'Observed values **include negatives** (min **{min_val}**), which `{col}` should not have.',
             'implausible_age': 'Observed values **exceed a plausible age** (max **{max_val}**).',
         },
-        'implicit_id'   : 'Values are unique and form an unbroken sequence from **{min_val}** to **{max_val}**: `{col_lower}` looks like an **implicit identifier**, not a measure.',
+        'implicit_id'   : 'Values are unique and form an unbroken sequence from **{min_val}** to **{max_val}**: `{col}` looks like an **implicit identifier**, not a measure.',
         'sentinels'     : 'Possible sentinel value at an extreme: **{sentinel_examples}** ({sentinel_occurrences}).',
         'id_code_skip'  : 'Identifier/code naming ({suffix}): summary statistics omitted.',
     },

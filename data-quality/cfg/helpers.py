@@ -1410,7 +1410,7 @@ def _context(st: FieldStats) -> dict[str, object]:
         'unique_count': st.unique_count, 'non_null_count': st.non_null_count,
         'unique_pct': _fmt_pct(st.unique_pct), 'null_pct': _fmt_pct(st.null_pct), 'expected_pct': '100',
         'nulls': _plural(st.null_count, 'null'), 'uniques': _plural(st.unique_count, 'unique'),
-        'col_lower':            getattr(st, 'col_lower', None) or (st.name.lower() if getattr(st, 'name', None) else ''),
+        'col':                  getattr(st, 'col', None) or (st.name if getattr(st, 'name', None) else ''),
         'len_mode':             getattr(st, 'len_mode', ''),
         'len_min':              getattr(st, 'len_min', ''),
         'len_max':              getattr(st, 'len_max', ''),
@@ -1968,7 +1968,7 @@ def render_profile_analysis(fields: Sequence[FieldStats]) -> str:  # noqa: F811
     for subclass, analytical_focus in cfg.PROFILE_ANALYSIS_SUBCLASSES.items():
         group = [f for f in fields if f.subclass == subclass]
         if group:
-            bullets = '\n'.join(_renderers[subclass](f) for f in group)
+            bullets = ' '.join(_renderers[subclass](f) for f in group)
             prefix = cfg.SMOOTH_HR + '<strong>Profile Analysis</strong>' if not sections else ''
             sections.append(
                 f'{prefix}'
@@ -1998,7 +1998,7 @@ def _template_context(st: FieldStats) -> dict[str, object]:
     hits    = st.sentinel_hits
     is_date = st.subclass == 'date' and st.min_val is not None
     return {
-        'col_lower': st.name.lower(),
+        'col': st.name,
         'min_val': 'n/a' if is_date else _fmt_num(st.min_val), 'max_val': 'n/a' if is_date else _fmt_num(st.max_val),
         'mean': _fmt_num(st.mean), 'median': _fmt_num(st.median),
         'suffix': _matched_suffix(st.name, cfg.SKIP_SUMMARY_SUFFIXES.value) or '',
@@ -2075,11 +2075,15 @@ def _bullet(st: FieldStats, sentences: list[str]) -> str:
 
 def _renderer(fn: Callable[[FieldStats], list[str]]) -> Callable[[FieldStats], str]:
     """Shared wrapper: all-null fields get one line; everything else gets the renderer's sentences."""
-    def wrapped(st: FieldStats) -> str:
-        sentences = fn(st) if st.non_null_count else [_line(st, 'all_null')]
-        return _bullet(st, sentences)
-    wrapped.__name__ = fn.__name__
-    return wrapped
+    # def wrapped(st: FieldStats) -> str:
+    #     sentences = fn(st) if st.non_null_count else [_line(st, 'all_null')]
+    #     return _bullet(st, sentences)
+    # wrapped.__name__ = fn.__name__
+    # return wrapped
+    def wrapper(st: FieldStats) -> str:
+        sentences = fn(st)
+        return ' '.join(sentences)
+    return wrapper
 
 
 @_renderer
