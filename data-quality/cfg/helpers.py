@@ -1968,13 +1968,13 @@ def render_profile_analysis(fields: Sequence[FieldStats]) -> str:  # noqa: F811
     for subclass, analytical_focus in cfg.PROFILE_ANALYSIS_SUBCLASSES.items():
         group = [f for f in fields if f.subclass == subclass]
         if group:
-            bullets = ' '.join(_renderers[subclass](f) for f in group)
-            prefix = cfg.SMOOTH_HR + '<strong>Profile Analysis</strong>' if not sections else ''
+            paragraph = ' '.join(_renderers[subclass](f) for f in group)
+            prefix = cfg.SMOOTH_HR + '<strong>Profile Analysis</strong>\n\n' if not sections else ''
             sections.append(
                 f'{prefix}'
-                f'\n\nField type: <code>{subclass}</code>'
-                f'\n\n_{analytical_focus}_'
-                f'\n\n{bullets}'
+                f'- <code>{subclass}</code>'
+                f'· <em>{analytical_focus}</em>: '
+                f'{paragraph}</p>'
             )
 
     return '\n\n'.join(sections)
