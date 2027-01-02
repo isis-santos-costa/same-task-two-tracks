@@ -590,24 +590,24 @@ Numerical field distributions (in v3+) complement this.
 PROFILE_ANALYSIS_SUBCLASSES = {
     'integer': (
         'Whole numbers: position, spread, skewness, implicit IDs, sentinels, '
-        'and unexpected counts, ages, or quantities.'
+        'and unexpected counts, ages, or quantities'
     ),
     'float': (
         'Decimal numbers: position, spread, skewness, special values '
         '(inf, -inf, or NaN); excessive skewness may indicate mixed units '
-        '(e.g., cents and dollars).'
+        '(e.g., cents and dollars)'
     ),
     'date': (
         'Dates and timestamps: observed range and sentinel dates; spikes at '
-        '00:00:00 may indicate mixed granularity.'
+        '00:00:00 may indicate mixed granularity'
     ),
     'low-cardinality': (
         f'Up to {LOW_CARD_THRESHOLD.value} distinct values: full value counts, '
-        "label consistency, and hidden nulls (e.g., str('NaN'))."
+        "label consistency, and hidden nulls (e.g., str('NaN'))"
     ),
     'high-cardinality': (
         f'More than {LOW_CARD_THRESHOLD.value} distinct values: uniqueness '
-        'versus what the field is expected to have; length anomalies.'
+        'versus what the field is expected to have; length anomalies'
     ),
 }
 
@@ -645,7 +645,7 @@ PROFILE_ANALYSIS_TEMPLATES = {
         'special_values' : 'Special values found: **{inf_count}** infinite (`inf` / `-inf`), left out of the statistics above.',
     },
     'date': {
-        'range'     : 'Dates span **{min_date}** to **{max_date}** ({span_days}).',
+        'range'     : '`{col}` spans **{min_date}** to **{max_date}** ({span_days}).',
         'sentinels' : {
             'present' : 'Possible sentinel dates found: **{sentinel_examples}** ({sentinel_occurrences}).',
             'none'    : 'No sentinel date candidates found.',
@@ -653,10 +653,10 @@ PROFILE_ANALYSIS_TEMPLATES = {
         'midnight'  : 'Granularity may be mixed: **{midnight_pct}%** of timestamps sit exactly at 00:00:00.',
     },
     'low-cardinality': {
-        'value_counts' : 'Value counts: {value_counts_summary}.',
+        'value_counts' : '`{col}` count by category: {value_counts_summary}.',
         'consistency'  : {
-            'consistent'   : 'Category labels are consistent across {unique_count} values.',
-            'inconsistent' : 'Casing/whitespace variants detected ({variant_examples}).',
+            'consistent'   : 'Category labels are **consistent**.',
+            'inconsistent' : 'Casing/whitespace **variants detected** ({variant_examples}).',
         },
         'hidden_nulls' : 'Hidden nulls found (placeholders standing in for missing values): **{hidden_null_examples}**.',
     },
